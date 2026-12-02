@@ -1,3 +1,4 @@
+import { catalogCopy } from "../../../locales/catalog";
 import Link from "next/link";
 import { businessCopy } from "../../../locales/business";
 import { notFound, redirect } from "next/navigation";
@@ -57,6 +58,7 @@ export default async function AccountPage({
       <h1 className="text-3xl font-semibold">{copy.account}</h1>
       <p className="mt-2 break-all">{data.user.email}</p>
       {reviewAccess.data && <Link className="mt-4 inline-block underline" href={`${root}/account/reviews`}>{businessCopy[locale].review}</Link>}
+      {reviewAccess.data && <Link className="mt-4 block w-fit underline" href={`${root}/account/evidence`}>{catalogCopy[locale].reviews}</Link>}
       {statusText && <p className="mt-4" role="status">{statusText}</p>}
       {invitationResult.error && <p className="mt-4" role="alert">{team.loadError}</p>}
       {inbox.length > 0 && (
@@ -88,6 +90,7 @@ export default async function AccountPage({
                 <li key={organisation_id} className="rounded-lg border border-[var(--border)] p-3">
                   {organisation.name} <span className="ml-2 text-sm">{businessCopy[locale].roles[role as keyof typeof businessCopy.en.roles]}</span>
                   <Link className="mt-2 block w-fit underline" href={`${root}/account/business/${organisation_id}`}>{businessCopy[locale].profile}</Link>
+                  <Link className="mt-2 block w-fit underline" href={`${root}/account/supplier/${organisation_id}`}>{catalogCopy[locale].supplier}</Link>
                   {role === "owner" && (
                     <>
                       <form className="mt-4 grid gap-3" action={inviteMember.bind(null, locale, organisation_id)}>

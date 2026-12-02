@@ -1,0 +1,87 @@
+begin;
+insert into auth.users (id,aud,role,email,email_confirmed_at) values
+('c05f003e-70ea-4cad-ab67-27413a342111','authenticated','authenticated','catalog-owner@example.invalid',now()),
+('c05f003e-70ea-4cad-ab67-27413a342112','authenticated','authenticated','catalog-reviewer@example.invalid',now()),
+('c05f003e-70ea-4cad-ab67-27413a342113','authenticated','authenticated','catalog-outsider@example.invalid',now());
+insert into food_identity.business_reviewers values
+('c05f003e-70ea-4cad-ab67-27413a342111'),('c05f003e-70ea-4cad-ab67-27413a342112');
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342111',true);
+select set_config('test.org',public.create_organisation('Catalog test tenant')::text,true);
+select public.save_business_profile(current_setting('test.org')::uuid,0,'Catalog Test Ltd','supplier','Kanpur','Uttar Pradesh');
+select set_config('test.review',public.submit_business_review(current_setting('test.org')::uuid,1)::text,true);
+select set_config('test.listing',public.create_ingredient_listing(current_setting('test.org')::uuid,
+  'Synthetic fruit powder','Test listing only, never retained.',1.125,54.23)::text,true);
+do $$
+begin
+  begin
+    perform public.set_ingredient_published(current_setting('test.listing')::uuid,true);
+    raise exception 'Draft published without approval';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+end $$;
+
+select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342112',true);
+select public.decide_business_review(current_setting('test.review')::uuid,'approved','Synthetic profile review.');
+select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342111',true);
+select set_config('test.evidence',public.submit_supplier_evidence(current_setting('test.org')::uuid,
+  'Synthetic issuer','TEST-CATALOG-1',current_date + 10)::text,true);
+do $$
+begin
+  begin
+    perform public.decide_supplier_evidence(current_setting('test.evidence')::uuid,'approved','Self approval');
+    raise exception 'Self approval succeeded';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342113',true);
+do $$
+begin
+  if exists (select 1 from public.supplier_evidence where id = current_setting('test.evidence')::uuid)
+    or exists (select 1 from public.ingredient_listings where id = current_setting('test.listing')::uuid) then
+    raise exception 'Private record leaked';
+  end if;
+end $$;
+
+select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342112',true);
+select public.decide_supplier_evidence(current_setting('test.evidence')::uuid,'approved','Synthetic evidence checked.');
+select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342111',true);
+select public.set_ingredient_published(current_setting('test.listing')::uuid,true);
+reset role;
+set local role anon;
+do $$
+begin
+  if not exists (select 1 from public.public_ingredients()
+    where id = current_setting('test.listing')::uuid and minimum_kg = 1.125 and price_inr_per_kg = 54.23)
+    then raise exception 'Eligible listing missing'; end if;
+  begin
+    perform 1 from public.supplier_evidence limit 1;
+    raise exception 'Private evidence visible to anon';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+reset role;
+update public.supplier_evidence set valid_through = current_date - 2 where id = current_setting('test.evidence')::uuid;
+set local role anon;
+do $$
+begin
+  if exists (select 1 from public.public_ingredients() where id = current_setting('test.listing')::uuid)
+    then raise exception 'Listing survived evidence expiry'; end if;
+end $$;
+reset role;
+update public.supplier_evidence set valid_through = current_date + 10 where id = current_setting('test.evidence')::uuid;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342112',true);
+select public.decide_supplier_evidence(current_setting('test.evidence')::uuid,'revoked','Synthetic revocation checked.');
+reset role;
+set local role anon;
+do $$
+begin
+  if exists (select 1 from public.public_ingredients() where id = current_setting('test.listing')::uuid)
+    then raise exception 'Listing survived revocation'; end if;
+end $$;
+reset role;
+select 'supplier catalog assertions passed' as result;
+rollback;

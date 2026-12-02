@@ -1,0 +1,17 @@
+import { expect, test } from "@playwright/test";
+
+test("visitors can open the Hindi ingredient catalog", async ({ page }) => {
+  await page.goto("/hi");
+  await page.getByRole("link", { name: "खाद्य सामग्री", exact: true }).click();
+  await expect(page).toHaveURL(/\/hi\/ingredients$/);
+  await expect(page.getByRole("heading", { name: "खाद्य सामग्री" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+});
+
+test("supplier and evidence workspaces require an authenticated account", async ({ request }) => {
+  for (const path of ["/en/account/evidence", "/en/account/supplier/c05f003e-70ea-4cad-ab67-27413a342111"]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
+    expect(response.headers().location).toBe("/en/auth/login");
+  }
+});
