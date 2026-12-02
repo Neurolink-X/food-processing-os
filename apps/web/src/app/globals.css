@@ -43,3 +43,17 @@ body {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+
+.account-input {
+  box-sizing: border-box;
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding-inline: 12px;
+}
+
+.account-input:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

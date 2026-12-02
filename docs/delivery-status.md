@@ -4,7 +4,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Repository layout | Phase 0 | Complete | N/A | N/A | Directory structure only | Source, domain, Supabase, test and documentation paths tracked in Git | None identified in directory structure | None | Directory scaffold |
 | Web bootstrap | Phase 0 | Verified complete | Liveness route | N/A | Lint, types, build, desktop and mobile browser smoke tests | Localized routing and liveness | None observed in verified scope | None | Foundation only |
-| Identity and application foundation | Phase 0 | Partially implemented | Supabase SDKs pinned | Schema and RLS pending | Auth and database test cases pending | Workspace and lockfile | Pending identity test run | Auth, organisations, permissions, migrations and design system | Pending |
+| Identity and organisations | Phase 0 | Partially implemented | Email/password flows, SSR sessions, organisation creation | Migration applied to Food Processing OS and RLS verified | SQL role/isolation checks and browser route guards | Owner assignment, audited creation, tenant isolation | Delivery of confirmation and recovery email unverified | Deployment origin and email-provider verification, invites, granular permissions and MFA | Pending |
 | B2B procurement and essential quality | Phase 1 | Pending | Pending | Pending | Pending | Pending | Pending first test run | Foundation, supplier evidence and commercial model | Pending |
 | Manufacturing, quality, labs and packaging | Phase 2 | Pending | Pending | Pending | Pending | Pending | Pending first test run | Phase 1 and batch genealogy | Pending |
 | Farm and supply chain | Phase 3 | Pending | Pending | Pending | Pending | Pending | Pending first test run | Sourcing and logistics partners | Pending |
