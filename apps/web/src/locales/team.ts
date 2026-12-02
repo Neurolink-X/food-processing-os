@@ -1,0 +1,36 @@
+export const teamCopy = {
+  en: {
+    invitations: "Team invitations",
+    outgoing: "Pending invitations",
+    email: "Team member’s email",
+    invite: "Create invitation",
+    accept: "Join organisation",
+    revoke: "Revoke invitation",
+    instructions: "The recipient can join from their account using this verified email address.",
+    loadError: "Invitations could not be loaded. Refresh to try again.",
+    messages: {
+      invited: "Invitation is available in the recipient’s account for seven days.",
+      joined: "You joined the organisation.",
+      revoked: "Invitation revoked.",
+      "invalid-invite": "Enter a valid email address that differs from your own.",
+      "team-error": "The invitation action could not be completed. Refresh and try again.",
+    },
+  },
+  hi: {
+    invitations: "टीम आमंत्रण",
+    outgoing: "लंबित आमंत्रण",
+    email: "टीम सदस्य का ईमेल",
+    invite: "आमंत्रण बनाएँ",
+    accept: "संगठन से जुड़ें",
+    revoke: "आमंत्रण रद्द करें",
+    instructions: "सदस्य इसी सत्यापित ईमेल वाले खाते से संगठन से जुड़ सकते हैं।",
+    loadError: "आमंत्रण लोड नहीं हुए। पेज फिर से खोलें।",
+    messages: {
+      invited: "आमंत्रण सात दिनों के लिए सदस्य के खाते में उपलब्ध है।",
+      joined: "आप संगठन से जुड़ गए हैं।",
+      revoked: "आमंत्रण रद्द कर दिया गया है।",
+      "invalid-invite": "अपने ईमेल से अलग कोई वैध ईमेल डालें।",
+      "team-error": "आमंत्रण पर कार्रवाई पूरी नहीं हुई। पेज फिर से खोलकर प्रयास करें।",
+    },
+  },
+};
