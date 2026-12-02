@@ -3,7 +3,8 @@
 | Scope | Priority | Implementation | Backend | Database | Tests | Verified functionality | Known defects | Pending dependencies | Production readiness |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Repository layout | Phase 0 | Complete | N/A | N/A | Directory structure only | Source, domain, Supabase, test and documentation paths tracked in Git | None identified in directory structure | None | Directory scaffold |
-| Application foundation | Phase 0 | Pending | Pending | Schema pending | Pending | Pending | Pending first test run | Auth setup, migration design, design system and CI | Pending |
+| Web bootstrap | Phase 0 | Verified complete | Liveness route | N/A | Lint, types, build, desktop and mobile browser smoke tests | Localized routing and liveness | None observed in verified scope | None | Foundation only |
+| Identity and application foundation | Phase 0 | Partially implemented | Supabase SDKs pinned | Schema and RLS pending | Auth and database test cases pending | Workspace and lockfile | Pending identity test run | Auth, organisations, permissions, migrations and design system | Pending |
 | B2B procurement and essential quality | Phase 1 | Pending | Pending | Pending | Pending | Pending | Pending first test run | Foundation, supplier evidence and commercial model | Pending |
 | Manufacturing, quality, labs and packaging | Phase 2 | Pending | Pending | Pending | Pending | Pending | Pending first test run | Phase 1 and batch genealogy | Pending |
 | Farm and supply chain | Phase 3 | Pending | Pending | Pending | Pending | Pending | Pending first test run | Sourcing and logistics partners | Pending |
