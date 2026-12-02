@@ -16,3 +16,15 @@ test("an unverifiable callback stays on this application", async ({ request }) =
   expect(location.hostname).not.toBe("example.invalid");
   expect(response.headers()["cache-control"]).toContain("no-store");
 });
+
+test("business and platform review routes require a verified session", async ({ request }) => {
+  const accountPaths = [
+    "/en/account/business/a04f003e-70ea-4cad-ab67-27413a342111",
+    "/hi/account/reviews",
+  ];
+  for (const path of accountPaths) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
+    expect(response.headers().location).toBe(`/${path.split("/")[1]}/auth/login`);
+  }
+});

@@ -28,3 +28,11 @@ Use the transaction-only test in `supabase/tests/identity.sql` on a development 
 The transaction-only test in `supabase/tests/team_invitations.sql` checks scoped visibility, case normalization, safe retries, owner-only creation and revocation, and denial for expired, revoked and unverified acceptance.
 
 Run `npm run check` and `npm run test:e2e` at the repository root. The browser suite verifies localized routing, protected account entry and safe callback failures without provider credentials. Verify delivered confirmation and recovery emails in a configured environment before enabling public account onboarding.
+
+## Business profiles and internal review
+
+Owners can see their organisation roster and assign member or profile manager privileges. Members can read their organisation profile. Profile managers can save revisions. Owners can also save revisions and submit them for review. A pending review locks edits. Requested changes require a new profile revision before resubmission. Each review retains its submitted snapshot and records the decision, note and actor.
+
+A trusted database operator assigns the platform reviewer role by inserting the selected verified account's user UUID into the private `food_identity.business_reviewers` table. Application users have no direct read or write access to this assignment table. Reviewers see the pending submissions in their account. Reviewers cannot decide a request for an organisation they belong to. Approval is an internal workflow result. Supplier licensing and regulatory verification require separate evidence checks.
+
+Run `supabase/tests/business_workflow.sql` in development to test the roster, role permissions, cross-tenant isolation, stale revisions, repeat submission, approval and audit. The test rolls back all fixtures.

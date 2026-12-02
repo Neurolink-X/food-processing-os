@@ -26,5 +26,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/:locale(en|hi)/account", "/:locale(en|hi)/auth/reset"],
+  matcher: ["/:locale(en|hi)/account/:path*", "/:locale(en|hi)/auth/reset"],
 };
