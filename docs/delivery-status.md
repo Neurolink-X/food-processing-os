@@ -72,3 +72,6 @@ Supplier owner can register an actual externally issued tax/commercial invoice a
 
 ### Invoice regression
 Hosted rollback fixture passed PO-linked exact amount and tax validation, duplicate retry, buyer-only acknowledgement and outsider isolation in addition to the manufacturing/mode lifecycle.
+
+### Phase 5 structured export quote and document references (22, 27, 31)
+Versioned cross-border harvest quotations in INR/USD/EUR/GBP/AED, decimal amount calculation, proposed HS and named Incoterms place, current buyer-owner selection, supplier reference records and tenant isolation. Hosted migration applied; localized workspace integrated. Selection closes the enquiry but does not reserve inventory, issue a contract, certify documents, clear customs or settle payments. Actual export readiness verification, secure document uploads, exchange rates, destination duties, freight and shipment milestones remain pending. Latest CI and lifecycle test result to be checked.
