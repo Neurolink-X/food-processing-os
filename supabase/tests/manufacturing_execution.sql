@@ -49,6 +49,29 @@ do $$ begin
 end $$;
 select public.confirm_manufacturing_agreement(current_setting('test.project')::uuid,1);
 select public.schedule_manufacturing(current_setting('test.project')::uuid,1,current_setting('test.output')::uuid,current_date);
+select set_config('test.machine',gen_random_uuid()::text,true);
+select set_config('test.smallmachine',gen_random_uuid()::text,true);
+select set_config('test.maint',gen_random_uuid()::text,true);
+select public.register_manufacturing_machine(current_setting('test.maker')::uuid,current_setting('test.machine')::uuid,'FIXTURE-M01','Synthetic mixer',10);
+select public.register_manufacturing_machine(current_setting('test.maker')::uuid,current_setting('test.machine')::uuid,'FIXTURE-M01','Synthetic mixer',10);
+select public.register_manufacturing_machine(current_setting('test.maker')::uuid,current_setting('test.smallmachine')::uuid,'FIXTURE-M02','Synthetic small mixer',5);
+do $$begin
+ begin perform public.assign_manufacturing_machine(current_setting('test.project')::uuid,current_setting('test.smallmachine')::uuid,current_date);raise exception 'Insufficient capacity accepted';exception when object_not_in_prerequisite_state then null;end;
+end$$;
+select public.plan_machine_maintenance(current_setting('test.machine')::uuid,current_setting('test.maint')::uuid,current_date,current_date,'calibration','Synthetic calibration');
+do $$begin
+ begin perform public.assign_manufacturing_machine(current_setting('test.project')::uuid,current_setting('test.machine')::uuid,current_date);raise exception 'Maintenance overlap accepted';exception when object_not_in_prerequisite_state then null;end;
+end$$;
+select public.complete_machine_maintenance(current_setting('test.maint')::uuid,'Synthetic evidence');
+select set_config('test.machine2',gen_random_uuid()::text,true);
+select public.register_manufacturing_machine(current_setting('test.maker')::uuid,current_setting('test.machine2')::uuid,'FIXTURE-M03','Synthetic spare mixer',12);
+select public.assign_manufacturing_machine(current_setting('test.project')::uuid,current_setting('test.machine2')::uuid,current_date);
+select public.assign_manufacturing_machine(current_setting('test.project')::uuid,current_setting('test.machine2')::uuid,current_date);
+do $$begin
+ if not exists(select 1 from public.manufacturing_machine_bookings where project_id=current_setting('test.project')::uuid and output_kg=8) then raise exception 'Capacity allocation missing';end if;
+ begin perform public.plan_machine_maintenance(current_setting('test.machine2')::uuid,gen_random_uuid(),current_date,current_date,'repair','Synthetic conflicting repair');raise exception 'Maintenance overlapped booked run';exception when object_not_in_prerequisite_state then null;end;
+end$$;
+
 select public.set_ingredient_quality_reviewer(current_setting('test.maker')::uuid,'d9060000-0000-4000-8000-000000000002',true);
 select set_config('test.lot',public.record_ingredient_lot(current_setting('test.raw')::uuid,'MAKER-FIXTURE-INPUT',12,current_date+10)::text,true);
 select public.record_farm_intake(current_setting('test.lot')::uuid,'Synthetic FPO','Kanpur','FIXTURE-INTAKE',current_date);
@@ -66,6 +89,7 @@ end $$;
 select set_config('request.jwt.claim.sub','d9060000-0000-4000-8000-000000000001',true);
 do $$ begin
  if exists(select 1 from public.manufacturing_bom_versions where project_id=current_setting('test.project')::uuid) or exists(select 1 from public.manufacturing_schedules where project_id=current_setting('test.project')::uuid) then raise exception 'Buyer accessed internal BOM or stock'; end if;
+ if exists(select 1 from public.manufacturing_machines where id=current_setting('test.machine2')::uuid) or exists(select 1 from public.manufacturing_machine_bookings where project_id=current_setting('test.project')::uuid) then raise exception 'Buyer accessed private equipment';end if;
  if not exists(select 1 from public.manufacturing_agreements where project_id=current_setting('test.project')::uuid and maker_confirmed_at is not null) then raise exception 'Confirmed agreement hidden from buyer'; end if;
 end $$;
 select set_config('request.jwt.claim.sub','d9060000-0000-4000-8000-000000000004',true);
