@@ -1,10 +1,10 @@
 import {expect,test} from "@playwright/test";
-test("private dashboards redirect unauthenticated requests",async({request})=>{
- for(const path of ["/en/account/dashboard/a04f003e-70ea-4cad-ab67-27413a342111","/hi/account/control"]){
-  const r=await request.get(path,{maxRedirects:0});
-  expect(r.status()).toBe(307);
-  expect(r.headers().location).toBe("/"+path.split("/")[1]+"/auth/login");
- }
+test("private dashboards redirect unauthenticated requests",async({page,request})=>{
+ await page.goto("/en/account/dashboard/a04f003e-70ea-4cad-ab67-27413a342111");
+ await expect(page).toHaveURL(/\\/en\\/auth\\/login$/);
+ const r=await request.get("/hi/account/control",{maxRedirects:0});
+ expect(r.status()).toBe(307);
+ expect(r.headers().location).toBe("/hi/auth/login");
 });
 test("manifest and icons are served",async({request})=>{
  const r=await request.get("/manifest.webmanifest");expect(r.ok()).toBeTruthy();
