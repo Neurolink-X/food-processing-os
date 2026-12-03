@@ -10,7 +10,7 @@ export default async function Direct({params,searchParams}:{params:Promise<{loca
  const client=await identityClient(),session=await client?.auth.getUser();if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
  const q=await searchParams,id=typeof q.offer==="string"&&/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(q.offer)?q.offer:null;
  const [offer,members]=await Promise.all([id?client.rpc("direct_offer_detail",{target:id}):null,client.from("organisation_memberships").select("organisation_id,organisations(name)").eq("user_id",session.data.user.id).eq("role","owner").limit(100)]);
- const buyers=(members.data??[]).map(m=>({id:m.organisation_id,name:(Array.isArray(m.organisations)?m.organisations[0]?.name:m.organisations?.name)??m.organisation_id}));
+ const buyers=((members.data??[]) as unknown as {organisation_id:string;organisations:{name:string}|{name:string}[]|null}[]).map(m=>({id:m.organisation_id,name:(Array.isArray(m.organisations)?m.organisations[0]?.name:m.organisations?.name)??m.organisation_id}));
  const item=offer?.data as DirectOffer|null;
  return <main className="mx-auto grid max-w-2xl gap-4 px-4 py-8"><Link className="underline" href={root+"/shop"}>{t("Back to shop","दुकान पर वापस")}</Link><h1 className="text-3xl font-semibold">{t("Fixed-price checkout","निश्चित मूल्य चेकआउट")}</h1>
  {q.status==="error"&&<p role="alert">{t("Checkout failed. Check stock, permissions and current price; reopen the shop.","चेकआउट विफल। स्टॉक, अनुमति और मूल्य जाँचें।")}</p>}

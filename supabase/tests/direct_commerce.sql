@@ -88,7 +88,18 @@ select public.confirm_ingredient_delivery(current_setting('direct.order')::uuid)
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342114',true);
 select public.set_business_mode('d2c',current_setting('direct.mode')::integer,'Synthetic D2C mode');
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
-select public.checkout_direct_offer(current_setting('po.buyer')::uuid,current_setting('direct.maker')::uuid,1,1,35,gen_random_uuid());
+select set_config('direct.cancelkey',gen_random_uuid()::text,true);
+select public.checkout_direct_offer(current_setting('po.buyer')::uuid,current_setting('direct.maker')::uuid,1,1,35,current_setting('direct.cancelkey')::uuid);
+select set_config('direct.cancelorder',(select id::text from public.ingredient_purchase_orders where rfq_id=current_setting('direct.cancelkey')::uuid),true);
+select public.cancel_direct_order(current_setting('direct.cancelorder')::uuid,'Synthetic unpaid cancellation');
+select public.cancel_direct_order(current_setting('direct.cancelorder')::uuid,'Synthetic unpaid cancellation');
+do $$begin
+ if exists(select 1 from public.ingredient_stock_reservations where order_id=current_setting('direct.cancelorder')::uuid and released_at is null) then raise exception 'Cancellation retained inventory';end if;
+ begin perform public.report_ingredient_bank_transfer(current_setting('direct.cancelorder')::uuid,gen_random_uuid(),'CANCEL-PAY','Synthetic address Kanpur');raise exception 'Cancelled order allowed payment';exception when object_not_in_prerequisite_state then null;end;
+ if (public.organisation_finance_statement(current_setting('po.buyer')::uuid,1)->'totals'->>'unpaid_purchases')::numeric<>0 then raise exception 'Cancelled balance counted as payable';end if;
+ begin perform public.cancel_direct_order(current_setting('direct.order')::uuid,'Paid order cancellation');raise exception 'Paid order cancelled';exception when object_not_in_prerequisite_state then null;end;
+end$$;
+select public.checkout_direct_offer(current_setting('po.buyer')::uuid,current_setting('direct.maker')::uuid,1,2,67,gen_random_uuid());
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342115',true);
 do $$begin
  if exists(select 1 from public.ingredient_purchase_orders where id=current_setting('direct.order')::uuid) then raise exception 'Consumer order leaked';end if;

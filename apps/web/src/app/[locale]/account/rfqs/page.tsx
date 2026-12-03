@@ -1,3 +1,4 @@
+import {cancelDirect} from "../../../../server/modules/procurement/direct-actions";
 import {BackorderPanel,type Backorder,type ReservationEvent} from "../../../../components/backorder";
 import {RepeatOrder} from "../../../../components/repeat-order";
 import {SplitFulfilment,type ShipmentPart} from "../../../../components/split-fulfilment";
@@ -98,6 +99,9 @@ export default async function QuoteRequests({ params, searchParams }: {
     client.from("ingredient_invoice_records").select("invoice_number,invoice_date,document_kind,seller_gstin,buyer_gstin,hsn,place_of_supply,seller_address,buyer_address,goods_inr,freight_inr,cgst_inr,sgst_inr,igst_inr,other_tax_inr,total_inr,evidence_reference,acknowledged_at").eq("order_id",purchaseOrder.id).maybeSingle(),
   ]) : [null, null, null, null, null, null];
   const caseReviews=casesResult?.data?.length?await client.from("ingredient_case_review_events").select("id,case_id,action,note,recorded_at").in("case_id",casesResult.data.map(c=>c.id)).order("recorded_at",{ascending:false}).limit(100):null;
+  const directInfo=chosen?await client.from("ingredient_rfqs").select("direct_offer_id").eq("id",chosen.id).maybeSingle():null;
+  const cancellation=purchaseOrder&&directInfo?.data?.direct_offer_id?await client.from("direct_order_cancellations").select("reason,cancelled_at").eq("order_id",purchaseOrder.id).maybeSingle():null;
+  const directCancelled=Boolean(cancellation?.data),directFailed=Boolean(directInfo?.error||cancellation?.error);
   const commissionResult=purchaseOrder?await client.from("ingredient_order_commissions").select("order_id,goods_inr,rate_percent,commission_inr,agreement_reference,accepted_at,accrued_at").eq("order_id",purchaseOrder.id).maybeSingle():null;
   const upiResult=purchaseOrder?await client.from("ingredient_order_upi").select("order_id,vpa,payee_name,decision").eq("order_id",purchaseOrder.id).maybeSingle():null;
   const observationsResult=purchaseOrder&&shipmentResult?.data?await client.from("ingredient_shipment_observations").select("id,part_id,event_type,observed_at,location_note,evidence_reference,note,temperature_c").eq("order_id",purchaseOrder.id).order("observed_at",{ascending:false}).limit(100):null;
@@ -246,6 +250,9 @@ export default async function QuoteRequests({ params, searchParams }: {
           </dl>
           <p className="break-words">{purchaseOrder.requirements}</p>
           <p className="break-words">{purchaseOrder.terms}</p>
+          {directFailed&&<p role="alert">{copy.unavailable}</p>}
+          {directCancelled?<p role="status">{locale==="hi"?"ऑर्डर रद्द":"Order cancelled"} · {cancellation?.data?.reason}</p>:chosen&&directInfo?.data?.direct_offer_id&&buyerOwner&&!directFailed&&fulfilmentLoaded&&!shipment&&(!transfer||transfer.status==="rejected")&&!invoiceResult?.data&&!invoiceResult?.error&&<form action={cancelDirect.bind(null,locale,chosen.id,purchaseOrder.id)} className="grid gap-2 rounded-lg border border-[var(--border)] p-3"><h3 className="font-semibold">{locale==="hi"?"अवैतनिक ऑर्डर रद्द करें":"Cancel unpaid direct order"}</h3><label>{locale==="hi"?"कारण":"Reason"}<textarea className="account-input" name="reason" minLength={5} maxLength={500} required/></label><label className="flex gap-2"><input type="checkbox" name="confirm" value="yes" required/>{locale==="hi"?"मैंने भुगतान नहीं भेजा है।":"I have not sent payment outside the platform."}</label><SubmitButton label={locale==="hi"?"ऑर्डर रद्द करें":"Cancel and release stock"} waiting={stockText.waiting}/></form>}
+          {!directCancelled&&!directFailed&&<>
           {shipment && <p>{fulfilmentText.spent}</p>}
           <h3 className="font-semibold">{stockText.reservation}</h3>
           {!reservationResult?.error && (reservation ? (
@@ -270,6 +277,7 @@ export default async function QuoteRequests({ params, searchParams }: {
           )}
           {chosen&&["owner","manager"].includes(roles.get(chosen.buyer_id)??"")&&!roles.has(chosen.supplier_id)&&<RepeatOrder locale={locale} request={chosen.id} quantity={purchaseOrder.quantity_kg} city={purchaseOrder.delivery_city} requirements={purchaseOrder.requirements} today={today}/>}
           {chosen&&<OrderInvoice locale={locale} request={chosen.id} order={purchaseOrder.id} record={(invoiceResult?.data??null) as InvoiceRecord|null} failed={Boolean(invoiceResult?.error)} supplierOwner={roles.get(chosen.supplier_id)==="owner"&&!roles.has(chosen.buyer_id)} buyerEditor={["owner","manager"].includes(roles.get(chosen.buyer_id)??"")&&!roles.has(chosen.supplier_id)} today={today} tax={purchaseOrder.tax_inr} total={purchaseOrder.landed_total_inr}/>}
+          </>}
           {chosen && !casesResult?.error && !partsFailed && (
             <OrderCases locale={locale} request={chosen.id} order={purchaseOrder.id} cases={(casesResult?.data ?? []) as OrderCase[]} parts={parts} reviews={caseReviews?.data??[]} reviewsFailed={Boolean(caseReviews?.error)}
               buyerOwner={buyerOwner} supplierOwner={roles.get(chosen.supplier_id) === "owner"}

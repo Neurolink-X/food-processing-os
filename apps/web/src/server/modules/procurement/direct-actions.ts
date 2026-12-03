@@ -25,3 +25,14 @@ export async function checkoutDirect(locale:string,body:FormData){
  if(r.error||typeof r.data!=="string"||!uuid.test(r.data))redirect(route+"?status=error");
  redirect(root+"/account/rfqs?request="+r.data);
 }
+
+export async function cancelDirect(locale:string,request:string,order:string,body:FormData){
+ const root=isLocale(locale)?"/"+locale:"/en";
+ if(!uuid.test(request)||!uuid.test(order))redirect(root+"/account/rfqs");
+ const route=root+"/account/rfqs?request="+request;
+ const client=await identityClient(true),session=await client?.auth.getUser();if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
+ const reason=String(body.get("reason")??"").trim();
+ if(reason.length<5||reason.length>500||body.get("confirm")!=="yes")redirect(route+"&fulfilment=error");
+ const result=await client.rpc("cancel_direct_order",{target_order:order,reason_text:reason});
+ redirect(route+"&fulfilment="+(result.error?"error":"saved"));
+}
