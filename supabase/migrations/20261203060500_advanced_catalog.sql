@@ -67,7 +67,7 @@ begin
  if not found then raise exception 'Attribute does not belong to listing category' using errcode='22023';end if;
  if attribute_value is null then delete from public.ingredient_offer_attributes where listing_id=target_listing and attribute_id=attribute;
  else
- if jsonb_typeof(attribute_value) is distinct from case definition.kind when 'text' then 'string' else definition.kind end or length(attribute_value::text)>1002 or (definition.kind='text' and char_length(btrim(attribute_value#>>'{}')) not between 1 and 1000) then raise exception 'Invalid typed attribute' using errcode='22023';end if;
+ if jsonb_typeof(attribute_value) is distinct from (case definition.kind when 'text' then 'string' else definition.kind end) or length(attribute_value::text)>1002 or (definition.kind='text' and char_length(btrim(attribute_value#>>'{}')) not between 1 and 1000) then raise exception 'Invalid typed attribute' using errcode='22023';end if;
  insert into public.ingredient_offer_attributes(listing_id,attribute_id,value,updated_by) values(target_listing,attribute,attribute_value,actor)
  on conflict(listing_id,attribute_id) do update set value=excluded.value,updated_by=excluded.updated_by,updated_at=now();
  end if;
