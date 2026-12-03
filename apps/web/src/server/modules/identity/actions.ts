@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { isLocale } from "../../../locales/messages";
 import { identityClient } from "./client";
+import {safeQuoteReturn} from "../../../lib/quote-return";
 import { authConfig } from "./config";
 
 type Flow = "login" | "signup" | "forgot" | "reset";
@@ -21,23 +22,25 @@ export async function submitIdentity(locale: string, flow: Flow, body: FormData)
   const root = localePath(locale);
   if (flow !== "login" && flow !== "signup" && flow !== "forgot" && flow !== "reset") redirect(root);
   const back = `${root}/auth/${flow}`;
+  const returnTo=flow==="login"?safeQuoteReturn(root.slice(1),body.get("next")):"";
+  const notice=(status:string)=>back+"?"+new URLSearchParams(returnTo?{status,next:returnTo}:{status});
   const client = await identityClient(true);
   const config = authConfig();
-  if (!client || !config) redirect(`${back}?status=unavailable`);
+  if (!client || !config) redirect(notice("unavailable"));
 
   const email = String(body.get("email") ?? "").trim();
   const password = String(body.get("password") ?? "");
   if (flow !== "reset" && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
-    redirect(`${back}?status=invalid`);
+    redirect(notice("invalid"));
   }
   if (flow !== "forgot" && (password.length < (flow === "login" ? 1 : 12) || Buffer.byteLength(password) > 72)) {
-    redirect(`${back}?status=invalid`);
+    redirect(notice("invalid"));
   }
 
   if (flow === "login") {
     const result = await client.auth.signInWithPassword({ email, password });
-    if (result.error) redirect(`${back}?status=failed`);
-    redirect(`${root}/account`);
+    if (result.error) redirect(notice("failed"));
+    redirect(returnTo||`${root}/account`);
   }
 
   if (flow === "signup") {
@@ -46,7 +49,7 @@ export async function submitIdentity(locale: string, flow: Flow, body: FormData)
       password,
       options: { emailRedirectTo: confirmationUrl(config.site, `${root}/auth/callback`, false) },
     });
-    if (result.error && result.error.status !== 422) redirect(`${back}?status=failed`);
+    if (result.error && result.error.status !== 422) redirect(notice("failed"));
     if (result.data.session) {
       await client.auth.signOut({ scope: "local" });
     }
@@ -61,7 +64,7 @@ export async function submitIdentity(locale: string, flow: Flow, body: FormData)
   }
 
   const result = await client.auth.updateUser({ password });
-  if (result.error) redirect(`${back}?status=failed`);
+  if (result.error) redirect(notice("failed"));
   redirect(`${root}/account?status=password`);
 }
 
