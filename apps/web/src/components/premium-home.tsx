@@ -19,7 +19,7 @@ export function PremiumHero({locale,capabilities,featured}:Props&{featured?:Feat
     <p className="fz-eyebrow"><span aria-hidden="true"/> {t("SOURCE · PROCESS · INNOVATE","सोर्सिंग · प्रसंस्करण · नवाचार")}</p>
     <h1 id="premium-hero-title">{t("Good food begins with","बेहतर खाद्य उत्पादों की")} <em>{t("better ingredients.","बेहतर शुरुआत।")}</em></h1>
     <p className="fz-hero-description">{t("Source ingredients, find manufacturers and bring your food brand to market.","सामग्री खरीदें, निर्माता खोजें और अपना खाद्य ब्रांड बाज़ार तक पहुँचाएँ।")}</p>
-    <div className="fz-hero-actions"><a className="fz-lime-button" href="#explore-title">{t("Explore solutions","समाधान देखें")}<span aria-hidden="true">↗</span></a>{canQuote&&<a className="fz-outline-button" href={root+"/quote"}>{t("Get a quote","कोटेशन पाएँ")}</a>}</div>
+    <div className="fz-hero-actions"><a className="fz-lime-button" href="#explore-title">{t("Explore solutions","समाधान देखें")}<span aria-hidden="true">↗</span></a>{canQuote&&<Link className="fz-outline-button" href={root+"/quote"}>{t("Get a quote","कोटेशन पाएँ")}</Link>}</div>
     <div className="fz-hero-farm"><IndustryVisual name="farm" locale={locale}/><span>{t("From farm to finished product.","खेत से तैयार उत्पाद तक।")}</span></div>
    </div>
    <div className="fz-hero-scene">
@@ -52,5 +52,5 @@ export function MobileQuoteBar({locale,capabilities,phone,whatsapp}:Props&{phone
  const t=(en:string,hi:string)=>locale==="hi"?hi:en,root="/"+locale;
  const canQuote=capabilities.some(k=>["ingredient_rfq","contract","private_label","packaging","laboratory","agriculture","trade"].includes(k));
  if(!canQuote&&!phone&&!whatsapp)return null;
- return <nav className="fz-mobile-actions" aria-label={t("Contact and quotes","संपर्क और कोटेशन")}>{phone&&<a href={"tel:"+phone}>{t("Call","कॉल")}</a>}{whatsapp&&<a href={"https://wa.me/"+whatsapp} rel="noreferrer">{t("WhatsApp","WhatsApp")}</a>}{canQuote&&<a className="fz-mobile-quote" href="#bulk-inquiry">{t("Get quote","कोटेशन पाएँ")} ↗</a>}</nav>;
+ return <nav className="fz-mobile-actions" aria-label={t("Contact and quotes","संपर्क और कोटेशन")}>{phone&&<a href={"tel:"+phone}>{t("Call","कॉल")}</a>}{whatsapp&&<a href={"https://wa.me/"+whatsapp} rel="noreferrer">{t("WhatsApp","WhatsApp")}</a>}{canQuote&&<Link className="fz-mobile-quote" href={root+"/quote"}>{t("Get quote","कोटेशन पाएँ")} ↗</Link>}</nav>;
 }
