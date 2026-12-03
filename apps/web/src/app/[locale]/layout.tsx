@@ -1,6 +1,8 @@
+import { catalogCopy } from "../../locales/catalog";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { identityCopy } from "../../locales/identity";
 import { isLocale, locales, messages } from "../../locales/messages";
 import "../globals.css";
 
@@ -31,7 +33,9 @@ export default async function LocaleLayout({
     <html lang={locale}>
       <body>
         <header className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-6">
-          <span className="font-bold tracking-tight">{messages[locale].brand}</span>
+          <Link className="font-bold tracking-tight" href={`/${locale}`}>{messages[locale].brand}</Link>
+          <Link className="underline" href={`/${locale}/ingredients`}>{catalogCopy[locale].ingredients}</Link>
+          <Link className="underline" href={`/${locale}/account`}>{identityCopy[locale].account}</Link>
           <nav aria-label={messages[locale].languages} className="flex flex-wrap gap-2">
             <Link className="language-link" href="/en" lang="en" hrefLang="en" aria-current={locale === "en" ? "page" : undefined}>
               English

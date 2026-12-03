@@ -1,0 +1,28 @@
+export const fulfilmentCopy = {
+  en: {
+    heading: "Payment and delivery", reference: "Bank transfer reference", address: "Delivery address",
+    reportHelp: "After paying the supplier by bank transfer using bank details you have verified, record the reference here.",
+    report: "Submit transfer reference", decision: "Reconciliation decision", check: "Record reconciliation",
+    credit: "Actual bank credit (INR)", note: "Reconciliation note",
+    checkHelp: "Confirm only after checking the supplier’s bank ledger for the matching credit, reference and payer. Enter the credited amount for confirmation.",
+    pending: "Awaiting bank reconciliation", confirmed: "Bank credit confirmed", rejected: "Transfer report rejected",
+    choose: "Choose an outcome", noPayment: "No transfer reported.", blocked: "Dispatch requires confirmed payment and a valid reservation.",
+    carrier: "Carrier or delivery provider", tracking: "Shipment reference", dispatch: "Record dispatch",
+    sent: "Dispatched", delivered: "Received by buyer", receive: "Confirm receipt", spent: "Allocated batches recorded on this shipment.",
+    error: "Update failed. Check your permissions, payment or batch status, and try again.",
+    saved: "Update recorded.", waiting: "Please wait…",
+  },
+  hi: {
+    heading: "भुगतान और डिलीवरी", reference: "बैंक ट्रांसफ़र संदर्भ", address: "डिलीवरी पता",
+    reportHelp: "सत्यापित बैंक विवरण से आपूर्तिकर्ता को ट्रांसफ़र करने के बाद उसका संदर्भ यहाँ दर्ज करें।",
+    report: "ट्रांसफ़र संदर्भ भेजें", decision: "मिलान का निर्णय", check: "बैंक मिलान दर्ज करें",
+    credit: "बैंक में जमा राशि (रुपये)", note: "बैंक मिलान की टिप्पणी",
+    checkHelp: "आपूर्तिकर्ता के बैंक रिकॉर्ड में राशि, संदर्भ और भुगतानकर्ता का मिलान करने के बाद ही पुष्टि करें। पुष्टि के लिए जमा राशि दर्ज करें।",
+    pending: "बैंक मिलान लंबित", confirmed: "बैंक में जमा राशि की पुष्टि हुई", rejected: "ट्रांसफ़र रिपोर्ट अस्वीकृत",
+    choose: "निर्णय चुनें", noPayment: "कोई ट्रांसफ़र दर्ज नहीं है।", blocked: "भेजने से पहले भुगतान की पुष्टि और वैध स्टॉक आरक्षण ज़रूरी है।",
+    carrier: "डिलीवरी सेवा", tracking: "शिपमेंट संदर्भ", dispatch: "भेजने का विवरण दर्ज करें",
+    sent: "भेजा गया", delivered: "खरीदार को मिला", receive: "प्राप्ति की पुष्टि करें", spent: "इस शिपमेंट के लिए बैच दर्ज हैं।",
+    error: "बदलाव दर्ज नहीं हुआ। अनुमति, भुगतान या स्टॉक स्थिति जाँचें।",
+    saved: "बदलाव दर्ज हुआ।", waiting: "कृपया प्रतीक्षा करें…",
+  },
+};

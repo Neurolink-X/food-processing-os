@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The public foundation includes English and Hindi routes. `/api/health` checks application liveness. Database readiness will be verified once the identity and schema work is implemented.
+Open [localhost:3000](http://localhost:3000). The public foundation includes English and Hindi routes. `/api/health` checks application liveness. For Supabase-backed accounts and organisation setup, see the [identity runbook](docs/operations/identity.md).
 
 ```sh
 npm run check
