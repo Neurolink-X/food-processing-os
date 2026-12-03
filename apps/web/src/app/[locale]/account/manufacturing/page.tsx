@@ -47,11 +47,11 @@ export default async function Manufacturing({params,searchParams}:{params:Promis
  const makerName=(id:string)=>makers.find(m=>m.id===id)?.name??id;
  const orgName=(id:string)=>{const row=memberships.find(m=>m.organisation_id===id)?.organisations;return (Array.isArray(row)?row[0]:row)?.name??id};
  const action=updateManufacturing.bind(null,locale);
- return <main className="mx-auto grid max-w-5xl gap-6 px-6 py-12">
+ return <main className="mx-auto grid max-w-5xl gap-6 px-6 py-12 fz-quote-workspace">
  <Link href={root+"/account"} className="underline">{c.back}</Link><header className="workspace-heading"><p className="journey-kicker">{t("Manufacturing operations","निर्माण संचालन")}</p><h1 className="text-3xl font-semibold">{c.title}</h1><p>{c.warning}</p><p className="text-sm text-[var(--muted)]">{c.limit}</p></header><nav className="detail-nav" aria-label={t("Manufacturing workspace navigation","निर्माण कार्यक्षेत्र नेविगेशन")}><a href="#new-request">{t("New request","नया अनुरोध")}</a><a href="#projects">{t("Projects","परियोजनाएँ")}</a>{p&&<a href="#project-detail">{t("Selected project","चुनी परियोजना")}</a>}</nav>{(machineProfiles?.data??[]).map(m=><Link key={m.organisation_id} href={root+"/account/manufacturing/capacity/"+m.organisation_id} className="language-link w-fit">{locale==="hi"?"उपकरण और क्षमता":"Equipment and capacity"} · {m.legal_name}</Link>)}
  {search.status==="saved"&&<p role="status">{c.saved}</p>}{search.status==="error"&&<p role="alert">{c.error}</p>}{failed&&<p role="alert">{c.load}</p>}
  <section id="new-request" className="grid gap-3 rounded-lg border border-[var(--border)] p-4"><h2 className="text-xl font-semibold">{c.request}</h2><p>{c.eligibility}</p>
- {!failed&&editors.length&&makers.length?<form action={action.bind(null,"request")} className="grid gap-3 sm:grid-cols-2">
+ {!failed&&editors.length&&makers.length?<form action={action.bind(null,"request")} className="grid gap-3 sm:grid-cols-2 fz-request-form">
  <input type="hidden" name="project" value={randomUUID()}/>
  <label>{c.buyer}<select className="account-input" name="buyer" required>{editors.map(m=><option key={m.organisation_id} value={m.organisation_id}>{orgName(m.organisation_id)}</option>)}</select></label>
  <label>{c.manufacturer}<select className="account-input" name="maker" defaultValue={makers.some(m=>m.id===search.maker)?search.maker:undefined} required>{makers.map(m=><option key={m.id} value={m.id}>{m.name} · {m.city}, {m.region}</option>)}</select></label>
