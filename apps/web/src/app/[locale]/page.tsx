@@ -1,4 +1,5 @@
 import {createClient} from "@supabase/supabase-js";
+import {PageEditorial} from "../../components/page-editorial";
 import {IndustryVisual} from "../../components/industry-visual";
 import Link from "next/link";
 import {publicBusinessMode} from "../../server/modules/platform/mode-read";
@@ -40,15 +41,21 @@ export default async function Home({params}:{params:Promise<{locale:string}>}){
  return <main className="site-shell public-page market-home">
   <section className="editorial-hero">
     <div className="editorial-copy">
-      <p className="editorial-kicker"><span aria-hidden="true"/> {t("THE FOOD INDUSTRY, CONNECTED","खाद्य उद्योग का एकीकृत मंच")}</p>
-      <h1>{t("Build your food business. From source to shelf.","अपना खाद्य व्यवसाय बनाएँ। स्रोत से बाज़ार तक।")}</h1>
-      <p className="editorial-description">{t("Source ingredients, discover manufacturing partners and bring your next food product to market.","सामग्री सोर्स करें, निर्माण साझेदार खोजें और अपना अगला खाद्य उत्पाद बाज़ार में लाएँ।")}</p>
+      <p className="editorial-kicker"><span aria-hidden="true"/> {t("FROM FARM TO FINISHED PRODUCT","खेत से तैयार उत्पाद तक")}</p>
+      <h1>{t("Build, process & grow your food business.","अपना खाद्य व्यवसाय बनाएँ और बढ़ाएँ।")}</h1>
+      <p className="editorial-description">{t("Source ingredients, manufacture products, create your own brand and reach new markets.","सामग्री खरीदें, उत्पाद बनाएँ, अपना ब्रांड शुरू करें और नए बाज़ार तक पहुँचें।")}</p>
       <div className="editorial-actions">
-       {allows("ingredient_rfq")?<Link href={root+"/ingredients"} className="editorial-primary">{t("Source ingredients","सामग्री खोजें")} <span aria-hidden="true">↗</span></Link>:allows("b2c","d2c")?<Link href={root+"/shop"} className="editorial-primary">{t("Shop food","खाद्य खरीदें")} <span aria-hidden="true">↗</span></Link>:<Link href={root+"/account"} className="editorial-primary">{t("Get started","शुरू करें")} <span aria-hidden="true">↗</span></Link>}
-       {allows("contract","private_label")?<Link href={root+"/manufacturers"} className="editorial-secondary">{t("Find manufacturers","निर्माता खोजें")} →</Link>:<Link href={root+"/learn"} className="editorial-secondary">{t("Explore food guides","खाद्य मार्गदर्शिका देखें")} →</Link>}
+       <a href="#explore-title" className="editorial-primary">{t("Explore opportunities","अवसर देखें")} <span aria-hidden="true">↗</span></a>
+      </div>
+      <div className="hero-benefits">
+       <div><span aria-hidden="true">✳</span><strong>{t("End-to-end support","संपूर्ण सहयोग")}</strong><small>{t("From sourcing to market.","सोर्सिंग से बाज़ार तक।")}</small></div>
+       <div><span aria-hidden="true">↗</span><strong>{t("Quality & planning","गुणवत्ता और योजना")}</strong><small>{t("Prepare for testing and product development.","परीक्षण और उत्पाद विकास की तैयारी।")}</small></div>
       </div>
     </div>
-    <IndustryVisual name="hero" locale={locale} hero/>
+    <div className="hero-artwork">
+     <IndustryVisual name="hero" locale={locale} hero/>
+     <div className="hero-caption-card"><span className="editorial-kicker">{t("FOOD BUSINESS","खाद्य व्यवसाय")}</span><strong>{t("From raw ingredients to a market-ready concept.","कच्ची सामग्री से बाज़ार के लिए उत्पाद अवधारणा तक।")}</strong><Link href={root+(allows("private_label")?"/label-studio":"/learn")} className="editorial-secondary">{t("Explore your next step","अगला कदम देखें")} ↗</Link></div>
+    </div>
   </section>
   <nav className="editorial-pathways" aria-label={t("Choose your business journey","अपनी व्यावसायिक यात्रा चुनें")}>
    {allows("b2c","d2c")&&<Link href={root+"/shop"}><span className="path-index" aria-hidden="true">01</span><span><strong>{t("Shop food","खाद्य खरीदें")}</strong><small>{t("Food packs & brands","खाद्य पैक और ब्रांड")}</small></span><span aria-hidden="true">↗</span></Link>}
@@ -64,5 +71,16 @@ export default async function Home({params}:{params:Promise<{locale:string}>}){
    <div className="home-grid">{sectors.map(s=><Link href={root+s.path} className="home-sector-card" key={s.code}><span className="sector-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={s.icon}/></svg></span><h3 className="font-semibold">{s.title}</h3><p className="text-sm text-[var(--muted)]">{s.desc}</p><span className="sector-cta">{t("Explore","देखें")} →</span></Link>)}</div>
   </section>
   <section className="home-section"><h2>{t("Start with your business needs","अपनी व्यावसायिक ज़रूरत से शुरुआत करें")}</h2><div className="grid gap-3 sm:grid-cols-2"><div className="empty-panel"><h3 className="font-semibold">{t("Buy or source products","उत्पाद खरीदें या सोर्स करें")}</h3><p>{t("Compare published offers and use your workspace for requests and orders.","प्रकाशित ऑफर की तुलना करें और अनुरोध व ऑर्डर के लिए कार्यक्षेत्र खोलें।")}</p><Link href={root+"/account"} className="language-link">{t("Buyer workspace","खरीदार कार्यक्षेत्र")}</Link></div><div className="empty-panel"><h3 className="font-semibold">{t("Sell or manufacture","बेचें या निर्माण करें")}</h3><p>{t("Create your organisation, provide evidence and manage eligible listings and projects.","अपना संगठन बनाएँ, प्रमाण दें और योग्य लिस्टिंग व परियोजनाएँ प्रबंधित करें।")}</p><Link href={root+"/account"} className="language-link">{t("Business workspace","व्यवसाय कार्यक्षेत्र")}</Link></div></div></section>
+  <section className="home-section home-growth" aria-labelledby="growth-title">
+   <div className="growth-heading"><p className="editorial-kicker">{t("TURN IDEAS INTO PRODUCTS","विचार से उत्पाद तक")}</p><h2 id="growth-title">{t("More value at every stage of the food journey.","खाद्य यात्रा के हर चरण में अधिक मूल्य।")}</h2><p>{t("Whether you are sourcing a raw material, creating your own brand or preparing for larger orders, begin with the right business step.","कच्चा माल खरीदने, अपना ब्रांड बनाने या बड़े ऑर्डर की तैयारी के लिए सही कदम से शुरुआत करें।")}</p></div>
+   <div className="growth-grid">
+    {allows("agriculture","trade")&&<article><IndustryVisual name="sourcing" locale={locale}/><span className="editorial-kicker">{t("01 · SOURCE","01 · सोर्सिंग")}</span><h3>{t("Make seasonal produce more valuable","मौसमी उपज का मूल्य बढ़ाएँ")}</h3><p>{t("Explore harvest listings and evaluate crop grade, collection and processing suitability before committing to volume.","फसल सूची देखें और मात्रा तय करने से पहले ग्रेड, संग्रह और प्रसंस्करण उपयुक्तता जाँचें।")}</p><Link className="editorial-secondary" href={root+"/harvest"}>{t("Explore farm sourcing","कृषि सोर्सिंग देखें")} ↗</Link></article>}
+    {allows("ingredient_rfq")&&<article><span className="editorial-kicker">{t("02 · PROCURE","02 · खरीद")}</span><h3>{t("Find ingredients for your next recipe","अगली रेसिपी की सामग्री खोजें")}</h3><p>{t("Compare product families, specifications, supplier offers and minimum order quantities in the catalogue.","कैटलॉग में उत्पाद श्रेणियाँ, विनिर्देश, सप्लायर ऑफर और न्यूनतम मात्रा तुलना करें।")}</p><Link className="editorial-secondary" href={root+"/catalog"}>{t("Explore catalogue","कैटलॉग देखें")} ↗</Link></article>}
+    {allows("contract","private_label")&&<article><span className="editorial-kicker">{t("03 · DEVELOP","03 · विकास")}</span><h3>{t("Turn a product idea into a manufacturing brief","उत्पाद विचार को निर्माण विवरण बनाएँ")}</h3><p>{t("Plan a recipe, pilot quantity, pack format and target quality for your manufacturing discussion.","निर्माण चर्चा के लिए रेसिपी, पायलट मात्रा, पैक और गुणवत्ता तय करें।")}</p><Link className="editorial-secondary" href={root+"/manufacturers"}>{t("Discover manufacturers","निर्माता खोजें")} ↗</Link></article>}
+    {allows("laboratory","packaging")&&<article><IndustryVisual name="laboratory" locale={locale}/><span className="editorial-kicker">{t("04 · PREPARE","04 · तैयारी")}</span><h3>{t("Prepare for a responsible launch","जिम्मेदार लॉन्च की तैयारी करें")}</h3><p>{t("Evaluate testing scope, packaging suitability and evidence before releasing a food product.","खाद्य उत्पाद जारी करने से पहले परीक्षण, पैकेजिंग और प्रमाण जाँचें।")}</p><Link className="editorial-secondary" href={root+(allows("laboratory")?"/services?kind=laboratory":"/services?kind=packaging")}>{t("Explore food services","खाद्य सेवाएँ देखें")} ↗</Link></article>}
+   </div>
+   <div className="growth-feature"><div><p className="editorial-kicker">{t("PLAN BEFORE YOU INVEST","निवेश से पहले योजना")}</p><h3>{t("A better food business begins with better numbers.","बेहतर खाद्य व्यवसाय की शुरुआत सही लागत से।")}</h3><p>{t("Evaluate yield, production cost and pricing assumptions before scaling your next product.","अगले उत्पाद का विस्तार करने से पहले उपज, उत्पादन लागत और मूल्य अनुमान जाँचें।")}</p></div><Link href={root+"/processing-cost"} className="editorial-primary">{t("Try cost calculators","लागत कैलकुलेटर देखें")} ↗</Link></div>
+  </section>
+  <PageEditorial locale={locale} kind="learn"/>
  </main>;
 }
