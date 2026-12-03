@@ -249,11 +249,30 @@ begin
   end;
 end $$;
 select public.advance_ingredient_order_case(current_setting('cases.third')::uuid,'resolved',null,null,'Replacement arranged outside refund');
+do $$begin
+ if (public.organisation_finance_statement(current_setting('po.supplier2')::uuid,1)->'totals'->>'unpaid_sales')::numeric<>135 then raise exception 'Supplier receivables wrong';end if;
+ if (public.organisation_finance_statement(current_setting('po.supplier2')::uuid,1)->'totals'->>'refund_payable')::numeric<>55 then raise exception 'Refund payable wrong';end if;
+ begin perform public.record_credit_note(current_setting('cases.first')::uuid,'CREDIT-01',current_date,'Synthetic document');raise exception 'Credit note without invoice';exception when object_not_in_prerequisite_state then null;end;
+end$$;
+select public.record_ingredient_invoice(current_setting('stock.order1')::uuid,'SYNTH-INV',current_date,'commercial_invoice',null,null,null,'Uttar Pradesh','Synthetic supplier address','Synthetic buyer address',0,0,0,5,'SYNTH-INVOICE');
+select public.record_credit_note(current_setting('cases.first')::uuid,'CREDIT-01',current_date,'Synthetic credit document');
+select public.record_credit_note(current_setting('cases.first')::uuid,'CREDIT-01',current_date,'Synthetic credit document');
+do $$begin
+ begin perform public.record_credit_note(current_setting('cases.second')::uuid,'CREDIT-02',current_date,'Disputed receipt');raise exception 'Credit note on disputed refund';exception when object_not_in_prerequisite_state then null;end;
+end$$;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select public.acknowledge_credit_note(current_setting('cases.first')::uuid);
+do $$begin
+ if (public.organisation_finance_statement(current_setting('po.buyer')::uuid,1)->'totals'->>'unpaid_purchases')::numeric<>135 then raise exception 'Buyer payables wrong';end if;
+ if not exists(select 1 from public.ingredient_credit_notes where case_id=current_setting('cases.first')::uuid and amount_inr=80 and acknowledged_at is not null) then raise exception 'Credit note acknowledgement missing';end if;
+end$$;
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342115',true);
 do $$
 begin
   if exists (select 1 from public.ingredient_order_cases where order_id=current_setting('stock.order1')::uuid) then
     raise exception 'Order case leaked outside its two organisations'; end if;
+  if exists(select 1 from public.ingredient_credit_notes where case_id=current_setting('cases.first')::uuid) then raise exception 'Credit note leaked';end if;
+  begin perform public.organisation_finance_statement(current_setting('po.buyer')::uuid,1);raise exception 'Outsider saw finance statement';exception when insufficient_privilege then null;end;
 end $$;
 reset role;
 select 'order case and refund assertions passed' as result;
