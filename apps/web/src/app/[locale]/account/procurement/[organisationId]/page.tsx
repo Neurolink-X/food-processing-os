@@ -41,14 +41,14 @@ export default async function Procurement({params,searchParams}:{params:Promise<
  const approvalLabel=(value:string)=>approvalLabels[value]??value;
  return <main className="mx-auto grid max-w-5xl gap-6 px-4 py-8 sm:px-6">
   <Link href={root+"/dashboard/"+org} className="underline">{t("Back to dashboard","डैशबोर्ड पर लौटें")}</Link>
-  <header><h1 className="text-3xl font-semibold">{t("Procurement controls","खरीद नियंत्रण")}</h1><p className="mt-2">{t("Independent quote approval and monthly INR purchase commitments. Not a cash or accounting balance.","स्वतंत्र कोटेशन स्वीकृति और मासिक खरीद प्रतिबद्धता। यह नकद या लेखा शेष नहीं है।")}</p></header>
+  <header className="workspace-heading"><p className="journey-kicker">{t("Purchasing controls","खरीद नियंत्रण")}</p><h1 className="text-3xl font-semibold">{t("Procurement controls","खरीद नियंत्रण")}</h1><p className="mt-2">{t("Independent quote approval and monthly INR purchase commitments. Not a cash or accounting balance.","स्वतंत्र कोटेशन स्वीकृति और मासिक खरीद प्रतिबद्धता। यह नकद या लेखा शेष नहीं है।")}</p></header>
   {status==="saved"&&<p role="status">{t("Record saved.","रिकॉर्ड सहेजा गया।")}</p>}
   {(status==="error"||failed)&&<p role="alert">{t("Request failed or data could not load. Check permissions, quote validity and budget; reload before retrying.","अनुरोध विफल या डेटा उपलब्ध नहीं। अनुमति, कोटेशन वैधता और बजट जाँचें।")}</p>}
-  {!failed&&data&&<>
+  {!failed&&data&&<><nav className="detail-nav" aria-label={t("Procurement sections","खरीद अनुभाग")}><a href="#budget-title">{t("Budget","बजट")}</a><a href="#quote-title">{t("Quotations","कोटेशन")}</a><a href="#approval-title">{t("Approvals","स्वीकृतियाँ")}</a><a href="#saved-title">{t("Saved suppliers","आपूर्तिकर्ता")}</a></nav>
    <section className="grid gap-3 rounded-xl border border-[var(--border)] p-4" aria-labelledby="budget-title">
     <h2 id="budget-title" className="text-xl font-semibold">{t("Monthly procurement budget","मासिक खरीद बजट")}</h2>
-    <div className="grid gap-3 sm:grid-cols-3">
-     {[[t("Limit","सीमा"),data.monthly_limit_inr],[t("Issued orders","जारी ऑर्डर"),data.committed_inr],[t("Remaining","शेष"),data.remaining_inr]].map(([label,value])=><div key={label} className="rounded border border-[var(--border)] p-3"><p>{label}</p><p className="break-all text-lg font-semibold">{value===null?t("Not capped","असीमित"):"₹"+value}</p></div>)}
+    <div className="dashboard-metrics">
+     {[[t("Limit","सीमा"),data.monthly_limit_inr],[t("Issued orders","जारी ऑर्डर"),data.committed_inr],[t("Remaining","शेष"),data.remaining_inr]].map(([label,value])=><div key={label} className="metric-card"><p>{label}</p><p className="break-all text-lg font-semibold">{value===null?t("Not capped","असीमित"):"₹"+value}</p></div>)}
     </div>
     <p>{data.approval_required?t("Independent approval required for every new order.","हर नए ऑर्डर के लिए स्वतंत्र स्वीकृति आवश्यक।"):t("Independent approval is optional.","स्वतंत्र स्वीकृति वैकल्पिक है।")}</p>
     <p className="text-sm">{t("All issued ingredient orders in the current India-time calendar month count, including cancelled orders. A blank limit disables the cap. Changes apply to new orders.","वर्तमान भारतीय कैलेंडर माह के सभी जारी सामग्री ऑर्डर गिने जाते हैं। खाली सीमा बजट प्रतिबंध हटाती है।")}</p>
