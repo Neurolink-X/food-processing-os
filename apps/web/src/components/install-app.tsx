@@ -1,33 +1,30 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useState,useSyncExternalStore} from "react";
 interface InstallEvent extends Event {
  prompt():Promise<void>;
  userChoice:Promise<{outcome:"accepted"|"dismissed";platform:string}>;
 }
 type AppleNavigator=Navigator&{standalone?:boolean};
+const modes=["(display-mode: standalone)","(display-mode: fullscreen)","(display-mode: minimal-ui)"];
+const subscribeMode=(cb:()=>void)=>{const queries=modes.map(q=>window.matchMedia(q));queries.forEach(q=>q.addEventListener("change",cb));return()=>queries.forEach(q=>q.removeEventListener("change",cb));};
+const standalone=()=>modes.some(q=>window.matchMedia(q).matches)||(navigator as AppleNavigator).standalone===true;
+const appleDevice=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const noopSubscribe=()=>()=>{};
+const serverFalse=()=>false;
 export function InstallApp({locale}:{locale:"en"|"hi"}){
  const [event,setEvent]=useState<InstallEvent|null>(null);
- const [installed,setInstalled]=useState(false);
- const [apple,setApple]=useState(false);
- const [ready,setReady]=useState(false);
+ const [confirmed,setConfirmed]=useState(false);
+ const installed=useSyncExternalStore(subscribeMode,standalone,serverFalse)||confirmed;
+ const apple=useSyncExternalStore(noopSubscribe,appleDevice,serverFalse);
  const [busy,setBusy]=useState(false);
  const [showHelp,setShowHelp]=useState(false);
  const t=(en:string,hi:string)=>locale==="hi"?hi:en;
  useEffect(()=>{
-  const mode=window.matchMedia("(display-mode: standalone)");
-  const full=window.matchMedia("(display-mode: fullscreen)");
-  const minimal=window.matchMedia("(display-mode: minimal-ui)");
-  const nav=navigator as AppleNavigator;
-  const check=()=>{const active=mode.matches||full.matches||minimal.matches||nav.standalone===true;setInstalled(active);if(active){setEvent(null);setShowHelp(false);}};
-  const before=(raw:Event)=>{raw.preventDefault();setEvent(raw as InstallEvent);setInstalled(false);};
-  const done=()=>{setInstalled(true);setEvent(null);setShowHelp(false);setBusy(false);};
+  const before=(raw:Event)=>{raw.preventDefault();setEvent(raw as InstallEvent);setConfirmed(false);};
+  const done=()=>{setConfirmed(true);setEvent(null);setShowHelp(false);setBusy(false);};
   window.addEventListener("beforeinstallprompt",before);
   window.addEventListener("appinstalled",done);
-  [mode,full,minimal].forEach(m=>m.addEventListener("change",check));
-  check();
-  setApple(/iPhone|iPad|iPod/.test(nav.userAgent)||(nav.platform==="MacIntel"&&nav.maxTouchPoints>1));
-  setReady(true);
-  return()=>{window.removeEventListener("beforeinstallprompt",before);window.removeEventListener("appinstalled",done);[mode,full,minimal].forEach(m=>m.removeEventListener("change",check));};
+  return()=>{window.removeEventListener("beforeinstallprompt",before);window.removeEventListener("appinstalled",done);};
  },[]);
  async function install(){
   if(!event||busy)return;
@@ -40,7 +37,7 @@ export function InstallApp({locale}:{locale:"en"|"hi"}){
   }catch{setShowHelp(true);}
   finally{setEvent(null);setBusy(false);}
  }
- if(!ready||installed||(!event&&!apple&&!showHelp))return null;
+ if(installed||(!event&&!apple&&!showHelp))return null;
  return <section aria-label={t("App installation","ऐप इंस्टॉलेशन")} className="grid gap-2 border-t border-[var(--border)] pt-4">
   <h2 className="font-semibold">{t("Install Food OS","Food OS इंस्टॉल करें")}</h2>
   <p className="text-sm text-[var(--muted)]">{t("Quick access from your home screen. No app store required.","होम स्क्रीन से सीधे खोलें। ऐप स्टोर आवश्यक नहीं।")}</p>
