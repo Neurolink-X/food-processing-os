@@ -27,3 +27,6 @@ Use these workflow states during implementation: verified complete, implemented 
 
 ### Warehouse continuation
 Added late linking of a whole receipt to an owned matching ingredient listing, original receipt replay preservation, whole held-batch completed transfer with private movement history and location guards. No second stock balance. This deliberately does not support split quantities, adjustments, damaged stock disposal, transfer-in-transit or closure of original receipt warehouses. SQL and authenticated browser verification required before release. Individual farm origin still requires actual evidence.
+
+### Whole-batch count controls
+Added append-only count observations with measured weight and note. Unresolved discrepancy blocks late linking, relocation and quality release; a genuine matching recount permits the existing workflow. Stock balance is never rewritten. General cycle counts after allocation, actual shortages requiring inventory adjustment, damaged-stock disposal, split receipts, and signed-in staging remain pending.
