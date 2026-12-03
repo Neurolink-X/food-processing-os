@@ -10,13 +10,19 @@ test("premium homepage uses a compact header, scrollable solutions and one proce
  await expect(page.locator("#how-it-works")).toHaveCount(1);
  const carousel=page.locator(".fz-solution-grid");
  await expect(carousel).toHaveCSS("scroll-snap-type","x mandatory");
+ await expect(carousel.locator(".fz-solution-card")).toHaveCount(8);
+ await expect(page.locator(".fz-hero-journeys a")).toHaveCount(4);
  expect(await carousel.evaluate(el=>el.scrollWidth>el.clientWidth)).toBeTruthy();
  await expect(page.locator(".fz-mobile-actions")).toHaveCount(0);
  await expect(page.locator(".fz-next-hero")).toBeVisible();
  await expect(page.locator(".fz-next-hero").getByRole("link",{name:/Get.*quote/i})).toHaveCount(0);
  const menu=page.getByRole("button",{name:"Menu",exact:true});
  await menu.click();
- await expect(page.getByRole("navigation",{name:"Primary navigation"})).toBeVisible();
+ const navigation=page.getByRole("navigation",{name:"Primary navigation"});
+ await expect(navigation).toBeVisible();
+ for(const path of ["/shop","/harvest","/ingredients","/catalog","/manufacturers","/label-studio","/services?kind=laboratory","/services?kind=packaging","/quote","/learn","/processing-cost"]){
+  await expect(navigation.locator(`a[href="/en${path}"]`)).toBeVisible();
+ }
  await expect(page.locator("#site-content")).toHaveAttribute("inert","");
  await page.keyboard.press("Escape");
  await expect(menu).toHaveAttribute("aria-expanded","false");
