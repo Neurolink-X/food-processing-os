@@ -25,6 +25,19 @@ jobs:
       - run: npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Collect route and UI audit evidence
+        if: always()
+        run: |
+          mkdir -p audit-evidence
+          node scripts/route-inventory.mjs > audit-evidence/route-inventory.json
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ui-audit-evidence
+          path: audit-evidence/
+          retention-days: 14
+          if-no-files-found: error
 
   database-regression:
     runs-on: ubuntu-latest

@@ -1,3 +1,4 @@
+import {mkdir} from "node:fs/promises";
 import {expect,test} from "@playwright/test";
 for(const width of [360,390,768,1024,1440,1920]){
  test("public marketplace layout at "+width+"px",async({page},testInfo)=>{
@@ -9,7 +10,10 @@ for(const width of [360,390,768,1024,1440,1920]){
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
    if((width===390||width===1440)&&testInfo.project.name==="desktop"&&["/en","/en/ingredients","/en/label-studio"].includes(path)){
     const name=path.replaceAll("/","-")+"-"+width+".png";
-    await testInfo.attach(name,{body:await page.screenshot({fullPage:true,animations:"disabled"}),contentType:"image/png"});
+    await mkdir("audit-evidence",{recursive:true});
+    const screenshotPath="audit-evidence/"+name;
+    await page.screenshot({path:screenshotPath,fullPage:true,animations:"disabled"});
+    await testInfo.attach(name,{path:screenshotPath,contentType:"image/png"});
    }
   }
  });
