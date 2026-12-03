@@ -205,3 +205,5 @@ body:not(:has(.workspace-shell)) .directory-masthead p{font-size:clamp(1rem,1.55
 }
 @media(max-width:359px){.site-brand-copy>span{font-size:1.08rem}.intent-header .site-brand .brand-mark{width:1.9rem;height:1.9rem}.intent-header .site-brand{gap:.4rem}.intent-tools .site-account{padding-inline:.5rem}.brand-footer-grid{grid-template-columns:1fr}.brand-footer-about{grid-column:auto}}
 :lang(hi) .brand-footer-cta h2{letter-spacing:0;line-height:1.35}
+
+@media(min-width:75rem){.brand-desktop-nav{flex-wrap:wrap;column-gap:clamp(.5rem,1.2vw,1.1rem);row-gap:0}.brand-desktop-nav a{min-height:40px}.intent-header .site-brand-copy>span{font-size:1.4rem}}
