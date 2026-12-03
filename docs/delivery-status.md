@@ -116,3 +116,6 @@ Improved saved project revision display with separate front and back declaration
 
 ### PR 5 Phase 5 international freight (21,22)
 Versioned external carrier booking reference, mode and route, planned dates, evidence-backed reported shipment events and chronological/terminal state checks. Bilingual participant workspace. No live carrier API, customs clearance, or physical freight booking. Hosted schema applied; regression and current CI pending.
+
+### PR 5 international freight and analytics regression (21,22,28,29)
+Fixed existing rollback test SQL delimiters. Export freight sequence, replay and isolation regression passed. Added role-scoped period analytics aggregating exact order commitments, checkouts, manufacturing and shipment receipts, plus matched cross-border payment records by direction and original currency. No revenue, margin, live bank verification or currency conversion claims. Analytics regression unverified. Current CI pending.

@@ -226,5 +226,16 @@ begin
 end $$;
 
 reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+do $$begin
+ if not exists(select 1 from jsonb_array_elements(public.organisation_commerce_metrics(current_setting('po.buyer')::uuid,current_date-1,current_date)->'export_payments') p where p->>'currency'='USD' and p->>'direction'='outbound' and (p->>'matched_amount')::numeric=100) then raise exception 'Export analytics did not match confirmed payment';end if;
+end$$;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342113',true);
+do $$begin
+ begin perform public.organisation_commerce_metrics(current_setting('po.buyer')::uuid,current_date-1,current_date);raise exception 'Outsider metrics access';exception when insufficient_privilege then null;end;
+end$$;
+
+reset role;
 select 'harvest and trade enquiry assertions passed' as result;
 rollback;
