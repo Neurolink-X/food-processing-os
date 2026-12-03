@@ -90,6 +90,12 @@ Independent reviewer allowlist, versioned evidence decisions and withdrawal, ext
 ### Export settlement balance and review completeness
 Added localized selected-quote, manually matched, reported and remaining balance display, conservative cent arithmetic, input maximum and fail-closed behavior on capped payment/quote data or unsafe numeric precision. Suppresses independent review decisions when the fetched history is incomplete. The database remains authoritative; no bank integration or FX settlement implied. CI and signed-in verification pending.
 
+### Export settlement lint compatibility
+The previous CI failed in jsx-ast-utils while evaluating BigInt arithmetic inside JSX attributes. Precompute the positive balance and exact decimal input maximum outside JSX, retaining the same integer-cent calculation and database guards. No lint rule disabled. New CI, signed-in settlement and production verification remain pending until independently confirmed.
+
+### Processing unit economics and volumetric freight (21, 26)
+Added bilingual processing batch cost, cost per saleable kg, target gross-margin selling price, carton volume, volumetric and chargeable weights, and freight cost estimates. Exact integer arithmetic uses unrounded yield and conservative chargeable weight and quote rounding. Carrier divisor and price are entered by the user; no live rates or bookings implied. Added regression cases; CI remains unverified. No backend or database change. Actual logistics booking and settlement remain pending.
+
 ### Phase 4 private research and innovation (PR 4, requirements 23–25)
 Integrated previously applied research migration, source evidence, observation date/geography/period, methodology/limitations, tenant-private experimental concepts and append-only revisions, bilingual workspace and account navigation. Hosted rollback regression passed. Evidence is manually recorded, not independently validated. Automated source ingestion, AI retrieval, lab/nutrition validation and authenticated E2E remain pending.
 

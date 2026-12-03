@@ -17,7 +17,7 @@ function CalculatorCard({kind,locale}:{kind:Calculator;locale:Locale}){
  return <section className="grid gap-3 rounded-lg border border-[var(--border)] p-4">
   <h3 className="text-xl font-semibold">{copy.names[kind]}</h3><p className="text-sm">{copy.notes[kind]}</p>
   <form onSubmit={submit} onChange={()=>setResult(undefined)} className="grid gap-3 sm:grid-cols-2">
-   {calculators[kind].map(key=><label className="grid gap-1" key={key}>{copy.fields[key]}<input className="account-input" type="number" name={key} min="0" max="999999999.99" step={key==="plannedUnits"||key==="days"||key==="workers"?"1":"0.01"} required/></label>)}
+   {calculators[kind].map(key=><label className="grid gap-1" key={key}>{copy.fields[key]}<input className="account-input" type="number" name={key} min="0" max="999999999.99" step={key==="plannedUnits"||key==="days"||key==="workers"||key==="cartons"?"1":"0.01"} required/></label>)}
    <button type="submit" className="language-link w-fit font-semibold">{copy.calculate}</button>
   </form>
   {result===null&&<p role="alert">{copy.invalid}</p>}
