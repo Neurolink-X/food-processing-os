@@ -16,6 +16,9 @@ test.describe("isolated authenticated browser checks",()=>{
   await login(page,"OWNER");
   await page.goto("/en/account/dashboard/"+ownerOrg);
   await expect(page.getByRole("heading",{name:"This month · India time"})).toBeVisible();
+  await page.goto("/en/account/finance/"+ownerOrg);
+  await expect(page.getByRole("heading",{name:"Order finance and reconciliation"})).toBeVisible();
+  for(const width of [320,768,1440]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);}
   await page.goto("/en/account/analytics?org="+ownerOrg);
   await expect(page.getByRole("heading",{name:"Enterprise commerce analytics"})).toBeVisible();
   await expect(page.locator('select[name="org"]')).toHaveValue(ownerOrg);
@@ -27,6 +30,7 @@ test.describe("isolated authenticated browser checks",()=>{
  });
  test("outsider cannot select owner organisation",async({page})=>{
   await login(page,"OUTSIDER");
+  const response=await page.goto("/en/account/finance/"+ownerOrg);expect(response?.status()).toBe(404);
   await page.goto("/en/account/analytics?org="+ownerOrg);
   await expect(page.getByRole("heading",{name:"Enterprise commerce analytics"})).toBeVisible();
   await expect(page.locator('select[name="org"] option[value="'+ownerOrg+'"]')).toHaveCount(0);
