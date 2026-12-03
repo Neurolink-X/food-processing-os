@@ -56,7 +56,8 @@ export default async function LocaleLayout({
           ...(allows("laboratory")?[{href:`/${locale}/services?kind=laboratory`,label:servicesCopy[locale].lab}]:[]),
           ...(allows("packaging")?[{href:`/${locale}/services?kind=packaging`,label:servicesCopy[locale].packaging}]:[]),
           {href:`/${locale}/learn`,label:locale==="hi"?"ज्ञान केंद्र":"Knowledge"}
-        ]}/>       {mode&&<div className="mx-auto max-w-5xl px-6 text-xs text-[var(--muted)]">{modeCopy[locale].active}: {modeCopy[locale].names[mode.mode]}</div>}
+        ]}/>
+        {mode&&<div className="mx-auto max-w-5xl px-6 text-xs text-[var(--muted)]">{modeCopy[locale].active}: {modeCopy[locale].names[mode.mode]}</div>}
         {children}
         <SiteFooter locale={locale}/>
       </body>

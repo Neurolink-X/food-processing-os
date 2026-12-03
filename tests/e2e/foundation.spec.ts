@@ -5,11 +5,15 @@ test("public pages switch languages and preserve document language", async ({ pa
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("From ingredient sourcing to food manufacturing");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await page.getByRole("link", { name: "हिन्दी" }).click();
+  const menu=page.getByRole("button",{name:"Menu",exact:true});
+  if(await menu.isVisible())await menu.click();
+  await page.getByRole("link", { name: "हिन्दी",exact:true }).click();
   await expect(page).toHaveURL(/\/hi$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("खाद्य सामग्री की खरीद से उत्पादन तक");
-  await expect(page.getByRole("link", { name: "हिन्दी" })).toHaveAttribute("aria-current", "page");
+  const hindiMenu=page.getByRole("button",{name:"मेनू",exact:true});
+  if(await hindiMenu.isVisible())await hindiMenu.click();
+  await expect(page.getByRole("link", { name: "हिन्दी",exact:true })).toHaveAttribute("aria-current", "page");
 });
 
 test("liveness reports only process status and is never cached", async ({ request }) => {
