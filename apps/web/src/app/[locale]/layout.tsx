@@ -1,7 +1,7 @@
 import {SiteFooter} from "../../components/site-footer";
 import {servicesCopy} from "../../locales/industry-services";
 import {publicBusinessMode} from "../../server/modules/platform/mode-read";
-import {defaultMode} from "../../lib/business-modes";
+import {publicDisplayCapabilities} from "../../lib/business-modes";
 import {manufacturingCopy} from "../../locales/manufacturing";
 import { masterCopy } from "../../locales/master-catalog";
 import { harvestCopy } from "../../locales/harvest";
@@ -50,7 +50,7 @@ export default async function LocaleLayout({
 
   const mode=await publicBusinessMode();
   // Navigation is public discovery, not authorization to transact.
-  const capabilities=mode?.capabilities??defaultMode.capabilities;
+  const capabilities=publicDisplayCapabilities(mode);
   const allows=(...keys:string[])=>keys.some(key=>capabilities.includes(key));
   return (
     <html lang={locale}>
