@@ -25,3 +25,47 @@ jobs:
       - run: npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  database-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: food_os_test
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d food_os_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      FOOD_OS_DISPOSABLE_DB: "1"
+      FOOD_OS_TEST_DB_URL: postgresql://postgres:disposable-ci-only@127.0.0.1:54329/food_os_test
+      FOOD_OS_RESTORE_DB_URL: postgresql://postgres:disposable-ci-only@127.0.0.1:54329/food_os_restore
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - name: Install PostgreSQL client
+        run: |
+          if ! command -v psql || ! command -v pg_dump || ! command -v pg_restore; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+      - name: Apply migrations to disposable database
+        run: |
+          psql "$FOOD_OS_TEST_DB_URL" -X -v ON_ERROR_STOP=1 -f tests/integration/pg-auth-fixture.sql
+          for migration in supabase/migrations/*.sql; do
+            psql "$FOOD_OS_TEST_DB_URL" -X -v ON_ERROR_STOP=1 -f "$migration" >/dev/null
+          done
+          psql "$FOOD_OS_TEST_DB_URL" -X -v ON_ERROR_STOP=1 -c "create database food_os_restore"
+      - name: Database regression, concurrent stock and synthetic restore
+        run: npm run test:db:isolated -- --concurrency --restore

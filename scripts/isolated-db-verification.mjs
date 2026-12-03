@@ -21,7 +21,7 @@ function run(command,args,sql,db=source){
  });
 }
 const psql=(sql,db=source)=>run("psql",["-X","-qAt","-v","ON_ERROR_STOP=1","-v","VERBOSITY=verbose"],sql,db);
-function passed(result,label){if(result.code!==0)throw new Error(label+" failed; inspect isolated database logs");return result.stdout.trim();}
+function passed(result,label){if(result.code!==0)throw new Error(label+" failed: "+result.stderr.slice(-1200));return result.stdout.trim();}
 const testDir="supabase/tests";
 const files=(await readdir(testDir)).filter(file=>file.endsWith(".sql")).sort();
 for(const file of files){
@@ -61,7 +61,7 @@ if(process.argv.includes("--restore")){
   passed(await run("pg_restore",["--exit-on-error","--no-owner","--dbname",decodeURIComponent(target.pathname.slice(1)),file],undefined,target),"restore");
   const security=await readFile(join(testDir,"release_security_gate.sql"),"utf8");
   passed(await psql(security,target),"restored RLS gate");
-  const countSql="select json_build_array((select count(*) from public.organisations),(select count(*) from public.ingredient_purchase_orders),(select count(*) from public.ingredient_stock_lots),(select count(*) from public.ingredient_stock_allocations));";
+  const countSql="select json_build_array((select count(*) from public.organisations),(select count(*) from public.ingredient_purchase_orders),(select count(*) from public.ingredient_stock_lots),(select count(*) from public.ingredient_stock_allocations),(select md5(coalesce(string_agg(to_jsonb(a)::text,\'\' order by a.reservation_id,a.lot_id),\'\')) from public.ingredient_stock_allocations a));";
   assert.equal(passed(await psql(countSql),"source counts"),passed(await psql(countSql,target),"restored counts"));
   console.log(JSON.stringify({result:"PASS synthetic local logical restore",elapsedMs:Date.now()-start}));
  }finally{await rm(temp,{recursive:true,force:true});}
