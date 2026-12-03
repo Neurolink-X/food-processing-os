@@ -19,6 +19,7 @@ import "../aurevia.css";
 import "../premium.css";
 import "../quote.css";
 import "../discovery.css";
+import "../cards.css";
 import {premiumFontClasses} from "../../components/premium-home";
 
 type LocaleParams = { params: Promise<{ locale: string }> };
