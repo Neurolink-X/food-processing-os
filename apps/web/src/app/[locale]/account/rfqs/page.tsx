@@ -1,3 +1,4 @@
+import {BackorderPanel,type Backorder,type ReservationEvent} from "../../../../components/backorder";
 import {RepeatOrder} from "../../../../components/repeat-order";
 import {SplitFulfilment,type ShipmentPart} from "../../../../components/split-fulfilment";
 import {OrderCommission,type Commission} from "../../../../components/order-commission";
@@ -38,7 +39,7 @@ type Membership = { organisation_id: string; role: string; organisations: { name
 
 export default async function QuoteRequests({ params, searchParams }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ listing?: string; request?: string; status?: string; stock?: string; fulfilment?: string; caseUpdate?: string; recallUpdate?: string; invoice?: string }>;
+  searchParams: Promise<{ listing?: string; request?: string; status?: string; stock?: string; fulfilment?: string; caseUpdate?: string; recallUpdate?: string; invoice?: string; backorder?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -46,7 +47,7 @@ export default async function QuoteRequests({ params, searchParams }: {
   const client = await identityClient();
   const session = await client?.auth.getUser();
   if (!client || !session?.data.user?.email_confirmed_at) redirect(`${root}/auth/login`);
-  const { listing, request, status, stock, fulfilment, caseUpdate, recallUpdate, invoice } = await searchParams;
+  const { listing, request, status, stock, fulfilment, caseUpdate, recallUpdate, invoice, backorder } = await searchParams;
   const listingId = typeof listing === "string" && uuid.test(listing) ? listing : "";
   const requestId = typeof request === "string" && uuid.test(request) ? request : "";
   const [memberships, requests, selected, quotes, selection, alternatives, order, sampleResult] = await Promise.all([
@@ -102,12 +103,19 @@ export default async function QuoteRequests({ params, searchParams }: {
   const partsResult=purchaseOrder?await client.from("ingredient_shipment_parts").select("id,quantity_kg,carrier,tracking_reference,dispatched_at,delivered_at,ingredient_shipment_part_lots(lot_id,quantity_kg)",{count:"exact"}).eq("order_id",purchaseOrder.id).order("dispatched_at").order("id"):null;
   const parts=(partsResult?.data??[]) as ShipmentPart[];
   const partsFailed=Boolean(partsResult?.error||(partsResult&&partsResult.count!==parts.length));
+  const [backorderResult,backorderEvents]=purchaseOrder?await Promise.all([
+    client.from("ingredient_backorders").select("expected_by,reason,decision,decision_note").eq("order_id",purchaseOrder.id).maybeSingle(),
+    client.from("ingredient_backorder_reservation_events").select("id,added_kg,created_at").eq("order_id",purchaseOrder.id).order("created_at",{ascending:false}).limit(20)
+  ]):[null,null];
+  const backorderRecord=(backorderResult?.data??null) as Backorder|null;
+  const backorderApproved=backorderRecord?.decision==="approved";
   const transfer: Transfer | null = transferResult?.data ?? null;
   const shipment: Shipment | null = shipmentResult?.data ?? null;
   const fulfilmentText = fulfilmentCopy[locale];
-  const fulfilmentLoaded = !transferResult?.error && !shipmentResult?.error && !partsFailed;
+  const fulfilmentLoaded = !transferResult?.error && !shipmentResult?.error && !partsFailed && !backorderResult?.error && !backorderEvents?.error;
   const reservation = reservationResult?.data;
   const allocations: Allocation[] = reservation?.ingredient_stock_allocations ?? [];
+  const reservedGrams=allocations.reduce((sum,a)=>sum+Math.round(a.quantity_kg*1000),0);
   const supplierEditor = Boolean(chosen && ["owner", "manager"].includes(roles.get(chosen.supplier_id) ?? ""));
   const buyerOwner = Boolean(chosen && roles.get(chosen.buyer_id) === "owner");
   const stockText = stockCopy[locale];
@@ -132,6 +140,7 @@ export default async function QuoteRequests({ params, searchParams }: {
       {caseUpdate === "error" && <p role="alert">{orderCaseCopy[locale].error}</p>}
       {fulfilment === "saved" && <p role="status">{fulfilmentText.saved}</p>}
       {fulfilment === "error" && <p role="alert">{fulfilmentText.error}</p>}
+      {backorder==="saved"&&<p role="status">{locale==="hi"?"बैकऑर्डर रिकॉर्ड सहेजा गया।":"Backorder record saved."}</p>}{backorder==="error"&&<p role="alert">{locale==="hi"?"बैकऑर्डर अनुरोध विफल।":"Backorder request failed. Check approval, stock and permissions."}</p>}
       {stock === "saved" && <p role="status">{stockText.saved}</p>}
       {stock === "error" && <p role="alert">{stockText.stockError}</p>}
       {stock === "sample-error" && <p role="alert">{stockText.sampleError}</p>}
@@ -245,17 +254,18 @@ export default async function QuoteRequests({ params, searchParams }: {
               ))}
             </ul>
           ) : <p>{stockText.unreserved}</p>)}
-          {chosen && supplierEditor && fulfilmentLoaded && !shipment && !reservationResult?.error && (reservation || purchaseOrder.needed_by >= today) && (
+          {chosen && supplierEditor && fulfilmentLoaded && !shipment && !reservationResult?.error && (reservation || (!backorderApproved&&purchaseOrder.needed_by >= today)) && (
             <form action={changeStock.bind(null, locale, chosen.id, reservation ? "release" : "reserve")}>
               <input type="hidden" name="order" value={purchaseOrder.id} />
               <input type="hidden" name="key" value={reservation?.id ?? randomUUID()} />
               <SubmitButton label={reservation ? stockText.release : stockText.reserve} waiting={stockText.waiting} />
             </form>
           )}
+          {chosen&&fulfilmentLoaded&&!reservationResult?.error&&<BackorderPanel locale={locale} request={chosen.id} order={purchaseOrder.id} record={backorderRecord} events={(backorderEvents?.data??[]) as ReservationEvent[]} quantity={purchaseOrder.quantity_kg} reserved={reservedGrams/1000} neededBy={purchaseOrder.needed_by} today={today} supplierEditor={supplierEditor&&!roles.has(chosen.buyer_id)} buyerOwner={buyerOwner&&!roles.has(chosen.supplier_id)} started={Boolean(shipment)} completed={Boolean(shipment?.delivered_at)}/>}
           {chosen && fulfilmentLoaded && (
             <>{roles.get(chosen.supplier_id)==="owner"&&<OrderCommission locale={locale} request={chosen.id} order={purchaseOrder.id} record={(commissionResult?.data??null) as Commission|null} canAccept={!roles.has(chosen.buyer_id)&&transfer?.status!=="confirmed"} failed={Boolean(commissionResult?.error)}/>}<ManualUpi locale={locale} request={chosen.id} order={purchaseOrder.id} record={(upiResult?.data??null) as UpiRecord|null} supplierOwner={roles.get(chosen.supplier_id)==="owner"&&!roles.has(chosen.buyer_id)} canPropose={!transfer&&!shipment} failed={Boolean(upiResult?.error)}/><OrderFulfilment locale={locale} request={chosen.id} order={purchaseOrder.id} transfer={transfer} shipment={shipment}
               buyerOwner={buyerOwner} supplierOwner={roles.get(chosen.supplier_id) === "owner"}
-              supplierEditor={supplierEditor} hasReservation={Boolean(reservation)} split={parts.length>0} />{(!shipment||parts.length>0)&&<SplitFulfilment locale={locale} request={chosen.id} order={purchaseOrder.id} totalKg={purchaseOrder.quantity_kg} parts={parts} allocations={allocations} canDispatch={supplierEditor&&!roles.has(chosen.buyer_id)&&Boolean(reservation)&&transfer?.status==="confirmed"&&!shipment?.delivered_at} canReceive={buyerOwner&&!roles.has(chosen.supplier_id)}/>} {shipment&&<ShipmentObservations locale={locale} request={chosen.id} order={purchaseOrder.id} observations={(observationsResult?.data??[]) as ShipmentObservation[]} editable={supplierEditor&&!roles.has(chosen.buyer_id)&&!shipment.delivered_at} failed={Boolean(observationsResult?.error)}/>}</>
+              supplierEditor={supplierEditor} hasReservation={Boolean(reservation)&&reservedGrams===Math.round(purchaseOrder.quantity_kg*1000)} split={parts.length>0||backorderApproved} />{(!shipment||parts.length>0)&&<SplitFulfilment locale={locale} request={chosen.id} order={purchaseOrder.id} totalKg={purchaseOrder.quantity_kg} reservedKg={reservedGrams/1000} backorder={backorderApproved} parts={parts} allocations={allocations} canDispatch={supplierEditor&&!roles.has(chosen.buyer_id)&&Boolean(reservation)&&transfer?.status==="confirmed"&&!shipment?.delivered_at} canReceive={buyerOwner&&!roles.has(chosen.supplier_id)}/>} {shipment&&<ShipmentObservations locale={locale} request={chosen.id} order={purchaseOrder.id} observations={(observationsResult?.data??[]) as ShipmentObservation[]} editable={supplierEditor&&!roles.has(chosen.buyer_id)&&!shipment.delivered_at} failed={Boolean(observationsResult?.error)}/>}</>
           )}
           {chosen&&["owner","manager"].includes(roles.get(chosen.buyer_id)??"")&&!roles.has(chosen.supplier_id)&&<RepeatOrder locale={locale} request={chosen.id} quantity={purchaseOrder.quantity_kg} city={purchaseOrder.delivery_city} requirements={purchaseOrder.requirements} today={today}/>}
           {chosen&&<OrderInvoice locale={locale} request={chosen.id} order={purchaseOrder.id} record={(invoiceResult?.data??null) as InvoiceRecord|null} failed={Boolean(invoiceResult?.error)} supplierOwner={roles.get(chosen.supplier_id)==="owner"&&!roles.has(chosen.buyer_id)} buyerEditor={["owner","manager"].includes(roles.get(chosen.buyer_id)??"")&&!roles.has(chosen.supplier_id)} today={today} tax={purchaseOrder.tax_inr} total={purchaseOrder.landed_total_inr}/>}
