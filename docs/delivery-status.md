@@ -127,3 +127,6 @@ Admin-only immutable effective-dated fee terms and non-overlapping external subs
 
 ### PR 5 Phase 7–8 executable readiness checks (34,35,40)
 Structural DB gate passed on hosted environment after fee and metrics migrations. Added opt-in isolated signed-in owner/outsider browser scenarios, bounded local concurrent HTTP smoke and recovery drill procedure. No authenticated staging run, measured restore, production load or monitoring/automatic recovery verification claimed. Current CI pending.
+
+### PR 5 manual payment scope (27,38)
+Gateway intentionally inactive. Domestic INR purchase orders can display an independently reviewed, order-specific UPI ID and payee name; no default/fake destination. Seller owner proposes, independent platform administrator records external verification, buyer sees approved destination only. Existing transfer report, exact-credit reconciliation and dispatch checks remain unchanged. No automatic payment confirmation, international UPI promise, bank API or settlement/deduction. External payee verification and signed-in UI execution remain pending.
