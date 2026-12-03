@@ -29,3 +29,9 @@ test("RFQ workspace redirects signed-out visitors", async ({ request }) => {
   expect(response.status()).toBe(307);
   expect(response.headers().location).toBe("/en/auth/login");
 });
+
+test("batch stock requires a signed-in supplier", async ({ request }) => {
+  const response = await request.get("/hi/account/supplier/c05f003e-70ea-4cad-ab67-27413a342111/stock", { maxRedirects: 0 });
+  expect(response.status()).toBe(307);
+  expect(response.headers().location).toBe("/hi/auth/login");
+});

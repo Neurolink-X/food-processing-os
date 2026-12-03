@@ -1,3 +1,5 @@
+import { changeStock } from "../../../../server/modules/procurement/stock-actions";
+import { stockCopy } from "../../../../locales/stock";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -16,11 +18,13 @@ type Quote = { revision: number; item_price_inr_per_kg: number; freight_inr: num
   landed_total_inr: number; valid_through: string; terms: string };
 type Alternative = { id: string; supplier_name: string; minimum_kg: number; price_inr_per_kg: number };
 type Comparison = { id: string; supplier_name: string; status: Request["status"]; quote: Quote | undefined };
+type Sample = { status: "requested" | "dispatched" | "approved" | "rejected"; batch_reference: string | null; evaluation: string | null };
+type Allocation = { lot_id: string; batch_reference: string; best_before: string; quantity_kg: number };
 type Membership = { organisation_id: string; role: string; organisations: { name: string } | { name: string }[] | null };
 
 export default async function QuoteRequests({ params, searchParams }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ listing?: string; request?: string; status?: string }>;
+  searchParams: Promise<{ listing?: string; request?: string; status?: string; stock?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -28,10 +32,10 @@ export default async function QuoteRequests({ params, searchParams }: {
   const client = await identityClient();
   const session = await client?.auth.getUser();
   if (!client || !session?.data.user?.email_confirmed_at) redirect(`${root}/auth/login`);
-  const { listing, request, status } = await searchParams;
+  const { listing, request, status, stock } = await searchParams;
   const listingId = typeof listing === "string" && uuid.test(listing) ? listing : "";
   const requestId = typeof request === "string" && uuid.test(request) ? request : "";
-  const [memberships, requests, selected, quotes, selection, alternatives, order] = await Promise.all([
+  const [memberships, requests, selected, quotes, selection, alternatives, order, sampleResult] = await Promise.all([
     client.from("organisation_memberships").select("organisation_id,role,organisations(name)").eq("user_id", session.data.user.id),
     client.from("ingredient_rfqs").select("id,ingredient_name,buyer_id,status").order("created_at", { ascending: false }).order("id").limit(50),
     requestId ? client.from("ingredient_rfqs").select("id,ingredient_name,buyer_id,supplier_id,status,quantity_kg,delivery_city,needed_by,requirements,accepted_revision,group_id").eq("id", requestId).maybeSingle() : null,
@@ -40,6 +44,8 @@ export default async function QuoteRequests({ params, searchParams }: {
     listingId ? client.rpc("alternative_ingredient_suppliers", { anchor_listing: listingId }) : null,
     requestId ? client.from("ingredient_purchase_orders")
       .select("id,buyer_name,supplier_name,ingredient_name,quantity_kg,delivery_city,needed_by,landed_total_inr,issued_at,requirements,item_price_inr_per_kg,freight_inr,tax_inr,terms")
+      .eq("rfq_id", requestId).maybeSingle() : null,
+    requestId ? client.from("ingredient_samples").select("status,batch_reference,evaluation")
       .eq("rfq_id", requestId).maybeSingle() : null,
   ]);
   const membershipRows: Membership[] = memberships.data ?? [];
@@ -61,6 +67,15 @@ export default async function QuoteRequests({ params, searchParams }: {
     comparison = candidates.map(({ row, latest }) => ({ ...row, quote: latest.data ?? undefined }));
   }
   const purchaseOrder = order?.data;
+  const sample: Sample | null = sampleResult?.data ?? null;
+  const reservationResult = purchaseOrder ? await client.from("ingredient_stock_reservations")
+    .select("id,released_at,ingredient_stock_allocations(lot_id,batch_reference,best_before,quantity_kg)")
+    .eq("order_id", purchaseOrder.id).is("released_at", null).maybeSingle() : null;
+  const reservation = reservationResult?.data;
+  const allocations: Allocation[] = reservation?.ingredient_stock_allocations ?? [];
+  const supplierEditor = Boolean(chosen && ["owner", "manager"].includes(roles.get(chosen.supplier_id) ?? ""));
+  const buyerOwner = Boolean(chosen && roles.get(chosen.buyer_id) === "owner");
+  const stockText = stockCopy[locale];
   const history: Quote[] = quotes?.data ?? [];
   const latest = history[0];
   const item = selection?.data?.[0] as { id: string; name: string; supplier_name: string; minimum_kg: number } | undefined;
@@ -74,8 +89,11 @@ export default async function QuoteRequests({ params, searchParams }: {
       <Link className="w-fit underline" href={`${root}/ingredients`}>{copy.catalog}</Link>
       <h1 className="text-3xl font-semibold">{copy.requests}</h1>
       {status === "saved" && <p role="status">{copy.saved}</p>}
+      {stock === "saved" && <p role="status">{stockText.saved}</p>}
+      {stock === "error" && <p role="alert">{stockText.stockError}</p>}
+      {stock === "sample-error" && <p role="alert">{stockText.sampleError}</p>}
       {status === "failed" && <p role="alert">{copy.failed}</p>}
-      {(memberships.error || requests.error || selected?.error || quotes?.error || selection?.error || alternatives?.error || order?.error || comparisonError) && <p role="alert">{copy.unavailable}</p>}
+      {(memberships.error || requests.error || selected?.error || quotes?.error || selection?.error || alternatives?.error || order?.error || sampleResult?.error || reservationResult?.error || comparisonError) && <p role="alert">{copy.unavailable}</p>}
       {listingId && (
         <section className="grid gap-3 rounded-lg border border-[var(--border)] p-4">
           <h2 className="text-xl font-semibold">{copy.request}</h2>
@@ -162,6 +180,21 @@ export default async function QuoteRequests({ params, searchParams }: {
           <p className="break-words">{purchaseOrder.requirements}</p>
           <p className="break-words">{purchaseOrder.terms}</p>
           <p>{copy.orderScope}</p>
+          <h3 className="font-semibold">{stockText.reservation}</h3>
+          {!reservationResult?.error && (reservation ? (
+            <ul className="grid gap-2">
+              {allocations.map((allocation) => (
+                <li key={allocation.lot_id}>{allocation.batch_reference} · {allocation.quantity_kg} kg · {stockText.expiry} {allocation.best_before}</li>
+              ))}
+            </ul>
+          ) : <p>{stockText.unreserved}</p>)}
+          {chosen && supplierEditor && !reservationResult?.error && (reservation || purchaseOrder.needed_by >= today) && (
+            <form action={changeStock.bind(null, locale, chosen.id, reservation ? "release" : "reserve")}>
+              <input type="hidden" name="order" value={purchaseOrder.id} />
+              <input type="hidden" name="key" value={reservation?.id ?? randomUUID()} />
+              <SubmitButton label={reservation ? stockText.release : stockText.reserve} waiting={stockText.waiting} />
+            </form>
+          )}
         </section>
       )}
       {chosen && (
@@ -169,6 +202,38 @@ export default async function QuoteRequests({ params, searchParams }: {
           <h2 className="text-xl font-semibold">{chosen.ingredient_name}</h2>
           <p>{copy.states[chosen.status]} · {chosen.quantity_kg} kg · {chosen.delivery_city} · {chosen.needed_by}</p>
           <p className="break-words">{chosen.requirements}</p>
+          {!sampleResult?.error && (sample || chosen.status === "open" && buyerOwner) && (
+            <div className="grid gap-3 rounded-lg border border-[var(--border)] p-3">
+              <h3 className="font-semibold">{stockText.samples}</h3>
+              {sample && <p>{stockText.labels[sample.status]}{sample.batch_reference && ` · ${sample.batch_reference}`}</p>}
+              {sample?.evaluation && <p className="break-words">{sample.evaluation}</p>}
+              {chosen.status === "open" && sample && sample.status !== "approved" && <p>{stockText.sampleGate}</p>}
+              {chosen.status === "open" && !sample && buyerOwner && (
+                <form action={changeStock.bind(null, locale, chosen.id, "sample")}>
+                  <input type="hidden" name="transition" value="requested" />
+                  <SubmitButton label={stockText.request} waiting={stockText.waiting} />
+                </form>
+              )}
+              {chosen.status === "open" && sample?.status === "requested" && supplierEditor && (
+                <form className="grid gap-3" action={changeStock.bind(null, locale, chosen.id, "sample")}>
+                  <input type="hidden" name="transition" value="dispatched" />
+                  <label>{stockText.batch}<input className="account-input" name="detail" minLength={2} maxLength={80} required /></label>
+                  <SubmitButton label={stockText.dispatch} waiting={stockText.waiting} />
+                </form>
+              )}
+              {chosen.status === "open" && sample?.status === "dispatched" && buyerOwner && (
+                <form className="grid gap-3" action={changeStock.bind(null, locale, chosen.id, "sample")}>
+                  <label>{stockText.decision}<select className="account-input" name="transition" defaultValue="" required>
+                    <option value="" disabled>—</option>
+                    <option value="approved">{stockText.labels.approved}</option>
+                    <option value="rejected">{stockText.labels.rejected}</option>
+                  </select></label>
+                  <label>{stockText.evaluation}<textarea className="account-input p-3" name="detail" minLength={3} maxLength={500} required /></label>
+                  <SubmitButton label={stockText.evaluate} waiting={stockText.waiting} />
+                </form>
+              )}
+            </div>
+          )}
           <h3 className="font-semibold">{copy.history}</h3>
           {!quotes?.error && (history.length ? <ol className="grid gap-3">
             {history.map((quote) => <li key={quote.revision} className="rounded-lg border border-[var(--border)] p-3">
@@ -181,7 +246,7 @@ export default async function QuoteRequests({ params, searchParams }: {
           </ol> : <p>{copy.noQuotes}</p>)}
           {chosen.status === "open" && roles.get(chosen.buyer_id) === "owner" && (
             <div className="flex flex-wrap gap-3">
-              {latest && latest.valid_through >= today && <form action={changeQuote.bind(null, locale, "accept")}>
+              {latest && latest.valid_through >= today && !sampleResult?.error && (!sample || sample.status === "approved") && <form action={changeQuote.bind(null, locale, "accept")}>
                 <input type="hidden" name="request" value={chosen.id} />
                 <input type="hidden" name="revision" value={latest.revision} />
                 <SubmitButton label={copy.issue} waiting={copy.waiting} />
