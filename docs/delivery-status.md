@@ -63,3 +63,6 @@ Provider scope and evidence submission, independent review, eligible discovery, 
 
 ### Manufacturing agreement and scheduled actual run (P0 13–17)
 Buyer owner records external reviewed agreement reference/terms; independent manufacturer owner confirms exact revision. Selected manufacturer schedules one whole-output run against a pinned BOM version and an owned output listing matching project product. Actual run validates material quantities against the BOM, checks expiry, invokes the existing atomic traceable lot consumption engine, and creates held output. Exact retries return the same output lot. UI is bilingual; schedule and internal stock detail remain maker-only. Hosted migration applied. No e-signature, stock reservation, multi-run allocation, rescheduling, cancellation, capacity guarantee or quality release is implied. Latest CI and authenticated workflow verification remain pending.
+
+### Mode and manufacturing execution regression
+Hosted transaction-rollback lifecycle passed: role-scoped switch, blocked new request, agreement confirmation, pinned BOM, exact input validation, atomic stock consumption and held output, replay and tenant isolation.
