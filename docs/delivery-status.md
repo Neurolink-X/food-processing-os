@@ -45,3 +45,6 @@ Separate receipt existence lookup from capped history; suppress pending results 
 
 ### Canonical ingredient catalogue (P0, requirements 4, 7, 8)
 Reviewer-created bilingual categories and identities, owner-only exact-name linking, public discovery and eligible offer comparison by price. Existing offers and RFQs preserved. Hosted migration applied; hosted rollback regression passed. Regulatory classification, typed attributes, variants, price tiers, checkout/invoicing and signed-in browser verification remain pending. Latest CI not yet verified.
+
+### Canonical RFQ matching
+Linked offers now match by immutable master ingredient ID across English and Hindi names. Legacy matching remains for two unlinked offers only. Atomic fan-out, existing group retries and supplier isolation are preserved. Hosted regression not verified.
