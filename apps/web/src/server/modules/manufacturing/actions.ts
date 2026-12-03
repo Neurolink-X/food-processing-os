@@ -3,7 +3,7 @@ import {redirect} from "next/navigation";
 import {isLocale} from "../../../locales/messages";
 import {identityClient} from "../identity/client";
 const uuid=/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
-export async function updateManufacturing(locale:string,command:"request"|"quote"|"select"|"close"|"bom",body:FormData){
+export async function updateManufacturing(locale:string,command:"request"|"quote"|"select"|"close"|"bom"|"agreement"|"confirm-agreement"|"schedule"|"complete-run",body:FormData){
  const root=isLocale(locale)?`/${locale}`:"/en",base=root+"/account/manufacturing";
  const client=await identityClient(true);const session=await client?.auth.getUser();
  if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
@@ -23,6 +23,18 @@ export async function updateManufacturing(locale:string,command:"request"|"quote
  parts.push({listing,kg,cost_per_kg});
  }
  result=await client.rpc("record_manufacturing_bom",{target:project,expected_revision:field("revision"),output_kg:field("output"),parts,plan_note:field("note")});break;
+ }
+ case "agreement":
+ if(field("confirm")!=="yes")redirect(base+"?project="+project+"&status=error");
+ result=await client.rpc("record_manufacturing_agreement",{target:project,expected_revision:field("revision"),external_reference:field("reference"),agreed_terms:field("terms")});break;
+ case "confirm-agreement":
+ if(field("confirm")!=="yes")redirect(base+"?project="+project+"&status=error");
+ result=await client.rpc("confirm_manufacturing_agreement",{target:project,expected_revision:field("revision")});break;
+ case "schedule":result=await client.rpc("schedule_manufacturing",{target:project,plan_revision:field("revision"),output_product:field("listing"),production_date:field("date")});break;
+ case "complete-run":{
+ const inputs:Record<string,string>={};
+ for(let i=0;i<12;i++){const lot=field("lot"+i),kg=field("kg"+i);if(!lot&&!kg)continue;if(!uuid.test(lot)||!kg||Object.hasOwn(inputs,lot))redirect(base+"?project="+project+"&status=error");inputs[lot]=kg;}
+ result=await client.rpc("complete_manufacturing_run",{target:project,batch:field("batch"),output_kg:field("quantity"),expiry:field("expiry"),process_note:field("note"),inputs});break;
  }
  case "select":case "close":result=await client.rpc("decide_manufacturing",{target:project,chosen:command==="select"?field("revision"):null});break;
  default:redirect(base+"?status=error");
