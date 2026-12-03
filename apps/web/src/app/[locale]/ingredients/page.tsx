@@ -1,3 +1,4 @@
+import {PageEditorial} from "../../../components/page-editorial";
 import {DirectoryMasthead} from "../../../components/directory-masthead";
 import Link from "next/link";
 import {procurementCopy} from "../../../locales/procurement";
@@ -45,5 +46,7 @@ export default async function Ingredients({params,searchParams}:{params:Promise<
  </form><section className="ingredient-results" aria-label={t("Ingredient search results","सामग्री खोज परिणाम")}><div className="directory-toolbar"><h2>{t("Supplier offers","आपूर्तिकर्ता ऑफर")}</h2>{result&&!result.error&&!invalid&&<span>{t("Page","पृष्ठ")} {page} · {Math.min(listings.length,20)} {t("offers","ऑफर")}</span>}</div>
  {invalid?<p className="mt-6" role="alert">{t("Check numeric filters and specification range.","संख्यात्मक फ़िल्टर और सीमा जाँचें।")}</p>:!result||result.error||facetResult?.error?<p className="mt-6" role="alert">{copy.unavailable}</p>:listings.length===0?<section className="empty-panel"><h2>{copy.empty}</h2><p>{t("Try broader search terms or clear the filters.","व्यापक खोज शब्द आज़माएँ या फ़िल्टर हटाएँ।")}</p><Link className="language-link" href={"/"+locale+"/ingredients"}>{t("Clear filters","फ़िल्टर हटाएँ")}</Link></section>:<ul className="catalog-grid">{listings.slice(0,20).map(l=><li key={l.id} className="catalog-card"><h2 className="text-xl font-semibold">{l.name}</h2><p className="break-words">{l.description}</p><p className="text-sm text-[var(--muted)]">{l.supplier_name}</p><p className="ingredient-price">{currency.format(l.price_inr_per_kg)} <span>/ kg</span></p><p className="text-sm">{copy.min} · {number.format(l.minimum_kg)}</p><Link className="language-link home-primary" href={"/"+locale+"/account/rfqs?listing="+l.id}>{procurement.request}</Link></li>)}</ul>}
  {(page>1||hasNext)&&<nav className="mt-6 flex gap-3">{page>1&&<Link className="language-link" href={pageLink(page-1)}>{procurement.previous}</Link>}{hasNext&&<Link className="language-link" href={pageLink(page+1)}>{procurement.next}</Link>}</nav>}
- </section></div></main>;
+ </section></div>
+ <PageEditorial locale={locale} kind="ingredients"/>
+ </main>;
 }
