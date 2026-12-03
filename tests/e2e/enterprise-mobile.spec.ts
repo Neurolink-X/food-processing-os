@@ -13,7 +13,7 @@ test("manifest and icons are served",async({request})=>{
  const sw=await request.get("/sw.js");expect(sw.ok()).toBeTruthy();expect(await sw.text()).toContain('req.method!=="GET"');
 });
 test("educational content is localized and robots protects account paths",async({page,request})=>{
- await page.goto("/hi/learn");await expect(page.getByRole("heading",{level:1})).toHaveText("खाद्य प्रसंस्करण: व्यावहारिक शुरुआत");
+ await page.goto("/hi/learn");await expect(page.getByRole("heading",{level:1})).toHaveText("विश्वास से अपना खाद्य व्यवसाय बनाएँ");
  const robots=await request.get("/robots.txt");expect(robots.ok()).toBeTruthy();expect(await robots.text()).toContain("Disallow: /en/account");
 });
 
