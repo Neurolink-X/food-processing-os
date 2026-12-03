@@ -31,7 +31,7 @@ export default async function Sourcing({ params, searchParams }: {
   const root = `/${locale}`;
   const client = await identityClient();
   const session = await client?.auth.getUser();
-  if (!client || !session?.data.user?.email_confirmed_at) redirect(`${root}/auth/login`);
+  if (!client || !session?.data.user?.email_confirmed_at) {const raw=(await searchParams).offer,offer=typeof raw==="string"&&/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(raw)?raw:"";redirect(root+"/auth/login"+(offer?"?"+new URLSearchParams({next:root+"/account/sourcing?offer="+offer}):""));}
   const { offer, status, collection } = await searchParams;
   const offerId = typeof offer === "string" && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(offer) ? offer : "";
   const [memberships, profiles, owned, requests, selection, centreResult] = await Promise.all([
@@ -72,7 +72,7 @@ export default async function Sourcing({ params, searchParams }: {
   });
 
   return (
-    <main className="mx-auto grid max-w-4xl gap-6 px-6 py-12">
+    <main className="mx-auto grid max-w-4xl gap-6 px-6 py-12 fz-quote-workspace">
       <nav className="flex flex-wrap gap-4"><Link className="underline" href={`${root}/account`}>{copy.account}</Link>
         <Link className="underline" href={`${root}/harvest`}>{copy.browse}</Link><Link className="underline" href={`${root}/account/warehouses`}>{warehouseCopy[locale].title}</Link></nav>
       <header className="workspace-heading"><p className="journey-kicker">{locale==="hi"?"कृषि और व्यापार संचालन":"Agriculture & trade operations"}</p><h1 className="text-3xl font-semibold">{copy.workspace}</h1></header><nav className="detail-nav" aria-label={locale==="hi"?"व्यापार नेविगेशन":"Trade navigation"}><a href="#publish-harvest">{copy.publish}</a><a href="#collection-centres">{pickupCopy.centres}</a><a href="#trade-enquiries">{copy.enquiries}</a></nav>

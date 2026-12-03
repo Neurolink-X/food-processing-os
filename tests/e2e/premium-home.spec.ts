@@ -2,15 +2,18 @@ import {expect,test} from "@playwright/test";
 test("premium homepage uses a compact header, scrollable solutions and one process timeline",async({page})=>{
  await page.setViewportSize({width:360,height:780});
  await page.goto("/en");
- const header=page.getByRole("banner");
+ const header=page.locator("header.fz-compact-header");
+ await expect(page.getByRole("button",{name:"Menu",exact:true})).toBeEnabled();
  await expect(header).toBeVisible();
- expect((await header.boundingBox())?.height).toBeLessThanOrEqual(72);
+ await expect.poll(async()=>Math.ceil((await header.boundingBox())?.height??999)).toBeLessThanOrEqual(72);
  await expect(page.getByRole("heading",{level:1})).toHaveCount(1);
  await expect(page.locator("#how-it-works")).toHaveCount(1);
  const carousel=page.locator(".fz-solution-grid");
  await expect(carousel).toHaveCSS("scroll-snap-type","x mandatory");
  expect(await carousel.evaluate(el=>el.scrollWidth>el.clientWidth)).toBeTruthy();
- await expect(page.getByRole("navigation",{name:"Contact and quotes"}).getByRole("link",{name:"Get quote"})).toBeVisible();
+ await expect(page.locator(".fz-mobile-actions")).toHaveCount(0);
+ await expect(page.locator(".fz-next-hero")).toBeVisible();
+ await expect(page.locator(".fz-next-hero").getByRole("link",{name:/Get.*quote/i})).toHaveCount(0);
  const menu=page.getByRole("button",{name:"Menu",exact:true});
  await menu.click();
  await expect(page.getByRole("navigation",{name:"Primary navigation"})).toBeVisible();
@@ -19,13 +22,13 @@ test("premium homepage uses a compact header, scrollable solutions and one proce
  await expect(menu).toHaveAttribute("aria-expanded","false");
  await expect(menu).toBeFocused();
  await expect(page.locator("#site-content")).not.toHaveAttribute("inert","");
- await page.getByRole("navigation",{name:"Contact and quotes"}).getByRole("link",{name:"Get quote"}).click();
- await expect(page).toHaveURL(/#bulk-inquiry$/);
- await expect(page.locator("#bulk-inquiry")).toBeVisible();
+ await page.locator("#bulk-inquiry").getByRole("link",{name:"Explore all quote options"}).click();
+ await expect(page).toHaveURL(/\/en\/quote$/);
+ await expect(page.locator("#quote-type")).toBeVisible();
 });
 test("commercial login redirects retain only valid selected listing or maker",async({request})=>{
  const id="a04f003e-70ea-4cad-ab67-27413a342111";
- for(const path of ["/en/account/rfqs?listing="+id,"/hi/account/manufacturing?maker="+id]){
+ for(const path of ["/en/account/rfqs?listing="+id,"/hi/account/manufacturing?maker="+id,"/en/account/services?offer="+id,"/hi/account/sourcing?offer="+id]){
   const res=await request.get(path,{maxRedirects:0});expect(res.status()).toBe(307);
   const location=new URL(res.headers().location,"http://localhost");
   expect(location.searchParams.get("next")).toBe(path);

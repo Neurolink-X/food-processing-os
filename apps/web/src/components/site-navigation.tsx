@@ -15,13 +15,13 @@ function NavigationShell({locale,entries,brand,account,language,query,ready}:Nav
  useEffect(()=>{if(!opened)return;const mq=window.matchMedia("(max-width: 1023px)");if(!mq.matches)return;const old=document.body.style.overflow;document.body.style.overflow="hidden";const content=document.getElementById("site-content"),footer=document.querySelector<HTMLElement>(".brand-footer");if(content)content.inert=true;if(footer)footer.inert=true;return()=>{document.body.style.overflow=old;if(content)content.inert=false;if(footer)footer.inert=false;};},[opened]);
  const t=(en:string,hi:string)=>locale==="hi"?hi:en,root="/"+locale;
  const selected=(href:string)=>{const [path,qs]=href.split("?");if(pathname!==path&&!(path!==root&&pathname.startsWith(path+"/")))return false;return !qs||Array.from(new URLSearchParams(qs)).every(([k,v])=>new URLSearchParams(query).get(k)===v);};
- const languageHref=(target:"en"|"hi")=>{const path=pathname.slice(3)||"",safe=new URLSearchParams();if(["/ingredients","/catalog","/catalog/offer","/harvest","/services","/shop","/manufacturers"].includes(path)){const source=new URLSearchParams(query);for(const key of ["q","category","product","listing","view","sort","page","kind","master","low","price","moq","pack","attribute","min","max"])if(source.has(key))safe.set(key,source.get(key)!);}return "/"+target+path+(safe.size?"?"+safe:"");};
- const localSearch=["/catalog","/ingredients","/manufacturers","/harvest","/shop"].some(p=>pathname===root+p||pathname.startsWith(root+p+"/"));
+ const languageHref=(target:"en"|"hi")=>{const path=pathname.slice(3)||"",safe=new URLSearchParams();if(["/ingredients","/catalog","/catalog/offer","/harvest","/services","/shop","/manufacturers","/quote"].includes(path)||/^\/services\/[\da-f-]{36}$/i.test(path)){const source=new URLSearchParams(query);for(const key of ["q","category","product","listing","view","sort","page","kind","master","low","price","moq","pack","attribute","min","max"])if(source.has(key))safe.set(key,source.get(key)!);}return "/"+target+path+(safe.size?"?"+safe:"");};
+ const localSearch=["/catalog","/ingredients","/manufacturers","/harvest","/shop","/quote","/services"].some(p=>pathname===root+p||pathname.startsWith(root+p+"/"));
  const canSearch=entries.some(e=>e.href===root+"/catalog")&&!localSearch&&!pathname.startsWith(root+"/account")&&!pathname.startsWith(root+"/auth");
  const groups=[
   {name:t("Source & shop","सोर्सिंग और खरीद"),paths:["/shop","/ingredients","/catalog","/harvest"]},
   {name:t("Make & develop","निर्माण और विकास"),paths:["/manufacturers","/label-studio","/services"]},
-  {name:t("Knowledge & tools","ज्ञान और उपकरण"),paths:["/learn","/processing-cost"]}
+  {name:t("Knowledge & tools","ज्ञान और उपकरण"),paths:["/learn","/processing-cost","/quote"]}
  ].map(g=>({...g,items:entries.filter(e=>g.paths.some(p=>e.href.split("?")[0]===root+p))})).filter(g=>g.items.length);
  const close=()=>setOpenPath(null);
  const quick=[{href:root+"/harvest",label:t("Farm sourcing","कृषि सोर्सिंग")},{href:root+"/shop",label:t("Shop food","खाद्य खरीदें")},{href:root+"/ingredients",label:t("Source products","सामग्री खरीदें")},{href:root+"/manufacturers",label:t("Find manufacturers","निर्माता खोजें")}].filter(q=>entries.some(e=>e.href===q.href));

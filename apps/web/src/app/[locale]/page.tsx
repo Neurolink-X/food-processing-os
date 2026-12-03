@@ -1,6 +1,6 @@
 import {createClient} from "@supabase/supabase-js";
 import {FoodZenoJourney,FoodZenoResources} from "../../components/foodzeno-journey";
-import {PremiumHero,PremiumSolutions,PremiumProcess,MobileQuoteBar,premiumFontClasses} from "../../components/premium-home";
+import {PremiumHero,PremiumSolutions,PremiumProcess,premiumFontClasses} from "../../components/premium-home";
 import {BuyerTrust,BuyerValue,ProcessingGallery,BulkInquiry} from "../../components/buyer-home";
 import Link from "next/link";
 import {publicBusinessMode} from "../../server/modules/platform/mode-read";
@@ -39,13 +39,10 @@ export default async function Home({params}:{params:Promise<{locale:string}>}){
   {code:"07",icon:"M3 6l9-3 9 3v12l-9 3-9-3zM3 6l9 4 9-4M12 10v11",title:t("Packaging","पैकेजिंग"),desc:t("Explore packaging options for your next food product.","खाद्य उत्पादों की पैकेजिंग सेवाएँ।"),path:"/services?kind=packaging",show:allows("packaging")},
   {code:"08",icon:"M3 5h7l2 2 2-2h7v15h-7l-2 1-2-1H3zM12 7v14",title:t("Knowledge centre","ज्ञान केंद्र"),desc:t("Learn about processing, quality and food business.","प्रसंस्करण, गुणवत्ता और खाद्य व्यवसाय सीखें।"),path:"/learn",show:true}
  ].filter(s=>s.show);
- const featured=products.find(p=>Number(p.offer_count)>0);
- const phone=process.env.FOODZENO_PUBLIC_PHONE?.trim(),whatsapp=process.env.FOODZENO_PUBLIC_WHATSAPP?.trim();
- const contactPhone=phone&&/^\+[1-9]\d{7,14}$/.test(phone)?phone:undefined,contactWhatsApp=whatsapp&&/^[1-9]\d{7,14}$/.test(whatsapp)?whatsapp:undefined;
  return <main className={"site-shell public-page market-home fz-premium-home "+premiumFontClasses}>
-  <PremiumHero locale={locale} capabilities={mode?.capabilities??[]} featured={featured?{id:featured.id,name:locale==="hi"?featured.name_hi:featured.name_en,offerCount:Number(featured.offer_count)}:undefined}/>
-  <BuyerTrust locale={locale} capabilities={mode?.capabilities??[]}/>
+  <PremiumHero locale={locale} capabilities={mode?.capabilities??[]}/>
   <PremiumSolutions locale={locale} sectors={sectors}/>
+  <BuyerTrust locale={locale} capabilities={mode?.capabilities??[]}/>
   <PremiumProcess locale={locale} capabilities={mode?.capabilities??[]}/>
   {allows("ingredient_rfq")&&(categories.length>0||products.some(p=>Number(p.offer_count)>0))&&<section className="home-section purpose-live" aria-labelledby="live-ingredients">
    <div className="directory-toolbar"><h2 id="live-ingredients">{t("Explore ingredients","सामग्री देखें")}</h2><Link className="sector-cta" href={root+"/ingredients"}>{t("Browse ingredients","सामग्री खोजें")} →</Link></div>
@@ -58,6 +55,5 @@ export default async function Home({params}:{params:Promise<{locale:string}>}){
   <ProcessingGallery locale={locale} capabilities={mode?.capabilities??[]}/>
   <FoodZenoResources locale={locale}/>
   <BulkInquiry locale={locale} capabilities={mode?.capabilities??[]}/>
-  <MobileQuoteBar locale={locale} capabilities={mode?.capabilities??[]} phone={contactPhone} whatsapp={contactWhatsApp}/>
  </main>;
 }

@@ -133,7 +133,7 @@ export default async function QuoteRequests({ params, searchParams }: {
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
   return (
-    <main className="mx-auto grid max-w-4xl gap-6 px-6 py-12">
+    <main className="mx-auto grid max-w-4xl gap-6 px-6 py-12 fz-quote-workspace">
       <Link className="w-fit underline" href={`${root}/ingredients`}>{copy.catalog}</Link>
       <header className="workspace-heading"><p className="journey-kicker">{locale==="hi"?"खरीद संचालन":"Procurement operations"}</p><h1 className="text-3xl font-semibold">{copy.requests}</h1><p>{locale==="hi"?"कोटेशन, ऑर्डर और डिलीवरी प्रबंधित करें।":"Manage quotes, orders and fulfilment records."}</p></header>
       <Link className="language-link home-primary w-fit" href={root+"/account/checkout"}>{checkoutCopy[locale].title}</Link>
@@ -156,7 +156,7 @@ export default async function QuoteRequests({ params, searchParams }: {
           <h2 className="text-xl font-semibold">{copy.request}</h2>
           {item ? <p>{item.name} · {item.supplier_name}</p> : <p>{copy.chooseListing}</p>}
           {item && (editors.length ? (
-            <form className="grid gap-3" action={changeQuote.bind(null, locale, "request")}>
+            <form className="grid gap-3 fz-request-form" action={changeQuote.bind(null, locale, "request")}>
               <input type="hidden" name="listing" value={item.id} />
               <input type="hidden" name="requestKey" value={randomUUID()} />
               {otherOffers.length > 0 && (

@@ -29,7 +29,7 @@ export default async function Harvest({ params, searchParams }: {
 
   return (
     <main className="site-shell public-page">
-      <DirectoryMasthead locale={locale} title={copy.harvest} description={copy.intro} eyebrow={locale==="hi"?"कृषि व्यापार":"Agricultural trade"} visual="farm"/>
+      <DirectoryMasthead locale={locale} title={copy.harvest} description={copy.intro} eyebrow={locale==="hi"?"कृषि व्यापार":"Agricultural trade"} visual="farm" quoteKind="farm"/>
       <Link className="w-fit underline" href={`/${locale}/processing-cost`}>{costCopy[locale].title}</Link>
       <form method="get" className="directory-search">
         <label className="grid flex-1 gap-2">{copy.search}
