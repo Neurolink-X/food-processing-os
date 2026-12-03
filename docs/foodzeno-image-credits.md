@@ -9,3 +9,9 @@ These stock images are illustrative, not actual FoodZeno suppliers, facilities o
 - Farm: Mark Stebnicki — https://www.pexels.com/photo/a-person-working-on-a-farm-9798979/
 
 The original local vector fallback is not a photograph. Remote photographs are served through Next.js image optimization, with reserved dimensions and a local fallback if image loading fails.
+
+## Premium homepage additions
+- Hero: https://www.pexels.com/photo/close-up-of-hands-making-food-9160996/
+- Packaging: https://www.pexels.com/photo/photograph-of-food-packaged-in-grey-kraft-paper-bags-placed-in-brown-wooden-open-boxes-2601015/
+- Private-label mockup: https://www.pexels.com/photo/brown-paper-bags-with-wooden-clips-8490364/
+- Knowledge: https://www.pexels.com/photo/opened-cookbook-on-table-in-kitchen-3847705/
