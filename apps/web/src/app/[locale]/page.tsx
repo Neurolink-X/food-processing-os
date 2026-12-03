@@ -1,5 +1,5 @@
 import {createClient} from "@supabase/supabase-js";
-import {FoodZenoJourney,FoodZenoResources} from "../../components/foodzeno-journey";
+import {FoodZenoJourney,FoodZenoResources,SolutionArt} from "../../components/foodzeno-journey";
 import {IndustryVisual} from "../../components/industry-visual";
 import Link from "next/link";
 import {publicBusinessMode} from "../../server/modules/platform/mode-read";
@@ -55,7 +55,7 @@ export default async function Home({params}:{params:Promise<{locale:string}>}){
     </div>
   </section>
   <section className="home-section editorial-services" aria-labelledby="explore-title"><div><p className="text-sm font-semibold text-[var(--accent)]">{t("SOLUTIONS","समाधान")}</p><h2 id="explore-title">{t("What can you do with FoodZeno?","FoodZeno से आप क्या कर सकते हैं?")}</h2></div>
-   <div className="home-grid modern-solutions">{sectors.map(s=><Link href={root+s.path} className="home-sector-card" data-sector={s.code} key={s.code}><span className="sector-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={s.icon}/></svg></span><h3 className="font-semibold">{s.title}</h3><p className="text-sm text-[var(--muted)]">{s.desc}</p><span className="sector-cta">{t("Explore","देखें")} →</span></Link>)}</div>
+   <div className="home-grid modern-solutions">{sectors.map(s=><Link href={root+s.path} className="home-sector-card" data-sector={s.code} key={s.code}><span className="sector-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={s.icon}/></svg></span><h3 className="font-semibold">{s.title}</h3><p className="text-sm text-[var(--muted)]">{s.desc}</p><SolutionArt code={s.code}/><span className="sector-cta">{t("Explore","देखें")} →</span></Link>)}</div>
   </section>
   <FoodZenoJourney locale={locale} capabilities={mode?.capabilities??[]}/>
   {allows("contract","private_label")&&<section className="editorial-feature"><IndustryVisual name="manufacturing" locale={locale}/><div><p className="editorial-kicker">{t("FOR FOOD ENTREPRENEURS","खाद्य उद्यमियों के लिए")}</p><h2>{t("Your idea. The right manufacturing partner.","आपका विचार। सही निर्माण साझेदार।")}</h2><p>{t("Discover eligible manufacturers, share your requirements and manage quotations and production projects.","योग्य निर्माता खोजें, आवश्यकताएँ साझा करें और कोटेशन व उत्पादन परियोजनाएँ प्रबंधित करें।")}</p><Link className="editorial-primary" href={root+"/manufacturers"}>{t("Explore manufacturing","निर्माण देखें")} <span aria-hidden="true">↗</span></Link>{allows("private_label")&&<Link className="editorial-secondary" href={root+"/label-studio"}>{t("Create a packaging concept","पैकेजिंग अवधारणा बनाएँ")} →</Link>}</div></section>}
