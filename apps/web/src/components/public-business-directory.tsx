@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {publicBusinessMode} from "../server/modules/platform/mode-read";
+import {defaultMode} from "../lib/business-modes";
 import {enabledDiscoveryOptions} from "../lib/discovery-options";
 import {businessContact,searchPublicBusinesses} from "../lib/discovery-search";
 import type {DiscoverySector,PublicBusiness} from "../lib/discovery-types";
@@ -39,7 +40,7 @@ function BusinessCard({locale,item}:{locale:Locale;item:PublicBusiness}) {
 
 export async function PublicBusinessDirectory({locale,sector,query="",limit=6}:Props) {
   const mode=await publicBusinessMode();
-  if(!enabledDiscoveryOptions(mode?.capabilities??[]).some(option=>option.key===sector))return null;
+  if(!enabledDiscoveryOptions(mode?.capabilities??defaultMode.capabilities).some(option=>option.key===sector))return null;
   const t=(en:string,hi:string)=>locale==="hi"?hi:en;
   const matches=searchPublicBusinesses(sector,query);
   const suggestions=query&&!matches.length?searchPublicBusinesses(sector,"").slice(0,3):[];
