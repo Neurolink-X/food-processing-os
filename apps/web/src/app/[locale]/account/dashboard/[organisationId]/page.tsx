@@ -47,6 +47,7 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
   add("/sourcing","Agriculture and trade","कृषि और व्यापार","Sourcing, export and freight records","सोर्सिंग, निर्यात और माल ढुलाई रिकॉर्ड");
   add("/services","Laboratory and packaging","प्रयोगशाला और पैकेजिंग","Service procurement and quality references","सेवा खरीद और गुणवत्ता संदर्भ");
   add("/research","Research and innovation","अनुसंधान और नवाचार","Evidence and product development","प्रमाण और उत्पाद विकास");
+  if (privileged) add("/finance/"+org,"Order finance and reconciliation","ऑर्डर वित्त और मिलान","Outstanding orders, confirmed refunds and external credit notes","बकाया ऑर्डर, पुष्ट वापसी और क्रेडिट नोट");
   if (privileged) add("/analytics?org="+org,"Performance reports","प्रदर्शन रिपोर्ट","Date-filtered database analytics","तिथि आधारित डेटाबेस रिपोर्ट");
   if (role === "owner") {
     add("/audit/"+org,"Audit history","ऑडिट इतिहास","Recorded organisation activity","संगठन की दर्ज गतिविधि");

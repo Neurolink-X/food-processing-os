@@ -16,9 +16,9 @@ export type OrderCase = {
   receipt_note: string | null;
 };
 
-export function OrderCases({ locale, request, order, cases, buyerOwner, supplierOwner, hasShipment, hasRecall, paid, parts }: {
+export function OrderCases({ locale, request, order, cases, buyerOwner, supplierOwner, hasShipment, hasRecall, paid, parts, reviews, reviewsFailed }: {
   locale: Locale; request: string; order: string; cases: OrderCase[]; buyerOwner: boolean; supplierOwner: boolean;
-  hasShipment: boolean; hasRecall: boolean; paid: boolean; parts:{id:string;tracking_reference:string;quantity_kg:number}[];
+  hasShipment: boolean; hasRecall: boolean; paid: boolean; parts:{id:string;tracking_reference:string;quantity_kg:number}[]; reviews:{id:string;case_id:string;action:string;note:string;recorded_at:string}[]; reviewsFailed:boolean;
 }) {
   const copy = orderCaseCopy[locale];
   const open = updateOrderCase.bind(null, locale, request, order, "open");
@@ -33,6 +33,7 @@ export function OrderCases({ locale, request, order, cases, buyerOwner, supplier
   return (
     <section className="grid gap-4 border-t border-[var(--border)] pt-4">
       <h3 className="text-lg font-semibold">{copy.title}</h3>
+      {reviewsFailed&&<p role="alert">{locale==="hi"?"समीक्षा रिकॉर्ड उपलब्ध नहीं।":"Review history unavailable."}</p>}
       {buyerOwner && (
         <form className="grid gap-3" action={open}>
           <input type="hidden" name="key" value={randomUUID()} />
@@ -53,6 +54,7 @@ export function OrderCases({ locale, request, order, cases, buyerOwner, supplier
           {item.refund_amount_inr !== null && <p>{copy.amount} · {currency.format(item.refund_amount_inr)}</p>}
           {item.refund_reference && <p className="break-all">{copy.reference} · {item.refund_reference}</p>}
           {item.receipt_note && <p className="break-words">{item.receipt_note}</p>}
+          {reviews.filter(r=>r.case_id===item.id).map(r=><p key={r.id} className="break-words border-t border-[var(--border)] pt-2 text-sm">{locale==="hi"?"स्वतंत्र समीक्षा":"Independent review"} · {r.action.replaceAll("_"," ")} · {r.recorded_at.slice(0,10)} · {r.note}</p>)}
           {supplierOwner && item.status === "open" && (
             <form className="grid gap-3" action={advance}>
               <input type="hidden" name="case" value={item.id} />

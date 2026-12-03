@@ -186,3 +186,9 @@ Owner-only operational event inbox derived from existing organisation audit reco
 
 ### Catalog search
 Reviewer synonym add/remove, bilingual canonical and listing relevance, typo tolerance via pg_trgm, category, indicative price range, MOQ, pack mass and category-specific numeric specification filters with SQL sorting/pagination. Public RPCs eligible-only and allowlisted. Extension required in extensions schema. Production load and hosted migration not claimed.
+
+### Finance reconciliation
+Organisation owner/manager can inspect issued-order unpaid purchase/sale commitments and unresolved refunds, based on exact confirmed transfers. Supplier owner records an external credit note against a confirmed refund and existing invoice; buyer owner acknowledges it. Independent finance administrator records exact accrued commission received with unique bank reference. No automated deduction, money movement, general ledger or tax submission. Production and authenticated browser verification remain release gates.
+
+### Administrative dispute review
+Root may delegate/revoke dispute-review capability. An independent reviewer sees active cases and records append-only investigations, recommendations or referrals visible to parties. Review does not override refund, payment or fulfilment status. Account suspension/recovery, global organisation mutations and binding case adjudication remain outstanding.

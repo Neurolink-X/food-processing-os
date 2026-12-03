@@ -97,6 +97,7 @@ export default async function QuoteRequests({ params, searchParams }: {
       .eq("order_id", purchaseOrder.id).order("opened_at", { ascending: false }).order("id"),
     client.from("ingredient_invoice_records").select("invoice_number,invoice_date,document_kind,seller_gstin,buyer_gstin,hsn,place_of_supply,seller_address,buyer_address,goods_inr,freight_inr,cgst_inr,sgst_inr,igst_inr,other_tax_inr,total_inr,evidence_reference,acknowledged_at").eq("order_id",purchaseOrder.id).maybeSingle(),
   ]) : [null, null, null, null, null, null];
+  const caseReviews=casesResult?.data?.length?await client.from("ingredient_case_review_events").select("id,case_id,action,note,recorded_at").in("case_id",casesResult.data.map(c=>c.id)).order("recorded_at",{ascending:false}).limit(100):null;
   const commissionResult=purchaseOrder?await client.from("ingredient_order_commissions").select("order_id,goods_inr,rate_percent,commission_inr,agreement_reference,accepted_at,accrued_at").eq("order_id",purchaseOrder.id).maybeSingle():null;
   const upiResult=purchaseOrder?await client.from("ingredient_order_upi").select("order_id,vpa,payee_name,decision").eq("order_id",purchaseOrder.id).maybeSingle():null;
   const observationsResult=purchaseOrder&&shipmentResult?.data?await client.from("ingredient_shipment_observations").select("id,part_id,event_type,observed_at,location_note,evidence_reference,note,temperature_c").eq("order_id",purchaseOrder.id).order("observed_at",{ascending:false}).limit(100):null;
@@ -270,7 +271,7 @@ export default async function QuoteRequests({ params, searchParams }: {
           {chosen&&["owner","manager"].includes(roles.get(chosen.buyer_id)??"")&&!roles.has(chosen.supplier_id)&&<RepeatOrder locale={locale} request={chosen.id} quantity={purchaseOrder.quantity_kg} city={purchaseOrder.delivery_city} requirements={purchaseOrder.requirements} today={today}/>}
           {chosen&&<OrderInvoice locale={locale} request={chosen.id} order={purchaseOrder.id} record={(invoiceResult?.data??null) as InvoiceRecord|null} failed={Boolean(invoiceResult?.error)} supplierOwner={roles.get(chosen.supplier_id)==="owner"&&!roles.has(chosen.buyer_id)} buyerEditor={["owner","manager"].includes(roles.get(chosen.buyer_id)??"")&&!roles.has(chosen.supplier_id)} today={today} tax={purchaseOrder.tax_inr} total={purchaseOrder.landed_total_inr}/>}
           {chosen && !casesResult?.error && !partsFailed && (
-            <OrderCases locale={locale} request={chosen.id} order={purchaseOrder.id} cases={(casesResult?.data ?? []) as OrderCase[]} parts={parts}
+            <OrderCases locale={locale} request={chosen.id} order={purchaseOrder.id} cases={(casesResult?.data ?? []) as OrderCase[]} parts={parts} reviews={caseReviews?.data??[]} reviewsFailed={Boolean(caseReviews?.error)}
               buyerOwner={buyerOwner} supplierOwner={roles.get(chosen.supplier_id) === "owner"}
               hasShipment={Boolean(shipment)} hasRecall={Boolean(recallsResult?.data?.length)} paid={transfer?.status === "confirmed"} />
           )}
