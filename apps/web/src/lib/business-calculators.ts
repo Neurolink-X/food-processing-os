@@ -96,8 +96,8 @@ export function calculateBusiness(kind: Calculator, fields: Values): Metric[] | 
     case "channelPricing": {
       const margins=[v("producerMargin"),v("distributorMargin"),v("retailerMargin")];
       if(v("unitCost")<=0n||margins.some(m=>m>=pct))return null;
-      let n=v("unitCost"),d=1n;
-      const prices=margins.map(m=>{n*=pct;d*=pct-m;return (n+d-1n)/d;});
+      let price=v("unitCost");
+      const prices=margins.map(m=>{const denominator=pct-m;price=(price*pct+denominator-1n)/denominator;return price;});
       return [metric("wholesalePrice",prices[0],"money"),metric("distributorPrice",prices[1],"money"),metric("retailPrice",prices[2],"money")];
     }
     case "exportPricing": {

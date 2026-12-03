@@ -58,3 +58,7 @@ test("compare and clear two scenarios without stale current output",async({page}
  await card.getByRole("button",{name:"Clear comparison"}).click();
  await expect(card.getByRole("heading",{name:"Realistic",exact:true})).toHaveCount(0);
 });
+
+test("each channel price preserves margin after previous stage rounds to paise",()=>{
+ expect(values(calculateBusiness("channelPricing",{unitCost:"0.01",producerMargin:"1",distributorMargin:"1",retailerMargin:"1"}))).toEqual({wholesalePrice:"0.02",distributorPrice:"0.03",retailPrice:"0.04"});
+});
