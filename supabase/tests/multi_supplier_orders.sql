@@ -149,6 +149,28 @@ select public.request_ingredient_quotes(current_setting('po.canonicalgroup')::uu
 do $$ begin
  if (select count(*) from public.ingredient_rfqs where group_id=current_setting('po.canonicalgroup')::uuid)<>2 then raise exception 'Canonical fanout failed'; end if;
 end $$;
+select set_config('po.checkout1',public.request_ingredient_quote(current_setting('po.buyer')::uuid,current_setting('po.offer2')::uuid,10,'Kanpur',current_date+10,'Checkout fixture one')::text,true);
+select set_config('po.checkout2',public.request_ingredient_quote(current_setting('po.buyer')::uuid,current_setting('po.hindi')::uuid,10,'Kanpur',current_date+10,'Checkout fixture two')::text,true);
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+select public.quote_ingredient_request(current_setting('po.checkout1')::uuid,10,5,2,current_date+5,'Checkout terms one');
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342113',true);
+select public.quote_ingredient_request(current_setting('po.checkout2')::uuid,20,5,3,current_date+5,'Checkout terms two');
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select set_config('po.checkoutkey',gen_random_uuid()::text,true);
+do $$begin
+ begin perform public.checkout_ingredient_quotes(current_setting('po.checkoutkey')::uuid,current_setting('po.buyer')::uuid,jsonb_build_object(current_setting('po.checkout1'),1,current_setting('po.checkout2'),2),315);raise exception 'Stale checkout succeeded';exception when object_not_in_prerequisite_state then null;end;
+ if exists(select 1 from public.ingredient_purchase_orders where rfq_id in(current_setting('po.checkout1')::uuid,current_setting('po.checkout2')::uuid)) then raise exception 'Partial checkout survived';end if;
+end$$;
+select public.checkout_ingredient_quotes(current_setting('po.checkoutkey')::uuid,current_setting('po.buyer')::uuid,jsonb_build_object(current_setting('po.checkout1'),1,current_setting('po.checkout2'),1),315);
+select public.checkout_ingredient_quotes(current_setting('po.checkoutkey')::uuid,current_setting('po.buyer')::uuid,jsonb_build_object(current_setting('po.checkout2'),1,current_setting('po.checkout1'),1),315);
+do $$begin
+ if (select count(*) from public.ingredient_checkout_orders where checkout_id=current_setting('po.checkoutkey')::uuid)<>2 then raise exception 'Checkout order count wrong';end if;
+end$$;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+do $$begin
+ if exists(select 1 from public.ingredient_checkouts where id=current_setting('po.checkoutkey')::uuid) then raise exception 'Supplier saw buyer checkout';end if;
+end$$;
+
 reset role;
 select 'multi-supplier order assertions passed' as result;
 rollback;

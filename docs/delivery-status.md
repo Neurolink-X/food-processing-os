@@ -101,3 +101,6 @@ Integrated previously applied research migration, source evidence, observation d
 
 ### PR 4 Phase 2 private-label packaging drafts (14,19)
 Project-linked bilingual brand/weight/material/ingredient/allergen/nutrition/label content drafts with text preview, immutable revisions, independent manufacturer feedback and participant RLS. This does not certify legal labels, print artwork, trademarks, nutritional claims or production release. Hosted rollback manufacturing and label regression passed. Fixed export settlement JSX lint crash without changing cent arithmetic. Latest CI remains to be checked.
+
+### PR 4 Phase 1 atomic negotiated quote checkout (09,10,27)
+Buyer-owner selects up to ten independently negotiated quotes, one per comparison group. Exact total check and idempotent atomic purchase-order creation; supplier sees only own orders. Bilingual checkout selection and history. Supplier-controlled stock reservation, invoices and payment reconciliation remain separate; no automatic funds transfer, consumer cart, tax engine or checkout inventory guarantee. Hosted regression not verified. Latest CI pending.
