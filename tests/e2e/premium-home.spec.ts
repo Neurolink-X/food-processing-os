@@ -2,9 +2,10 @@ import {expect,test} from "@playwright/test";
 test("premium homepage uses a compact header, scrollable solutions and one process timeline",async({page})=>{
  await page.setViewportSize({width:360,height:780});
  await page.goto("/en");
- const header=page.getByRole("banner");
+ const header=page.locator("header.fz-compact-header");
+ await expect(page.getByRole("button",{name:"Menu",exact:true})).toBeEnabled();
  await expect(header).toBeVisible();
- expect((await header.boundingBox())?.height).toBeLessThanOrEqual(72);
+ await expect.poll(async()=>Math.ceil((await header.boundingBox())?.height??999)).toBeLessThanOrEqual(72);
  await expect(page.getByRole("heading",{level:1})).toHaveCount(1);
  await expect(page.locator("#how-it-works")).toHaveCount(1);
  const carousel=page.locator(".fz-solution-grid");
