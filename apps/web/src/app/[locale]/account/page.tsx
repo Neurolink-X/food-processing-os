@@ -1,3 +1,4 @@
+import {servicesCopy} from "../../../locales/industry-services";
 import {modeCopy} from "../../../locales/business-modes";
 import {manufacturingCopy} from "../../../locales/manufacturing";
 import { masterCopy } from "../../../locales/master-catalog";
@@ -72,6 +73,7 @@ export default async function AccountPage({
       <Link className="mt-4 block w-fit underline" href={`${root}/account/sourcing`}>{harvestCopy[locale].workspace}</Link>
       <Link className="mt-4 block w-fit underline" href={`${root}/account/warehouses`}>{warehouseCopy[locale].title}</Link>
       <Link className="mt-4 block w-fit underline" href={`${root}/account/manufacturing`}>{manufacturingCopy[locale].title}</Link>
+      <Link className="mt-4 block w-fit underline" href={`${root}/account/services`}>{servicesCopy[locale].title}</Link>
       {statusText && <p className="mt-4" role="status">{statusText}</p>}
       {invitationResult.error && <p className="mt-4" role="alert">{team.loadError}</p>}
       {inbox.length > 0 && (

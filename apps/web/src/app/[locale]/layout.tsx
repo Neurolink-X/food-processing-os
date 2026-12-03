@@ -1,3 +1,4 @@
+import {servicesCopy} from "../../locales/industry-services";
 import {publicBusinessMode} from "../../server/modules/platform/mode-read";
 import {modeCopy} from "../../locales/business-modes";
 import {manufacturingCopy} from "../../locales/manufacturing";
@@ -45,6 +46,8 @@ export default async function LocaleLayout({
           {allows("ingredient_rfq")&&<Link className="underline" href={`/${locale}/ingredients`}>{catalogCopy[locale].ingredients}</Link>}
           {allows("ingredient_rfq")&&<Link className="underline" href={`/${locale}/catalog`}>{masterCopy[locale].title}</Link>}
           {allows("contract","private_label")&&<Link className="underline" href={`/${locale}/manufacturers`}>{manufacturingCopy[locale].directory}</Link>}
+          {allows("laboratory")&&<Link className="underline" href={`/${locale}/services?kind=laboratory`}>{servicesCopy[locale].lab}</Link>}
+          {allows("packaging")&&<Link className="underline" href={`/${locale}/services?kind=packaging`}>{servicesCopy[locale].packaging}</Link>}
           <Link className="underline" href={`/${locale}/account`}>{identityCopy[locale].account}</Link>
           <nav aria-label={messages[locale].languages} className="flex flex-wrap gap-2">
             <Link className="language-link" href="/en" lang="en" hrefLang="en" aria-current={locale === "en" ? "page" : undefined}>
