@@ -34,8 +34,10 @@ Run `supabase/tests/bank_reconciliation_dispatch.sql` after applying migrations.
 
 - Run a signed-in staging scenario with separate buyer and supplier teams and actual operational reconciliation, dispatch and receipt procedures.
 - Verify a contention test at the expected order volume, recovery from interrupted workflows, backup restoration, and alerts for stalled orders.
-- Onboard qualified reviewers, validate evidence handling, and finish invoicing, refunds and fulfilment exceptions for the launch operating model. If automated payment verification or carrier tracking is selected, verify the provider in sandbox and staging.
+- Onboard qualified reviewers, validate evidence handling, and finish invoicing, credit notes, return logistics and dispute resolution for the launch operating model. If automated payment verification or carrier tracking is selected, verify the provider in sandbox and staging.
 
 ## Deployment policy
 
 GitHub Actions runs checks without deploying. With Vercel project root set to `apps/web`, `apps/web/vercel.json` disables Git-triggered deployments on all branches, including previews and automatic production releases. Use an explicitly approved release process for a production deployment.
+
+The purchase order includes [order cases and manual refund reconciliation](order-cases-and-refunds.md).
