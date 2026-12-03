@@ -34,7 +34,7 @@ export default async function AuthPage({
   const notice = !config ? copy.unavailable : status && Object.hasOwn(notices, status) ? notices[status] : undefined;
 
   return (
-    <main className="mx-auto max-w-xl px-6 py-12">
+    <main className="site-shell auth-experience"><aside className="auth-intro"><p className="journey-kicker">Food Processing OS</p><h2>{locale==="hi"?"आपके खाद्य व्यवसाय का कार्यक्षेत्र":"One workspace for your food business."}</h2><p>{locale==="hi"?"सोर्सिंग, निर्माण और व्यवसाय संचालन प्रबंधित करें।":"Manage sourcing, manufacturing and business operations."}</p><Link href={root} className="editorial-secondary">{locale==="hi"?"होम पर वापस":"Back to home"} →</Link></aside><section className="auth-panel">
       <h1 className="text-3xl font-semibold">{copy[flow]}</h1>
       {notice && <p className="mt-4" role="status">{notice}</p>}
       {config && (
@@ -54,11 +54,11 @@ export default async function AuthPage({
           <SubmitButton label={copy[flow]} waiting={copy.waiting} />
         </form>
       )}
-      <nav className="mt-8 flex flex-wrap gap-4">
+      <nav className="auth-links">
         {flow !== "login" && <Link className="underline" href={`${root}/auth/login`}>{copy.login}</Link>}
         {flow !== "signup" && <Link className="underline" href={`${root}/auth/signup`}>{copy.signup}</Link>}
         {flow !== "forgot" && <Link className="underline" href={`${root}/auth/forgot`}>{copy.forgot}</Link>}
-      </nav>
+      </nav></section>
     </main>
   );
 }

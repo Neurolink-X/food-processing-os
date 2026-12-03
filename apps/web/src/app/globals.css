@@ -522,3 +522,14 @@ body:not(:has(.workspace-shell)) .directory-masthead h1{font-family:Georgia,"Tim
 .site-content :where(section,aside)[id]{scroll-margin-top:12rem}
 
 .harvest-card{align-content:start}.harvest-card .language-link{margin-top:auto}.dashboard-metrics .metric-card{display:grid;align-content:start;gap:.35rem}
+
+.auth-experience{display:grid;align-items:stretch;gap:1rem;padding-block:clamp(1rem,4vw,3.5rem);max-width:66rem}
+.auth-intro{display:grid;align-content:center;justify-items:start;gap:1rem;padding:clamp(1.2rem,4vw,3rem);border-radius:1rem;background:#e9efe2;color:#174a35}
+.auth-intro h2{font:700 clamp(1.65rem,3.4vw,3rem)/1.08 Georgia,serif;letter-spacing:-.035em;max-width:17ch}
+.auth-intro p:not(.journey-kicker){max-width:40ch;font-size:.94rem;color:#52665a}
+.auth-panel{background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:clamp(1rem,4vw,2.5rem);min-width:0}
+.auth-panel h1{font-size:clamp(1.8rem,3vw,2.4rem);line-height:1.15;font-weight:750;letter-spacing:-.04em}
+.auth-panel form label{font-size:.88rem;font-weight:650}
+.auth-panel form button{width:100%;justify-content:center}
+.auth-links{display:flex;flex-wrap:wrap;gap:.75rem 1rem;margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);font-size:.85rem}
+@media(min-width:48rem){.auth-experience{grid-template-columns:1fr 1fr}}
