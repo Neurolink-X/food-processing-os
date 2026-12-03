@@ -118,6 +118,7 @@ export default async function QuotePage({params,searchParams}:{params:Promise<{l
             <div className="fz-discovery-search-box">
               <h3>{selected.title[locale]}</h3>
               <p>{selected.description[locale]}</p>
+              {(selected.key==="manufacturing"||selected.key==="private-label")&&<p className="fz-small-note">{t("Search registered manufacturers by name or city; public business references also support product searches.","पंजीकृत निर्माता नाम या शहर से खोजें; सार्वजनिक व्यवसाय उत्पाद से भी खोजे जा सकते हैं।")}</p>}
               <form action={root+"/quote"} method="get" role="search">
                 <input type="hidden" name="kind" value={selected.key}/>
                 <label htmlFor="quote-term">{t("Search product, business or location","उत्पाद, व्यवसाय या स्थान खोजें")}</label>
