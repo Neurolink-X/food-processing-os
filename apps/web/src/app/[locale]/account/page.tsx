@@ -72,6 +72,7 @@ export default async function AccountPage({
       <h1 className="text-3xl font-semibold">{copy.account}</h1>
       <p className="mt-2 break-all">{data.user.email}</p>
       {exportReviewAccess.data&&<Link className="mt-4 block w-fit underline" href={`${root}/account/export-review`}>{settlementCopy[locale].reviewTitle}</Link>}
+      {modeAccess.data===true&&<Link className="mt-4 block w-fit underline" href={`${root}/account/control`}>{locale==="hi"?"प्रशासन केंद्र":"Administration centre"}</Link>}
       {modeAccess.data&&<Link className="mt-4 block w-fit underline" href={`${root}/account/platform`}>{modeCopy[locale].title}</Link>}
       {reviewAccess.data && <Link className="mt-4 inline-block underline" href={`${root}/account/reviews`}>{businessCopy[locale].review}</Link>}
       {reviewAccess.data && <Link className="mt-4 block w-fit underline" href={`${root}/account/evidence`}>{catalogCopy[locale].reviews}</Link>}
@@ -114,6 +115,7 @@ export default async function AccountPage({
               return (
                 <li key={organisation_id} className="rounded-lg border border-[var(--border)] p-3">
                   {organisation.name} <span className="ml-2 text-sm">{businessCopy[locale].roles[role as keyof typeof businessCopy.en.roles]}</span>
+                  <Link className="mt-2 block w-fit underline" href={`${root}/account/dashboard/${organisation_id}`}>{locale==="hi"?"व्यवसाय डैशबोर्ड":"Business dashboard"}</Link>
                   <Link className="mt-2 block w-fit underline" href={`${root}/account/business/${organisation_id}`}>{businessCopy[locale].profile}</Link>
                   <Link className="mt-2 block w-fit underline" href={`${root}/account/supplier/${organisation_id}`}>{catalogCopy[locale].supplier}</Link>
                   {role === "owner" && (
