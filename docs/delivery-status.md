@@ -133,3 +133,6 @@ Gateway intentionally inactive. Domestic INR purchase orders can display an inde
 
 ### PR 5 agreed order commission accrual (38)
 Admin assigns immutable effective order-date commission terms with external agreement reference; supplier owner explicitly accepts; exact goods-only commission accrues when existing bank transfer becomes confirmed. Hosted rollback regression passed. No automatic debit, deduction, refund correction or tax invoice. Latest CI pending.
+
+### PR 5 manual renewal and premium CSV entitlement (38)
+Existing owner renews same plan and previous duration at server-calculated effective price; independent admin confirms exact external credit and creates non-overlapping period. Duplicate confirmed references blocked. New enterprise CSV report requires active enterprise_analytics subscription in database, basic analytics unchanged. No automatic renewal, debit or platform UPI destination provisioned. Hosted rollback regression passed. Latest CI pending.
