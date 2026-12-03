@@ -11,7 +11,7 @@ export const dynamic="force-dynamic";
 type Offer={id:string;organisation_id:string;title:string;scope:string;provider_name:string;city:string;valid_until:string};
 export default async function Services({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{status?:string;offer?:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();const c=servicesCopy[locale],root=`/${locale}`,search=await searchParams;
- const client=await identityClient(),session=await client?.auth.getUser();if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
+ const client=await identityClient(),session=await client?.auth.getUser();if(!client||!session?.data.user?.email_confirmed_at){const offer=typeof search.offer==="string"&&/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(search.offer)?search.offer:"";redirect(root+"/auth/login"+(offer?"?"+new URLSearchParams({next:root+"/account/services?offer="+offer}):""));}
  const [members,offers,requests,labs,packs,review,mode]=await Promise.all([
  client.from("organisation_memberships").select("organisation_id,role,organisations(name)").eq("user_id",session.data.user.id),
  client.from("industry_service_offers").select("*").order("created_at",{ascending:false}).limit(100),
