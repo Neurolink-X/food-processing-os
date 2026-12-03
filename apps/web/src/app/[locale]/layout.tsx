@@ -5,7 +5,10 @@ import {manufacturingCopy} from "../../locales/manufacturing";
 import { masterCopy } from "../../locales/master-catalog";
 import { harvestCopy } from "../../locales/harvest";
 import { catalogCopy } from "../../locales/catalog";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { MobileExperience } from "../../components/mobile-experience";
+import { siteOrigin } from "../../lib/site-origin";
+export const viewport: Viewport = { themeColor: "#214d32" };
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { identityCopy } from "../../locales/identity";
@@ -25,6 +28,10 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
   return {
     title: messages[locale].brand,
     description: messages[locale].description,
+    manifest: "/manifest.webmanifest",
+    appleWebApp: { capable: true, statusBarStyle: "default" },
+    icons: { apple: "/pwa-icon/192" },
+    ...(siteOrigin() ? { metadataBase: new URL(siteOrigin()!) } : {}),
   };
 }
 
@@ -40,6 +47,7 @@ export default async function LocaleLayout({
   return (
     <html lang={locale}>
       <body>
+        <MobileExperience locale={locale}/>
         <header className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-6">
           <Link className="font-bold tracking-tight" href={`/${locale}`}>{messages[locale].brand}</Link>
           {allows("agriculture","trade")&&<Link className="underline" href={`/${locale}/harvest`}>{harvestCopy[locale].harvest}</Link>}
