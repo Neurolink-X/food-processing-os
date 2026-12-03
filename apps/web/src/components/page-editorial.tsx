@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {getGuide} from "../lib/food-business-guides";
 
 const editorialContent = {
   "shop": [
@@ -304,6 +305,8 @@ const editorialContent = {
 } as const;
 
 export function PageEditorial({locale,kind}:{locale:"en"|"hi";kind:keyof typeof editorialContent}){
+ const guideId:Record<keyof typeof editorialContent,string>={shop:"retail",ingredients:"ingredients",catalog:"ingredients",harvest:"farm",manufacturers:"manufacturing",laboratory:"laboratory",packaging:"packaging",studio:"private-label",learn:"launch",cost:"cost"};
+ const guide=getGuide(guideId[kind]);
  const content=editorialContent[kind], offset=locale==="hi"?1:0;
  const [a,b,c,d]=content.slice(4) as unknown as readonly (readonly string[])[];
  const t=(en:string,hi:string)=>locale==="hi"?hi:en;
@@ -311,6 +314,7 @@ export function PageEditorial({locale,kind}:{locale:"en"|"hi";kind:keyof typeof 
   <div className="page-editorial-intro"><p className="editorial-kicker">{t("PRACTICAL GUIDANCE","व्यावहारिक मार्गदर्शन")}</p><h2>{content[offset]}</h2><p>{content[2+offset]}</p></div>
   <details className="purpose-help-details" open={kind==="learn"?true:undefined}><summary>{t("How to get the most from this service","इस सेवा का बेहतर उपयोग कैसे करें")}</summary><div className="page-editorial-steps">{[a,b,c].map((step,index)=><article key={step[0]}><span aria-hidden="true">0{index+1}</span><h3>{step[offset]}</h3><p>{step[2+offset]}</p></article>)}</div></details>
   <details className="purpose-help-details"><summary>{d[offset]}</summary><p>{d[2+offset]}</p></details>
-  {kind!=="learn"&&<Link className="editorial-secondary" href={`/${locale}/learn`}>{t("Explore practical food business guides","व्यावहारिक खाद्य व्यवसाय गाइड देखें")} →</Link>}
+  {guide&&<div className="fz-guide-teaser"><h3>{guide.title[locale]}</h3><p>{guide.summary[locale]}</p><Link className="fz-outline-button" href={`/${locale}/learn/${guide.id}`}>{t("Step-by-step guide","चरणबद्ध गाइड")} ↗</Link></div>}
+  {kind!=="learn"&&<Link className="editorial-secondary" href={`/${locale}/learn`}>{t("More food business guides","अन्य खाद्य व्यवसाय गाइड")} →</Link>}
  </section>;
 }

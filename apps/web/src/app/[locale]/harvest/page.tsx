@@ -1,3 +1,4 @@
+import {PublicBusinessDirectory} from "../../../components/public-business-directory";
 import {PageEditorial} from "../../../components/page-editorial";
 import {DirectoryMasthead} from "../../../components/directory-masthead";
 import { costCopy } from "../../../locales/cost";
@@ -48,6 +49,7 @@ export default async function Harvest({ params, searchParams }: {
         ))}</ul>
       ) : <section className="empty-panel"><h2>{copy.none}</h2><Link className="language-link" href={"/"+locale+"/harvest"}>{locale==="hi"?"सभी फसलें देखें":"Browse all crops"}</Link></section>}
     
+ <PublicBusinessDirectory locale={locale} sector="farm" query={q}/>
  <PageEditorial locale={locale} kind="harvest"/>
  </main>
   );
