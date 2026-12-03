@@ -4,6 +4,7 @@ import {PremiumHero,PremiumSolutions,PremiumProcess,premiumFontClasses} from "..
 import {BuyerTrust,BuyerValue,ProcessingGallery,BulkInquiry} from "../../components/buyer-home";
 import Link from "next/link";
 import {publicBusinessMode} from "../../server/modules/platform/mode-read";
+import {defaultMode} from "../../lib/business-modes";
 import type { Metadata } from "next";
 import {siteOrigin} from "../../lib/site-origin";
 import { notFound } from "next/navigation";
@@ -18,13 +19,16 @@ export async function generateMetadata({params}:{params:Promise<{locale:string}>
 export default async function Home({params}:{params:Promise<{locale:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();
  const mode=await publicBusinessMode(),root="/"+locale,t=(en:string,hi:string)=>locale==="hi"?hi:en;
- const allows=(...keys:string[])=>keys.some(key=>mode?.capabilities.includes(key));
+ // Keep the public PR #25 layout usable during a backend outage. This is presentation only.
+ const capabilities=mode?.capabilities??defaultMode.capabilities;
+ const allows=(...keys:string[])=>keys.some(key=>capabilities.includes(key));
+ const canQuery=(...keys:string[])=>keys.some(key=>mode?.capabilities.includes(key));
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
  const client=url&&key?createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}}):null;
  const [facetResult,productResult,manufacturerResult]=await Promise.all([
-  client&&allows("ingredient_rfq")?client.rpc("public_catalog_facets"):null,
-  client&&allows("ingredient_rfq")?client.rpc("master_catalog",{term:"",page_number:1}):null,
-  client&&allows("contract","private_label")?client.rpc("manufacturer_directory"):null
+  client&&canQuery("ingredient_rfq")?client.rpc("public_catalog_facets"):null,
+  client&&canQuery("ingredient_rfq")?client.rpc("master_catalog",{term:"",page_number:1}):null,
+  client&&canQuery("contract","private_label")?client.rpc("manufacturer_directory"):null
  ]);
  const categories=(facetResult?.error?[]:facetResult?.data?.categories??[]) as {id:string;name_en:string;name_hi:string}[];
  const products=(productResult?.error?[]:productResult?.data??[]) as {id:string;name_en:string;name_hi:string;category_en:string;category_hi:string;offer_count:number}[];
@@ -40,20 +44,20 @@ export default async function Home({params}:{params:Promise<{locale:string}>}){
   {code:"08",icon:"M3 5h7l2 2 2-2h7v15h-7l-2 1-2-1H3zM12 7v14",title:t("Knowledge centre","ज्ञान केंद्र"),desc:t("Learn about processing, quality and food business.","प्रसंस्करण, गुणवत्ता और खाद्य व्यवसाय सीखें।"),path:"/learn",show:true}
  ].filter(s=>s.show);
  return <main className={"site-shell public-page market-home fz-premium-home "+premiumFontClasses}>
-  <PremiumHero locale={locale} capabilities={mode?.capabilities??[]}/>
+  <PremiumHero locale={locale} capabilities={capabilities}/>
   <PremiumSolutions locale={locale} sectors={sectors}/>
-  <BuyerTrust locale={locale} capabilities={mode?.capabilities??[]}/>
-  <PremiumProcess locale={locale} capabilities={mode?.capabilities??[]}/>
+  <BuyerTrust locale={locale} capabilities={capabilities}/>
+  <PremiumProcess locale={locale} capabilities={capabilities}/>
   {allows("ingredient_rfq")&&(categories.length>0||products.some(p=>Number(p.offer_count)>0))&&<section className="home-section purpose-live" aria-labelledby="live-ingredients">
    <div className="directory-toolbar"><h2 id="live-ingredients">{t("Explore ingredients","सामग्री देखें")}</h2><Link className="sector-cta" href={root+"/ingredients"}>{t("Browse ingredients","सामग्री खोजें")} →</Link></div>
    {categories.length>0&&<div className="category-rail">{categories.slice(0,12).map(cat=><Link key={cat.id} href={root+"/ingredients?category="+cat.id} className="category-tile">{locale==="hi"?cat.name_hi:cat.name_en}<span aria-hidden="true">→</span></Link>)}</div>}
    {products.some(p=>Number(p.offer_count)>0)&&<div className="catalog-grid">{products.filter(p=>Number(p.offer_count)>0).slice(0,6).map(p=><article className="catalog-card" key={p.id}><p className="journey-kicker">{locale==="hi"?p.category_hi:p.category_en}</p><h3>{locale==="hi"?p.name_hi:p.name_en}</h3><p className="text-sm text-[var(--muted)]">{p.offer_count} {t("available offers","उपलब्ध ऑफर")}</p><Link className="language-link" href={root+"/catalog?product="+p.id}>{t("Compare offers","ऑफर तुलना")}</Link></article>)}</div>}
   </section>}
   {allows("contract","private_label")&&makers.length>0&&<section className="home-section purpose-live" aria-labelledby="live-makers"><div className="directory-toolbar"><h2 id="live-makers">{t("Discover manufacturers","निर्माता खोजें")}</h2><Link href={root+"/manufacturers"} className="sector-cta">{t("View directory","निर्देशिका देखें")} →</Link></div><div className="catalog-grid">{makers.slice(0,4).map(m=><article key={m.id} className="catalog-card"><h3>{m.name}</h3><p>{[m.city,m.region].filter(Boolean).join(", ")}</p><Link className="language-link" href={root+"/account/manufacturing?maker="+m.id}>{t("Request manufacturing","निर्माण अनुरोध")}</Link></article>)}</div></section>}
-  <BuyerValue locale={locale} capabilities={mode?.capabilities??[]}/>
-  <FoodZenoJourney locale={locale} capabilities={mode?.capabilities??[]} audienceOnly/>
-  <ProcessingGallery locale={locale} capabilities={mode?.capabilities??[]}/>
+  <BuyerValue locale={locale} capabilities={capabilities}/>
+  <FoodZenoJourney locale={locale} capabilities={capabilities} audienceOnly/>
+  <ProcessingGallery locale={locale} capabilities={capabilities}/>
   <FoodZenoResources locale={locale}/>
-  <BulkInquiry locale={locale} capabilities={mode?.capabilities??[]}/>
+  <BulkInquiry locale={locale} capabilities={capabilities}/>
  </main>;
 }
