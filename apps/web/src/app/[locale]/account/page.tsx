@@ -1,3 +1,4 @@
+import {billingCopy} from "../../../locales/billing";
 import {analyticsCopy} from "../../../locales/analytics";
 import {researchCopy} from "../../../locales/research";
 import {settlementCopy} from "../../../locales/export-settlement";
@@ -82,6 +83,7 @@ export default async function AccountPage({
       <Link className="mt-4 block w-fit underline" href={`${root}/account/services`}>{servicesCopy[locale].title}</Link>
       <Link className="mt-4 block w-fit underline" href={`${root}/account/research`}>{researchCopy[locale].title}</Link>
       <Link className="mt-4 block w-fit underline" href={`${root}/account/analytics`}>{analyticsCopy[locale].title}</Link>
+      <Link className="mt-4 block w-fit underline" href={`${root}/account/billing`}>{billingCopy[locale].title}</Link>
       {statusText && <p className="mt-4" role="status">{statusText}</p>}
       {invitationResult.error && <p className="mt-4" role="alert">{team.loadError}</p>}
       {inbox.length > 0 && (

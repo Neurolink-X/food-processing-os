@@ -121,3 +121,6 @@ Versioned external carrier booking reference, mode and route, planned dates, evi
 Fixed existing rollback test SQL delimiters. Export freight sequence, replay and isolation regression passed. Added role-scoped period analytics aggregating exact order commitments, checkouts, manufacturing and shipment receipts, plus matched cross-border payment records by direction and original currency. No revenue, margin, live bank verification or currency conversion claims. Analytics regression unverified. Current CI pending.
 
 Analytics invoker role guard fixed without granting access to privileged helper; hosted export, freight and analytics rollback regression passed.
+
+### PR 5 Phase 6 fee and subscription record management (38)
+Admin-only immutable effective-dated fee terms and non-overlapping external subscription periods. Owner-scoped read access, bilingual workspace and retry guards. No automatic charging, commission calculation or deduction, invoice, payment collection, renewal or entitlement activation. Hosted rollback regression passed. Latest CI pending.
