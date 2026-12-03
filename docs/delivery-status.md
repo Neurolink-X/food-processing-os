@@ -83,3 +83,6 @@ Added owner-only localized audit workspace, UTC date/event filters, bounded pagi
 
 ### Phase 7 release verification (additional working label, original phases unchanged)
 Added reusable structural DB exposure gate and release evidence checklist. Hosted structural gate passed. This is not a production clearance: authenticated browser journeys, external compliance, restore/load and production release remain pending.
+
+### Export review and manual reconciliation (22,27,31)
+Independent reviewer allowlist, versioned evidence decisions and withdrawal, external payment reporting in selected quote currency, serialized overpayment protection, supplier-owner matching and tenant isolation. Localized forms and review history. No reviewer was provisioned. Actual bank integration, refunds, FX settlement, secure uploads, official verification and authenticated browser verification remain pending. Audit dashboard TypeScript narrowing fixed; exact fix CI passed.

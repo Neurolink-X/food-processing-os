@@ -135,6 +135,29 @@ do $$ begin
  if (select count(*) from public.export_document_references where enquiry_id=current_setting('harvest.export')::uuid)<>1 then raise exception 'Document replay invalid';end if;
 end $$;
 
+reset role;
+insert into food_identity.export_reviewers(user_id) values('c16f003e-70ea-4cad-ab67-27413a342114');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342114',true);
+select public.review_export_document(current_setting('harvest.doc')::uuid,0,'accepted','Synthetic reference checked independently');
+select public.review_export_document(current_setting('harvest.doc')::uuid,0,'accepted','Synthetic reference checked independently');
+select public.review_export_document(current_setting('harvest.doc')::uuid,1,'withdrawn','Synthetic review withdrawal note');
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select set_config('harvest.payment',gen_random_uuid()::text,true);
+select public.report_export_payment(current_setting('harvest.payment')::uuid,current_setting('harvest.export')::uuid,100,'SYNTH-TEST-REF',current_date);
+select public.report_export_payment(current_setting('harvest.payment')::uuid,current_setting('harvest.export')::uuid,100,'SYNTH-TEST-REF',current_date);
+do $$ begin
+ begin perform public.report_export_payment(gen_random_uuid(),current_setting('harvest.export')::uuid,200,'SYNTH-OVERPAY',current_date);raise exception 'Overpayment accepted';exception when invalid_parameter_value then null;end;
+ if (select count(*) from public.export_document_reviews where document_id=current_setting('harvest.doc')::uuid)<>2 then raise exception 'Review history missing';end if;
+end $$;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+select public.reconcile_export_payment(current_setting('harvest.payment')::uuid,'matched','Synthetic external bank record matched');
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342113',true);
+do $$ begin
+ if exists(select 1 from public.export_payment_records where id=current_setting('harvest.payment')::uuid) or exists(select 1 from public.export_document_reviews where document_id=current_setting('harvest.doc')::uuid) then raise exception 'Unrelated tenant saw private export records';end if;
+end $$;
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
 select public.update_harvest_enquiry(current_setting('harvest.export')::uuid,'close',null);
 do $$
 begin
