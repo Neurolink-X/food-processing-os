@@ -11,7 +11,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342114',true);
 select set_config('settlement.fee',gen_random_uuid()::text,true);
 select public.record_platform_fee(current_setting('settlement.fee')::uuid,'commission','case_fixture',current_date,10,'Synthetic commission terms');
-do $
+do $$
 declare
   supplier_number integer;
   org_id uuid;
