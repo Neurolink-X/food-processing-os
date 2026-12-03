@@ -20,7 +20,19 @@ const aliases: Readonly<Record<string,readonly string[]>> = {
   wholesale: ["bulk","थोक"],
   manufacture: ["manufacturing","manufacturer","निर्माण"],
   manufacturing: ["manufacture","manufacturer","निर्माण"],
-  testing: ["test","परीक्षण"]
+  testing: ["test","परीक्षण"],
+  onion: ["प्याज","प्याज़","onions"],
+  garlic: ["लहसुन"],
+  cookie: ["cookies","बिस्कुट","कुकी"],
+  cookies: ["cookie","बिस्कुट","कुकी"],
+  mango: ["आम"],
+  powder: ["पाउडर"],
+  apple: ["apples","सेब"],
+  noida: ["नोएडा"],
+  uttar: ["उत्तर"],
+  pradesh: ["प्रदेश"],
+  butter: ["बटर"],
+  peanut: ["मूंगफली"]
 };
 
 export function cleanSearch(value: unknown): string {
@@ -49,7 +61,7 @@ export function matchSearch(query: string, fields: readonly string[]) {
 }
 
 export function sectorMatches(item: PublicBusiness, sector: DiscoverySector) {
-  if (item.sector === sector) return true;
+  if (item.sector === sector || item.additionalSectors?.includes(sector)) return true;
   // These are explicitly described on the businesses' public sources.
   if (sector === "private-label" && item.sector === "manufacturing") {
     return ["hindustan","rochiram","shri"].includes(item.id);
@@ -62,13 +74,19 @@ export function sectorMatches(item: PublicBusiness, sector: DiscoverySector) {
 
 export function searchPublicBusinesses(sector: DiscoverySector, query: string) {
   const term = cleanSearch(query);
-  return publicBusinesses.filter(item => sectorMatches(item,sector) && matchSearch(term,[
-    item.name,
-    item.location,
-    item.summary.en,
-    item.summary.hi,
-    ...item.keywords
-  ]));
+  const fields=(item:PublicBusiness)=>[item.name,item.location,item.address??"",item.summary.en,item.summary.hi,...item.keywords];
+  const words=tokens(term);
+  const score=(item:PublicBusiness)=>{
+    const name=item.name.toLocaleLowerCase();
+    const location=item.location.toLocaleLowerCase();
+    const tags=item.keywords.map(word=>word.toLocaleLowerCase());
+    return (term&&name.includes(term.toLocaleLowerCase())?100:0)+words.reduce((sum,word)=>{
+      const variants=equivalentWords(word);
+      return sum+(variants.some(v=>name.includes(v))?20:0)+(variants.some(v=>tags.some(tag=>tag===v))?10:0)+(variants.some(v=>location.includes(v))?5:0);
+    },0);
+  };
+  return publicBusinesses.filter(item=>sectorMatches(item,sector)&&matchSearch(term,fields(item)))
+    .sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name));
 }
 
 export function getPublicBusiness(id: string) {
@@ -76,20 +94,17 @@ export function getPublicBusiness(id: string) {
 }
 
 export function businessSourceLinks(sector: DiscoverySector) {
-  const indiaMart: Record<DiscoverySector,string> = {
-    ingredients:"https://dir.indiamart.com/impcat/food-ingredients.html",
-    manufacturing:"https://dir.indiamart.com/impcat/contract-manufacturing-services.html",
-    "private-label":"https://dir.indiamart.com/impcat/private-labeling-services.html",
-    packaging:"https://dir.indiamart.com/impcat/food-packaging-services.html",
-    laboratory:"https://dir.indiamart.com/impcat/food-and-pharma-testing.html",
-    farm:"https://www.indiamart.com/",
-    retail:"https://www.indiamart.com/"
-  };
   return [
-    {name:"IndiaMART",url:indiaMart[sector]},
     ...(sector==="laboratory"
       ? [{name:"FSSAI laboratory directory",url:"https://www.fssai.gov.in/food-testing/food-laboratories"}]
       : [{name:"FSSAI business search",url:"https://foscos.fssai.gov.in/advance-fbo-search"}]),
     {name:"APEDA exporter directory",url:"https://apeda.gov.in/exporter-directory"}
   ];
+}
+
+export function businessContact(item: PublicBusiness) {
+  const phone=item.phone && /^\+[1-9]\d{7,14}$/.test(item.phone) ? item.phone : undefined;
+  const email=item.email && /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(item.email) ? item.email : undefined;
+  const website=[item.contactUrl,item.sourceUrl].find(url=>url?.startsWith("https://")&&!/^(?:https:\/\/)(?:[^/]+\.)?(?:indiamart\.com|google\.[a-z.]+)(?:\/|$)/i.test(url));
+  return {phone,email,website};
 }

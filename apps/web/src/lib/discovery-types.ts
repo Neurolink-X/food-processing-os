@@ -22,6 +22,11 @@ export interface PublicBusiness {
   reviewedOn: string;
   secondaryUrl?: string;
   contactUrl?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+  contactSource?: string;
+  additionalSectors?: readonly DiscoverySector[];
 }
 
 export interface DiscoveryOption {

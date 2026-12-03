@@ -93,3 +93,29 @@ test("public buyer pages remove technical breadcrumb and fit mobile widths",asyn
     }
   }
 });
+
+test("supplier discovery shows researched businesses without external marketplace links",async({page})=>{
+  await page.goto("/en/quote?kind=ingredients&q=onion%20powder");
+  const directory=page.getByRole("region",{name:"Public business references"});
+  await expect(directory.getByRole("heading",{name:"Jain Farm Fresh Foods Ltd",exact:true})).toBeVisible();
+  await expect(directory.locator('a[href*="indiamart.com"],a[href*="google.com/search"]')).toHaveCount(0);
+  await directory.getByRole("link",{name:"View business"}).first().click();
+  await expect(page.getByRole("heading",{level:1})).toHaveText("Jain Farm Fresh Foods Ltd");
+  await expect(page.locator('a[href="tel:+912572260033"]').first()).toBeVisible();
+  await expect(page.locator('a[href*="indiamart.com"],a[href*="google.com/search"]')).toHaveCount(0);
+});
+
+test("packaging supplier search supports product and city, then published email contact",async({page})=>{
+  await page.goto("/en/quote?kind=packaging&q=retort%20sahibabad");
+  const directory=page.getByRole("region",{name:"Public business references"});
+  await expect(directory.getByRole("heading",{name:"Paharpur 3P",exact:true})).toBeVisible();
+  await directory.getByRole("link",{name:"View business"}).first().click();
+  await expect(page.getByRole("heading",{level:1})).toHaveText("Paharpur 3P");
+  await expect(page.getByRole("link",{name:"Email business",exact:true})).toHaveAttribute("href","mailto:domesticsales@paharpur3p.com");
+  await expect(page.getByRole("link",{name:"Call business",exact:true})).toHaveAttribute("href","tel:+911204389100");
+});
+
+test("private label search supports cross-sector researched manufacturing records",async({page})=>{
+  await page.goto("/en/quote?kind=private-label&q=cookies");
+  await expect(page.getByRole("region",{name:"Public business references"}).getByRole("heading",{name:"Qoot Food Limited",exact:true})).toBeVisible();
+});

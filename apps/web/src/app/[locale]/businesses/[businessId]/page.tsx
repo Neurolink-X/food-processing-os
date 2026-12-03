@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import type {Metadata} from "next";
-import {getPublicBusiness,businessSourceLinks} from "../../../../lib/discovery-search";
+import {getPublicBusiness,businessSourceLinks,businessContact} from "../../../../lib/discovery-search";
 import {isLocale} from "../../../../locales/messages";
 import {publicBusinessMode} from "../../../../server/modules/platform/mode-read";
 import {enabledDiscoveryOptions} from "../../../../lib/discovery-options";
@@ -23,6 +23,7 @@ export default async function BusinessProfile({params}:Params){
   if(!isLocale(locale)||!business)notFound();
   const t=(en:string,hi:string)=>locale==="hi"?hi:en;
   const root="/"+locale;
+  const contact=businessContact(business);
   const mode=await publicBusinessMode();
   const enabled=enabledDiscoveryOptions(mode?.capabilities??[]);
   const option=enabled.find(item=>item.key===business.sector);
@@ -42,7 +43,10 @@ export default async function BusinessProfile({params}:Params){
             <dl>
               <div><dt>{t("Location","स्थान")}</dt><dd>{business.location}</dd></div>
               <div><dt>{t("Publicly described services","सार्वजनिक रूप से वर्णित सेवाएँ")}</dt><dd>{business.summary[locale]}</dd></div>
-              <div><dt>{t("Source reviewed","स्रोत की समीक्षा")}</dt><dd>{business.reviewedOn}</dd></div>
+              {business.address&&<div><dt>{t("Business address","व्यवसाय का पता")}</dt><dd>{business.address}</dd></div>}
+              {contact.phone&&<div><dt>{t("Business phone","व्यवसाय फ़ोन")}</dt><dd><a href={"tel:"+contact.phone}>{contact.phone}</a></dd></div>}
+              {contact.email&&<div><dt>{t("Business email","व्यवसाय ईमेल")}</dt><dd><a href={"mailto:"+contact.email}>{contact.email}</a></dd></div>}
+              <div><dt>{t("Information reviewed","जानकारी की समीक्षा")}</dt><dd>{business.reviewedOn}</dd></div>
             </dl>
             <p>{t("This is an independent public reference, not a verified FoodZeno merchant or an available offer.","यह स्वतंत्र सार्वजनिक जानकारी है, FoodZeno का सत्यापित विक्रेता या उपलब्ध ऑफर नहीं।")}</p>
           </section>
@@ -53,15 +57,17 @@ export default async function BusinessProfile({params}:Params){
           </section>
           <section className="technical-panel">
             <h2>{t("Sources","जानकारी के स्रोत")}</h2>
-            <a className="fz-text-link" href={business.sourceUrl} target="_blank" rel="noopener noreferrer">{t("Official business website","आधिकारिक व्यवसाय वेबसाइट")} ↗</a>
-            {business.secondaryUrl&&<a className="fz-text-link" href={business.secondaryUrl} target="_blank" rel="noopener noreferrer">IndiaMART ↗</a>}
-            {businessSourceLinks(business.sector).filter(s=>s.name!=="IndiaMART").map(s=><a className="fz-text-link" key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">{s.name} ↗</a>)}
+            {contact.website&&<a className="fz-text-link" href={contact.website} target="_blank" rel="noopener noreferrer">{t("Official business website","आधिकारिक व्यवसाय वेबसाइट")} ↗</a>}
+            {businessSourceLinks(business.sector).map(s=><a className="fz-text-link" key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">{s.name} ↗</a>)}
           </section>
         </div>
         <aside className="technical-panel commercial-panel">
           <h2>{t("Contact this business","इस व्यवसाय से संपर्क करें")}</h2>
           <p>{t("Ask the business directly for current prices, availability and commercial terms. FoodZeno cannot send a request to this business until it joins the platform.","वर्तमान मूल्य, उपलब्धता और शर्तें सीधे व्यवसाय से पूछें। मंच से जुड़ने तक FoodZeno इसे अनुरोध नहीं भेज सकता।")}</p>
-          <a className="fz-lime-button" href={business.contactUrl??business.sourceUrl} target="_blank" rel="noopener noreferrer">{t("Open official website","आधिकारिक वेबसाइट खोलें")} ↗</a>
+          {contact.phone&&<a className="fz-lime-button" href={"tel:"+contact.phone}>{t("Call business","व्यवसाय को कॉल करें")}</a>}
+          {contact.email&&<a className="fz-outline-button" href={"mailto:"+contact.email}>{t("Email business","व्यवसाय को ईमेल करें")}</a>}
+          {contact.website&&<a className="fz-outline-button" href={contact.website} target="_blank" rel="noopener noreferrer">{t("Open official website","आधिकारिक वेबसाइट खोलें")} ↗</a>}
+          {!contact.phone&&!contact.email&&!contact.website&&<p>{t("Direct contact details are not currently published here.","सीधे संपर्क विवरण यहाँ अभी प्रकाशित नहीं हैं।")}</p>}
           {option&&<Link className="fz-outline-button" href={root+"/quote?kind="+option.key}>{t("Find other suppliers","अन्य सप्लायर खोजें")}</Link>}
         </aside>
       </div>

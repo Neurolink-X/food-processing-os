@@ -133,7 +133,7 @@ export default async function QuotePage({params,searchParams}:{params:Promise<{l
             </div>
           </section>
           <RegisteredResults locale={locale} sector={selected.key} term={term} result={result}/>
-          <PublicBusinessDirectory locale={locale} sector={selected.key} query={term} limit={12}/>
+          <PublicBusinessDirectory locale={locale} sector={selected.key} query={term} limit={100}/>
           <RequirementsBuilder key={selected.key} locale={locale} sector={selected.key}/>
           <section className="fz-quote-panel fz-quote-steps" aria-labelledby="quote-next">
             <h2 id="quote-next">{t("How it works","यह कैसे काम करता है")}</h2>
