@@ -135,8 +135,8 @@ export default async function QuoteRequests({ params, searchParams }: {
   return (
     <main className="mx-auto grid max-w-4xl gap-6 px-6 py-12">
       <Link className="w-fit underline" href={`${root}/ingredients`}>{copy.catalog}</Link>
-      <h1 className="text-3xl font-semibold">{copy.requests}</h1>
-      <Link className="language-link w-fit" href={root+"/account/checkout"}>{checkoutCopy[locale].title}</Link>
+      <header className="workspace-heading"><p className="journey-kicker">{locale==="hi"?"खरीद संचालन":"Procurement operations"}</p><h1 className="text-3xl font-semibold">{copy.requests}</h1><p>{locale==="hi"?"कोटेशन, ऑर्डर और डिलीवरी प्रबंधित करें।":"Manage quotes, orders and fulfilment records."}</p></header>
+      <Link className="language-link home-primary w-fit" href={root+"/account/checkout"}>{checkoutCopy[locale].title}</Link>
       {status === "saved" && <p role="status">{copy.saved}</p>}
       {invoice==="saved"&&<p role="status">{invoiceCopy[locale].saved}</p>}{invoice==="error"&&<p role="alert">{invoiceCopy[locale].error}</p>}
       {recallUpdate === "saved" && <p role="status">{traceCopy[locale].ackSaved}</p>}

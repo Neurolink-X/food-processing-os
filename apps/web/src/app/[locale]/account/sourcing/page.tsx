@@ -75,7 +75,7 @@ export default async function Sourcing({ params, searchParams }: {
     <main className="mx-auto grid max-w-4xl gap-6 px-6 py-12">
       <nav className="flex flex-wrap gap-4"><Link className="underline" href={`${root}/account`}>{copy.account}</Link>
         <Link className="underline" href={`${root}/harvest`}>{copy.browse}</Link><Link className="underline" href={`${root}/account/warehouses`}>{warehouseCopy[locale].title}</Link></nav>
-      <h1 className="text-3xl font-semibold">{copy.workspace}</h1>
+      <header className="workspace-heading"><p className="journey-kicker">{locale==="hi"?"कृषि और व्यापार संचालन":"Agriculture & trade operations"}</p><h1 className="text-3xl font-semibold">{copy.workspace}</h1></header><nav className="detail-nav" aria-label={locale==="hi"?"व्यापार नेविगेशन":"Trade navigation"}><a href="#publish-harvest">{copy.publish}</a><a href="#collection-centres">{pickupCopy.centres}</a><a href="#trade-enquiries">{copy.enquiries}</a></nav>
       {status === "saved" && <p role="status">{copy.saved}</p>}
       {status === "error" && <p role="alert">{copy.failed}</p>}
       {collection === "saved" && <p role="status">{pickupCopy.saved}</p>}
@@ -101,7 +101,7 @@ export default async function Sourcing({ params, searchParams }: {
           </form> : <p>{copy.noOrg}</p>}
         </section>
       ) : offerId && !selection?.error && <p>{copy.none}</p>}
-      <section className="grid gap-4 rounded-lg border border-[var(--border)] p-4">
+      <section className="grid gap-4 rounded-lg border border-[var(--border)] p-4" id="publish-harvest">
         <h2 className="text-xl font-semibold">{copy.publish}</h2>
         {farmEditors.length ? <form className="grid gap-3" action={action.bind(null, "publish")}>
           <input type="hidden" name="key" value={randomUUID()} />
@@ -124,7 +124,7 @@ export default async function Sourcing({ params, searchParams }: {
           </li>)}</ul></>}
       </section>
       {(farmEditors.length > 0 || centres.length > 0) && (
-        <section className="grid gap-4 rounded-lg border border-[var(--border)] p-4">
+        <section className="grid gap-4 rounded-lg border border-[var(--border)] p-4" id="collection-centres">
           <h2 className="text-xl font-semibold">{pickupCopy.centres}</h2>
           {farmEditors.length > 0 && <form className="grid gap-3" action={collectionAction.bind(null, "add")}>
             <input type="hidden" name="centre" value={randomUUID()} />
@@ -146,7 +146,7 @@ export default async function Sourcing({ params, searchParams }: {
           ))}</ul>}
         </section>
       )}
-      <section className="grid gap-4">
+      <section className="grid gap-4" id="trade-enquiries">
         <h2 className="text-xl font-semibold">{copy.enquiries}</h2>
         {enquiries.length ? <ul className="grid gap-3">{enquiries.map((item) => (
           <li key={item.id} className="grid gap-3 rounded-lg border border-[var(--border)] p-4">

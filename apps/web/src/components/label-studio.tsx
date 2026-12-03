@@ -14,6 +14,7 @@ const initial={brand:"",product:"",tagline:"",weight:"",pack:"pouch" as Pack,pal
 // Keep the draft in memory only; no supplier data, files or claims are submitted.
 export function LabelStudio({locale}:{locale:Locale}){
  const c=labelStudioCopy[locale];
+ const [guides,setGuides]=useState(false);
  const [history,setHistory]=useState({past:[] as (typeof initial)[],present:initial,future:[] as (typeof initial)[]});
  const draft=history.present,t=(en:string,hi:string)=>locale==="hi"?hi:en;
  function setDraft(update:typeof initial|((previous:typeof initial)=>typeof initial)){setHistory(h=>{const next=typeof update==="function"?update(h.present):update;return {...h,past:[...h.past.slice(-49),h.present],present:next,future:[]};});}
@@ -30,7 +31,8 @@ export function LabelStudio({locale}:{locale:Locale}){
  };
  function download(){
   if(!svg.current)return;
-  const content=new XMLSerializer().serializeToString(svg.current);
+  const clone=svg.current.cloneNode(true) as SVGSVGElement;clone.querySelector("g[aria-hidden=true]")?.remove();
+  const content=new XMLSerializer().serializeToString(clone);
   const url=URL.createObjectURL(new Blob([content],{type:"image/svg+xml;charset=utf-8"}));
   const anchor=document.createElement("a");
   anchor.href=url;anchor.download="private-label-concept.svg";
@@ -48,7 +50,7 @@ export function LabelStudio({locale}:{locale:Locale}){
    {fields.map(field=><label className="grid gap-1" key={field}>{c[field]}<input className="account-input" value={draft[field]} maxLength={limits[field]} onChange={e=>setDraft(previous=>({...previous,[field]:e.target.value}))}/></label>)}
   </div><div className="studio-panel studio-properties"><h2>{t("Packaging properties","पैकेजिंग गुण")}</h2><label className="grid gap-1">{c.style}<select className="account-input" value={draft.pack} onChange={e=>{const pack=e.target.value as Pack;setDraft(previous=>({...previous,pack}));}}>{(["pouch","box","jar"] as const).map(pack=><option key={pack} value={pack}>{c[pack]}</option>)}</select></label>
    <label className="grid gap-1">{c.palette}<select className="account-input" value={draft.palette} onChange={e=>{const palette=e.target.value as Palette;setDraft(previous=>({...previous,palette}));}}>{(["green","navy","amber"] as const).map(palette=><option key={palette} value={palette}>{c[palette]}</option>)}</select></label>
-  <p className="text-xs text-[var(--muted)]">{t("Format and palette are conceptual, not verified dielines.","पैक और रंग केवल अवधारणा हैं, सत्यापित डाइलाइन नहीं।")}</p></div>
+  <label className="flex items-center gap-2"><input type="checkbox" checked={guides} onChange={e=>setGuides(e.target.checked)}/>{t("Show concept safe area","अवधारणा सुरक्षित क्षेत्र दिखाएँ")}</label><p className="text-xs text-[var(--muted)]">{t("Format and palette are conceptual, not verified dielines.","पैक और रंग केवल अवधारणा हैं, सत्यापित डाइलाइन नहीं।")}</p></div>
   <div className="studio-canvas"><h2 className="sr-only">{t("Design canvas","डिज़ाइन कैनवास")}</h2>
    <h2 className="text-xl font-semibold">{c.preview}</h2>
    <svg ref={svg} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" width="360" height="440" role="img" aria-label={c.preview} className="mx-auto h-auto w-full max-w-sm" fontFamily="Arial, sans-serif">
@@ -63,6 +65,6 @@ export function LabelStudio({locale}:{locale:Locale}){
     {line(draft.weight,c.placeholderWeight,301,16,colours.ink)}
     <rect x="74" y="322" width="212" height="35" rx="4" fill={colours.ink}/>
     {line(c.draft,"",344,12,"#ffffff")}
-   </svg>
+   {guides&&<g aria-hidden="true" stroke="#52665a" fill="none" strokeDasharray="5 4" opacity=".8"><rect x="78" y="115" width="204" height="245" rx="4"/></g>}</svg>
   </div></div><p className="studio-warning">{c.warning}</p></section>;
 }
