@@ -1,0 +1,134 @@
+begin;
+
+insert into auth.users (id,aud,role,email,email_confirmed_at)
+select ('c16f003e-70ea-4cad-ab67-27413a34211' || n)::uuid,
+  'authenticated','authenticated','po-test-' || n || '@example.invalid', now()
+from generate_series(1,5) as n;
+insert into food_identity.business_reviewers values ('c16f003e-70ea-4cad-ab67-27413a342114');
+
+set local role authenticated;
+do $$
+declare
+  supplier_number integer;
+  org_id uuid;
+  offer_id uuid;
+  review_id uuid;
+  evidence_id uuid;
+begin
+  for supplier_number in 2..3 loop
+    perform set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a34211' || supplier_number,true);
+    org_id := public.create_organisation('PO Supplier ' || supplier_number);
+    perform public.save_business_profile(org_id,0,'PO Supplier ' || supplier_number,case when supplier_number = 2 then 'farmer_fpo' else 'supplier' end,'Kanpur','Uttar Pradesh');
+    review_id := public.submit_business_review(org_id,1);
+    perform set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342114',true);
+    perform public.decide_business_review(review_id,'approved','Synthetic profile checked');
+    perform set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a34211' || supplier_number,true);
+    evidence_id := public.submit_supplier_evidence(org_id,'Synthetic issuer','PO-TEST-' || supplier_number,current_date+20);
+    offer_id := public.create_ingredient_listing(org_id,'PO Test Ingredient','Synthetic listing fixture',5,30);
+    perform set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342114',true);
+    perform public.decide_supplier_evidence(evidence_id,'approved','Synthetic evidence checked');
+    perform set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a34211' || supplier_number,true);
+    perform public.set_ingredient_published(offer_id,true);
+    perform set_config('harvest.evidence' || supplier_number,evidence_id::text,true);
+    perform set_config('po.offer' || supplier_number,offer_id::text,true);
+    perform set_config('po.supplier' || supplier_number,org_id::text,true);
+  end loop;
+end $$;
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select set_config('po.buyer',public.create_organisation('PO Buyer')::text,true);
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342113',true);
+do $$
+begin
+  begin
+    perform public.publish_harvest(gen_random_uuid(),current_setting('po.supplier3')::uuid,
+      'Synthetic crop','Grade A','Kanpur',current_date+2,current_date+15,500,42.50);
+    raise exception 'Non-farm supplier published harvest';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+end $$;
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+select set_config('harvest.offer',gen_random_uuid()::text,true);
+select public.publish_harvest(current_setting('harvest.offer')::uuid,current_setting('po.supplier2')::uuid,
+  'Synthetic guava','Grade A','Kanpur',current_date+2,current_date+15,500,42.50);
+select public.publish_harvest(current_setting('harvest.offer')::uuid,current_setting('po.supplier2')::uuid,
+  'Synthetic guava','Grade A','Kanpur',current_date+2,current_date+15,500,42.50);
+reset role;
+set local role anon;
+do $$
+begin
+  if (select count(*) from public.discover_harvest('GUAVA') where id=current_setting('harvest.offer')::uuid
+    and estimated_kg=500 and indicative_inr_per_kg=42.50) <> 1 then raise exception 'Public harvest offer missing'; end if;
+  begin
+    perform 1 from public.harvest_enquiries limit 1;
+    raise exception 'Anonymous user can read private enquiries';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select set_config('harvest.export',gen_random_uuid()::text,true);
+select public.request_harvest_enquiry(current_setting('harvest.export')::uuid,current_setting('harvest.offer')::uuid,
+  current_setting('po.buyer')::uuid,100,'ae','Jebel Ali',current_date+12,'Confirm packaging and loading availability.');
+select public.request_harvest_enquiry(current_setting('harvest.export')::uuid,current_setting('harvest.offer')::uuid,
+  current_setting('po.buyer')::uuid,100,'AE','Jebel Ali',current_date+12,'Confirm packaging and loading availability.');
+select set_config('harvest.domestic',public.request_harvest_enquiry(gen_random_uuid(),current_setting('harvest.offer')::uuid,
+  current_setting('po.buyer')::uuid,200,'IN','Noida',current_date+12,'Confirm collection and grade.')::text,true);
+do $$
+begin
+  if (select count(*) from public.harvest_enquiries where offer_id=current_setting('harvest.offer')::uuid) <> 2 then
+    raise exception 'Enquiry retry duplicated private records'; end if;
+  begin
+    perform public.request_harvest_enquiry(gen_random_uuid(),current_setting('harvest.offer')::uuid,
+      current_setting('po.buyer')::uuid,501,'IN','Noida',current_date+12,'Excess requested weight.');
+    raise exception 'Above-availability enquiry succeeded';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+  begin
+    perform public.request_harvest_enquiry(gen_random_uuid(),current_setting('harvest.offer')::uuid,
+      current_setting('po.buyer')::uuid,100,'ZZ','Unknown',current_date+12,'Invalid destination code.');
+    raise exception 'Invalid country accepted';
+  exception when check_violation then null;
+  end;
+end $$;
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+select public.update_harvest_enquiry(current_setting('harvest.export')::uuid,'reply','Discussed anticipated collection timing.');
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342113',true);
+do $$
+begin
+  if exists (select 1 from public.harvest_enquiries where id=current_setting('harvest.export')::uuid) then
+    raise exception 'Another supplier saw a private enquiry'; end if;
+  begin
+    perform public.update_harvest_enquiry(current_setting('harvest.export')::uuid,'reply','Unrelated supplier reply.');
+    raise exception 'Another supplier could reply';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select public.update_harvest_enquiry(current_setting('harvest.export')::uuid,'close',null);
+do $$
+begin
+  if not exists (select 1 from public.harvest_enquiries where id=current_setting('harvest.export')::uuid
+    and destination_country='AE' and response is not null and closed_at is not null) then
+    raise exception 'Export enquiry lifecycle failed'; end if;
+end $$;
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342114',true);
+select public.decide_supplier_evidence(current_setting('harvest.evidence2')::uuid,'revoked','Synthetic verification withdrawn.');
+reset role;
+set local role anon;
+do $$
+begin
+  if exists (select 1 from public.discover_harvest('',current_setting('harvest.offer')::uuid)) then
+    raise exception 'Offer still public after verification was withdrawn'; end if;
+end $$;
+
+reset role;
+select 'harvest and trade enquiry assertions passed' as result;
+rollback;
