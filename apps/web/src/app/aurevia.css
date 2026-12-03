@@ -273,3 +273,45 @@ body:not(:has(.workspace-shell)) .directory-masthead p{font-size:clamp(1rem,1.55
 @media(min-width:48rem){.market-home .modern-solutions .home-sector-card:has(.solution-art){min-height:16rem}}
 @media(max-width:47.99rem){.solution-art{height:4.2rem}}
 @media(prefers-reduced-motion:reduce){.market-home .hero-artwork::before{transform:none}}
+
+/* B2B storefront: useful information first, compact image attribution. */
+.hero-visual,.section-visual{position:relative}
+.hero-visual .visual-credit,.section-visual .visual-credit,.market-home .editorial-hero .hero-visual .visual-credit,.market-home .editorial-feature .visual-credit{position:absolute;inset:auto .6rem .6rem auto;z-index:1;max-width:calc(100% - 1.2rem);background:#103d30e8;color:#fff;border-radius:.45rem;padding:.25rem .55rem;font-size:.7rem;line-height:1.35}
+.visual-credit a{color:inherit;text-decoration:none}
+.visual-credit a:hover,.visual-credit a:focus-visible{text-decoration:underline}
+.buyer-trust{display:grid;gap:1rem;padding:1rem;border:1px solid var(--border);background:var(--surface);border-radius:1.15rem;margin-top:.65rem}
+.buyer-trust-heading{display:flex;gap:.85rem;align-items:center}
+.buyer-trust-heading strong{font-size:1.05rem}
+.buyer-trust-heading p{font-size:.88rem;line-height:1.45;color:var(--muted)}
+.buyer-trust-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+.buyer-trust-items>span{display:grid;align-content:center;justify-items:center;gap:.15rem;padding:.55rem .25rem;background:#eef4e7;border-radius:.65rem;color:#103d30;font-size:1.03rem;font-weight:800;letter-spacing:.02em}
+.buyer-trust-items small{font-size:.73rem;font-weight:500;letter-spacing:0;text-align:center}
+.buyer-value-grid,.buyer-gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}
+.buyer-value-grid>a{position:relative;display:grid;align-content:start;gap:.8rem;background:var(--surface);border:1px solid var(--border);border-radius:1.15rem;padding:1.2rem;box-shadow:var(--av-depth);color:var(--foreground);text-decoration:none;min-width:0}
+.buyer-value-grid h3,.buyer-gallery-grid h3{font-weight:750;font-size:1.13rem;line-height:1.35}
+.buyer-value-grid p,.buyer-gallery .purpose-heading p{font-size:.96rem;line-height:1.6;color:var(--muted)}
+.buyer-value-grid>a:hover,.buyer-value-grid>a:focus-visible{border-color:var(--av-green)}
+.buyer-arrow{position:absolute;inset:1.2rem 1.2rem auto auto;color:var(--accent)}
+.buyer-gallery-grid article{display:grid;gap:.75rem;align-content:start;background:var(--surface);padding:.65rem;border:1px solid var(--border);border-radius:1.2rem}
+.buyer-gallery-grid .section-visual{overflow:hidden;border-radius:.8rem}
+.buyer-gallery-grid .section-photo{width:100%;height:clamp(12rem,19vw,18rem);object-fit:cover}
+.buyer-gallery-grid h3{padding:0 .4rem .3rem}
+.buyer-inquiry{display:grid;gap:1.5rem;padding:clamp(1.3rem,4vw,3.2rem);background:#103d30;color:white;border-radius:1.5rem;scroll-margin-top:12rem}
+.market-home .buyer-inquiry h2{color:white;max-width:20ch;margin:.6rem 0;font-size:clamp(1.8rem,4.4vw,3.4rem)}
+.buyer-inquiry .editorial-kicker{color:#dcf9a4}
+.buyer-inquiry>div:first-child>p:last-child{color:#d9ebde;max-width:52ch}
+.buyer-inquiry-form{min-width:0;display:grid;gap:.65rem;background:white;color:#103d30;border-radius:1.1rem;padding:clamp(1rem,3vw,1.8rem)}
+.buyer-inquiry-form form{display:grid;gap:.8rem}
+.buyer-inquiry-form label{font-weight:750;font-size:1.05rem;line-height:1.5}
+.buyer-inquiry-form input{width:100%;min-width:0;min-height:48px;border:1px solid #9bb8a4;border-radius:.7rem;padding:.65rem .8rem;font-size:1rem;background:#f5f8f2}
+.buyer-inquiry-form button{width:100%;justify-content:center}
+.buyer-inquiry-form p{font-size:.83rem;line-height:1.55;color:#485e54}
+.buyer-inquiry-form .editorial-secondary{min-height:44px}
+.market-home .category-rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.65rem;overflow:visible}
+.market-home .category-tile{min-width:0;min-height:68px;padding:.8rem;white-space:normal;border:1px solid var(--border);background:var(--surface);border-radius:.85rem;font-size:.96rem}
+.site-header.intent-header{position:sticky;top:0;z-index:30}
+:where(.market-home,.intent-header,.brand-footer) :is(a,button,input,summary):focus-visible{outline:3px solid #478c56;outline-offset:3px}
+@media(min-width:48rem){.buyer-trust{grid-template-columns:1.15fr 1fr;align-items:center;padding:1.2rem}.buyer-inquiry{grid-template-columns:1fr 1fr;align-items:center}}
+@media(max-width:47.99rem){.buyer-inquiry{scroll-margin-top:9rem}.buyer-value-grid,.buyer-gallery-grid{grid-template-columns:1fr}.market-home .category-rail{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.buyer-value-grid>a,.buyer-inquiry-form button{transition:background-color .16s ease,border-color .16s ease}}
+@media(prefers-reduced-motion:reduce){.buyer-value-grid>a,.buyer-inquiry-form button{transition:none;animation:none}}

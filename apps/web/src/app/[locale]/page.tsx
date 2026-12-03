@@ -1,5 +1,6 @@
 import {createClient} from "@supabase/supabase-js";
 import {FoodZenoJourney,FoodZenoResources,SolutionArt} from "../../components/foodzeno-journey";
+import {BuyerTrust,BuyerValue,ProcessingGallery,BulkInquiry} from "../../components/buyer-home";
 import {IndustryVisual} from "../../components/industry-visual";
 import Link from "next/link";
 import {publicBusinessMode} from "../../server/modules/platform/mode-read";
@@ -11,7 +12,7 @@ import { isLocale, messages } from "../../locales/messages";
 export async function generateMetadata({params}:{params:Promise<{locale:string}>}):Promise<Metadata>{
   const {locale}=await params;if(!isLocale(locale))notFound();
   const origin=siteOrigin();
-  return {title:messages[locale].brand,description:messages[locale].description,
+  return {title:locale==="hi"?"FoodZeno | खाद्य सोर्सिंग और निर्माण":"FoodZeno | Food sourcing, manufacturing and wholesale",description:messages[locale].description,
     ...(origin?{alternates:{canonical:origin+"/"+locale,languages:{en:origin+"/en",hi:origin+"/hi"}},openGraph:{title:messages[locale].brand,description:messages[locale].description,url:origin+"/"+locale,type:"website",locale:locale==="hi"?"hi_IN":"en_IN"}}:{})};
 }
 export default async function Home({params}:{params:Promise<{locale:string}>}){
@@ -46,7 +47,7 @@ export default async function Home({params}:{params:Promise<{locale:string}>}){
       <p className="editorial-description">{t("One platform to source ingredients, find manufacturing partners, create your own food brand and grow your business.","सामग्री खरीदें, निर्माण साझेदार खोजें, अपना खाद्य ब्रांड बनाएँ और व्यवसाय बढ़ाएँ — एक ही मंच पर।")}</p>
       <div className="editorial-actions">
        <a href="#explore-title" className="editorial-primary">{t("Explore solutions","समाधान देखें")} <span aria-hidden="true">↗</span></a>
-       <a href="#how-it-works" className="editorial-secondary purpose-secondary">{t("See how it works","कैसे काम करता है")} <span aria-hidden="true">↓</span></a>
+       <a href={allows("ingredient_rfq","contract","private_label")?"#bulk-inquiry":"#how-it-works"} className="editorial-secondary purpose-secondary">{allows("ingredient_rfq","contract","private_label")?t("Bulk inquiry","थोक पूछताछ"):t("See how it works","कैसे काम करता है")} <span aria-hidden="true">↗</span></a>
       </div>
     </div>
     <div className="hero-artwork">
@@ -54,6 +55,7 @@ export default async function Home({params}:{params:Promise<{locale:string}>}){
 
     </div>
   </section>
+  <BuyerTrust locale={locale} capabilities={mode?.capabilities??[]}/>
   <section className="home-section editorial-services" aria-labelledby="explore-title"><div><p className="text-sm font-semibold text-[var(--accent)]">{t("SOLUTIONS","समाधान")}</p><h2 id="explore-title">{t("What can you do with FoodZeno?","FoodZeno से आप क्या कर सकते हैं?")}</h2></div>
    <div className="home-grid modern-solutions">{sectors.map(s=><Link href={root+s.path} className="home-sector-card" data-sector={s.code} key={s.code}><span className="sector-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={s.icon}/></svg></span><h3 className="font-semibold">{s.title}</h3><p className="text-sm text-[var(--muted)]">{s.desc}</p><SolutionArt code={s.code}/><span className="sector-cta">{t("Explore","देखें")} →</span></Link>)}</div>
   </section>
@@ -65,6 +67,9 @@ export default async function Home({params}:{params:Promise<{locale:string}>}){
    {products.some(p=>Number(p.offer_count)>0)&&<div className="catalog-grid">{products.filter(p=>Number(p.offer_count)>0).slice(0,6).map(p=><article className="catalog-card" key={p.id}><p className="journey-kicker">{locale==="hi"?p.category_hi:p.category_en}</p><h3>{locale==="hi"?p.name_hi:p.name_en}</h3><p className="text-sm text-[var(--muted)]">{p.offer_count} {t("available offers","उपलब्ध ऑफर")}</p><Link className="language-link" href={root+"/catalog?product="+p.id}>{t("Compare offers","ऑफर तुलना")}</Link></article>)}</div>}
   </section>}
   {allows("contract","private_label")&&makers.length>0&&<section className="home-section purpose-live" aria-labelledby="live-makers"><div className="directory-toolbar"><h2 id="live-makers">{t("Discover manufacturers","निर्माता खोजें")}</h2><Link href={root+"/manufacturers"} className="sector-cta">{t("View directory","निर्देशिका देखें")} →</Link></div><div className="catalog-grid">{makers.slice(0,4).map(m=><article key={m.id} className="catalog-card"><h3>{m.name}</h3><p>{[m.city,m.region].filter(Boolean).join(", ")}</p><Link className="language-link" href={root+"/account/manufacturing?maker="+m.id}>{t("Request manufacturing","निर्माण अनुरोध")}</Link></article>)}</div></section>}
+  <BuyerValue locale={locale} capabilities={mode?.capabilities??[]}/>
+  <ProcessingGallery locale={locale} capabilities={mode?.capabilities??[]}/>
   <FoodZenoResources locale={locale}/>
+  <BulkInquiry locale={locale} capabilities={mode?.capabilities??[]}/>
  </main>;
 }
