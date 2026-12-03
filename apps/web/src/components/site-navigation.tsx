@@ -16,14 +16,16 @@ export function SiteNavigation({locale,entries,brand,account,language}:{locale:"
   {name:t("Knowledge & tools","ज्ञान और उपकरण"),paths:["/learn","/processing-cost"]}
  ].map(g=>({...g,items:entries.filter(e=>g.paths.some(p=>e.href.split("?")[0]===root+p))})).filter(g=>g.items.length);
  const close=()=>setOpened(false);
- const quick=[{href:root+"/shop",label:t("Shop food","खाद्य खरीदें")},{href:root+"/ingredients",label:t("Source products","सामग्री खरीदें")},{href:root+"/manufacturers",label:t("Find manufacturers","निर्माता खोजें")}].filter(q=>entries.some(e=>e.href===q.href));
+ const quick=[{href:root+"/harvest",label:t("Farm sourcing","कृषि सोर्सिंग")},{href:root+"/shop",label:t("Shop food","खाद्य खरीदें")},{href:root+"/ingredients",label:t("Source products","सामग्री खरीदें")},{href:root+"/manufacturers",label:t("Find manufacturers","निर्माता खोजें")}].filter(q=>entries.some(e=>e.href===q.href));
+ const desktopLinks=[...quick,{href:root+"/learn",label:t("Resources","संसाधन")}];
  return <header className="site-header intent-header" onKeyDown={event=>{if(event.key==="Escape"&&opened){close();menu.current?.focus();}}}>
   <div className="site-shell intent-header-row">
-   <Link href={root} className="site-brand" onClick={close}><span aria-hidden="true" className="brand-mark"><BrandMark/></span><span className="site-brand-copy"><span>{brand}</span><small>{t("Source · Make · Grow","सोर्स · निर्माण · विकास")}</small></span></Link>
+   <Link href={root} className="site-brand" onClick={close}><span aria-hidden="true" className="brand-mark"><BrandMark/></span><span className="site-brand-copy"><span>{brand}</span><small>{t("Food industry platform","खाद्य उद्योग मंच")}</small></span></Link>
+   <nav className="brand-desktop-nav" aria-label={t("Main links","मुख्य लिंक")}><Link href={root} aria-current={selected(root)?"page":undefined}>{t("Home","होम")}</Link>{desktopLinks.map(e=><Link key={e.href} href={e.href} aria-current={selected(e.href)?"page":undefined}>{e.label}</Link>)}</nav>
    {canSearch&&<form className="intent-search" role="search" action={root+"/catalog"} method="get"><input aria-label={t("Search ingredient catalogue","सामग्री कैटलॉग खोजें")} name="q" type="search" maxLength={120} placeholder={t("Search ingredients or categories","सामग्री या श्रेणी खोजें")}/><button type="submit" aria-label={t("Submit ingredient search","सामग्री खोज भेजें")}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button></form>}
-   <div className="intent-tools">
+   <div className="intent-tools"><Link className="brand-language-toggle" href={"/"+(locale==="hi"?"en":"hi")+(pathname.slice(3)||"")} lang={locale==="hi"?"en":"hi"} aria-label={locale==="hi"?"Switch to English":"हिन्दी में बदलें"}>{locale==="hi"?"EN":"हिं"}</Link>
     <Link href={root+"/account"} className="site-account" onClick={close} aria-current={pathname.startsWith(root+"/account")?"page":undefined}>{account}</Link>
-    <button ref={menu} className="site-menu-button" type="button" aria-expanded={opened} aria-controls="primary-navigation" onClick={()=>setOpened(v=>!v)}>{opened?t("Close","बंद करें"):t("Menu","मेनू")}<span aria-hidden="true">{opened?"×":"☰"}</span></button>
+    <button ref={menu} className="site-menu-button" type="button" aria-expanded={opened} aria-controls="primary-navigation" onClick={()=>setOpened(v=>!v)}><span className="brand-menu-label">{opened?t("Close","बंद करें"):t("Explore","देखें")}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">{opened?<path d="m6 6 12 12M18 6 6 18"/>:<path d="M4 7h16M4 12h16M4 17h16"/>}</svg></button>
    </div>
    {!opened&&quick.length>0&&<nav className="intent-quick" aria-label={t("Quick actions","त्वरित कार्य")}>{quick.map(e=><Link key={e.href} href={e.href} aria-current={selected(e.href)?"page":undefined}>{e.label}</Link>)}</nav>}
    <nav id="primary-navigation" aria-label={t("Primary navigation","मुख्य नेविगेशन")} className="intent-menu" hidden={!opened}>
