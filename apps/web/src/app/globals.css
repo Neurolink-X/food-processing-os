@@ -501,3 +501,22 @@ body:not(:has(.workspace-shell)) .directory-masthead h1{font-family:Georgia,"Tim
 .editorial-footer-brand{font-family:Georgia,"Times New Roman",serif;font-size:1.45rem;font-weight:700;letter-spacing:-.04em}
 @media(min-width:48rem){.editorial-hero{grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:clamp(1rem,4vw,3rem);padding-block:1.5rem}.editorial-feature{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1.5rem}.editorial-pathways{grid-template-columns:repeat(4,minmax(0,1fr))}.editorial-pathways a{border-bottom:0;border-inline-end:1px solid var(--border);padding:.7rem 1rem}.editorial-pathways a:last-child{border-inline-end:0}}
 @media(max-width:390px){.editorial-hero{gap:.8rem}.editorial-hero h1{font-size:2.05rem}.editorial-copy{gap:.65rem}.editorial-pathways a{padding:.6rem .35rem;gap:.35rem}.path-index{display:none}.editorial-actions{gap:.35rem .7rem}.editorial-primary,.editorial-secondary{font-size:.8rem}}
+
+/* Reference-led workflows: manufacturer discovery, technical detail and records. */
+.workflow-rail,.detail-nav{display:flex;flex-wrap:wrap;gap:.35rem .8rem;align-items:center;border-block:1px solid var(--border);padding:.45rem 0;font-size:.82rem;font-weight:650;color:var(--accent)}
+.workflow-rail span,.detail-nav a{padding:.45rem .25rem;min-height:44px;display:flex;align-items:center}
+.detail-nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.maker-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:.85rem}
+.maker-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.65rem .85rem;border:1px solid var(--border);border-radius:.85rem;background:var(--surface);padding:1rem}
+.maker-card h3{font-size:1.12rem;font-weight:750;overflow-wrap:anywhere}
+.maker-monogram{display:grid;place-items:center;width:3rem;height:3rem;border-radius:.65rem;background:var(--selected);color:var(--accent);font:700 1.5rem Georgia,serif}
+.maker-card>.maker-note,.maker-card>.flex{grid-column:1/-1}
+.maker-note{font-size:.8rem;color:var(--muted);border-top:1px solid var(--border);padding-top:.6rem}
+.service-card{align-content:start;gap:.65rem}
+.service-card .language-link{width:fit-content}
+.project-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.65rem}
+.project-facts>div{display:grid;gap:.2rem;padding:.8rem;background:var(--canvas);border:1px solid var(--border);border-radius:.6rem}
+.project-facts small{color:var(--muted);font-size:.75rem}
+.project-facts strong{font-weight:700;overflow-wrap:anywhere}
+@media(min-width:75rem){.commercial-panel{position:sticky;top:9rem}}
+.site-content :where(section,aside)[id]{scroll-margin-top:12rem}
