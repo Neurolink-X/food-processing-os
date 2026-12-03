@@ -93,7 +93,7 @@ export default async function QuoteRequests({ params, searchParams }: {
       .eq("order_id", purchaseOrder.id).maybeSingle(),
     client.from("ingredient_order_recall_notices").select("recall_id,reason,affected_batches,shipment_recorded,acknowledged_at,acknowledgement_note")
       .eq("order_id", purchaseOrder.id).order("created_at", { ascending: false }),
-    client.from("ingredient_order_cases").select("id,category,description,status,decision_note,refund_amount_inr,refund_reference,receipt_note")
+    client.from("ingredient_order_cases").select("id,part_id,category,description,status,decision_note,refund_amount_inr,refund_reference,receipt_note")
       .eq("order_id", purchaseOrder.id).order("opened_at", { ascending: false }).order("id"),
     client.from("ingredient_invoice_records").select("invoice_number,invoice_date,document_kind,seller_gstin,buyer_gstin,hsn,place_of_supply,seller_address,buyer_address,goods_inr,freight_inr,cgst_inr,sgst_inr,igst_inr,other_tax_inr,total_inr,evidence_reference,acknowledged_at").eq("order_id",purchaseOrder.id).maybeSingle(),
   ]) : [null, null, null, null, null, null];
@@ -269,8 +269,8 @@ export default async function QuoteRequests({ params, searchParams }: {
           )}
           {chosen&&["owner","manager"].includes(roles.get(chosen.buyer_id)??"")&&!roles.has(chosen.supplier_id)&&<RepeatOrder locale={locale} request={chosen.id} quantity={purchaseOrder.quantity_kg} city={purchaseOrder.delivery_city} requirements={purchaseOrder.requirements} today={today}/>}
           {chosen&&<OrderInvoice locale={locale} request={chosen.id} order={purchaseOrder.id} record={(invoiceResult?.data??null) as InvoiceRecord|null} failed={Boolean(invoiceResult?.error)} supplierOwner={roles.get(chosen.supplier_id)==="owner"&&!roles.has(chosen.buyer_id)} buyerEditor={["owner","manager"].includes(roles.get(chosen.buyer_id)??"")&&!roles.has(chosen.supplier_id)} today={today} tax={purchaseOrder.tax_inr} total={purchaseOrder.landed_total_inr}/>}
-          {chosen && !casesResult?.error && (
-            <OrderCases locale={locale} request={chosen.id} order={purchaseOrder.id} cases={(casesResult?.data ?? []) as OrderCase[]}
+          {chosen && !casesResult?.error && !partsFailed && (
+            <OrderCases locale={locale} request={chosen.id} order={purchaseOrder.id} cases={(casesResult?.data ?? []) as OrderCase[]} parts={parts}
               buyerOwner={buyerOwner} supplierOwner={roles.get(chosen.supplier_id) === "owner"}
               hasShipment={Boolean(shipment)} hasRecall={Boolean(recallsResult?.data?.length)} paid={transfer?.status === "confirmed"} />
           )}

@@ -6,6 +6,7 @@ import { updateOrderCase } from "../server/modules/procurement/order-case-action
 
 export type OrderCase = {
   id: string;
+  part_id: string | null;
   category: (typeof orderCaseKinds)[number];
   description: string;
   status: keyof typeof orderCaseCopy.en.states;
@@ -15,9 +16,9 @@ export type OrderCase = {
   receipt_note: string | null;
 };
 
-export function OrderCases({ locale, request, order, cases, buyerOwner, supplierOwner, hasShipment, hasRecall, paid }: {
+export function OrderCases({ locale, request, order, cases, buyerOwner, supplierOwner, hasShipment, hasRecall, paid, parts }: {
   locale: Locale; request: string; order: string; cases: OrderCase[]; buyerOwner: boolean; supplierOwner: boolean;
-  hasShipment: boolean; hasRecall: boolean; paid: boolean;
+  hasShipment: boolean; hasRecall: boolean; paid: boolean; parts:{id:string;tracking_reference:string;quantity_kg:number}[];
 }) {
   const copy = orderCaseCopy[locale];
   const open = updateOrderCase.bind(null, locale, request, order, "open");
@@ -38,6 +39,7 @@ export function OrderCases({ locale, request, order, cases, buyerOwner, supplier
           <label>{copy.category}<select className="account-input" name="category" required>
             {kinds.map((kind) => <option key={kind} value={kind}>{copy.kinds[kind]}</option>)}
           </select></label>
+          {parts.length>0&&<label>{locale==="hi"?"प्रभावित शिपमेंट":"Affected shipment"}<select className="account-input" name="part" defaultValue=""><option value="">{locale==="hi"?"पूरे ऑर्डर की समस्या":"Order-wide issue"}</option>{parts.map(p=><option key={p.id} value={p.id}>{p.tracking_reference} · {p.quantity_kg} kg</option>)}</select><span className="text-xs">{locale==="hi"?"क्षति या कम डिलीवरी के लिए शिपमेंट चुनें।":"Select the affected shipment for damage or short delivery. Recall is an order-level issue."}</span></label>}
           <label>{copy.details}<textarea className="account-input p-3" name="details" minLength={5} maxLength={1000} required /></label>
           <SubmitButton label={copy.open} waiting={copy.waiting} />
         </form>
@@ -45,6 +47,7 @@ export function OrderCases({ locale, request, order, cases, buyerOwner, supplier
       {cases.length ? <ul className="grid gap-4">{cases.map((item) => (
         <li key={item.id} className="grid gap-2 rounded-lg border border-[var(--border)] p-4">
           <h4 className="font-semibold">{copy.kinds[item.category]} · {copy.states[item.status]}</h4>
+          {item.part_id&&<p className="text-sm break-all">{locale==="hi"?"शिपमेंट":"Shipment"}: {parts.find(p=>p.id===item.part_id)?.tracking_reference??item.part_id}</p>}
           <p className="whitespace-pre-line break-words">{item.description}</p>
           {item.decision_note && <p className="break-words">{item.decision_note}</p>}
           {item.refund_amount_inr !== null && <p>{copy.amount} · {currency.format(item.refund_amount_inr)}</p>}

@@ -18,7 +18,7 @@ export async function updateOrderCase(locale: string, request: string, order: st
     return typeof value === "string" ? value.trim() : "";
   };
   const result = command === "open"
-    ? await client.rpc("open_ingredient_order_case", {
+    ? field("part") ? await client.rpc("open_ingredient_part_case",{target_order:order,target_part:field("part"),case_key:field("key"),kind:field("category"),details:field("details")}) : await client.rpc("open_ingredient_order_case", {
       target_order: order, case_key: field("key"), kind: field("category"), details: field("details"),
     })
     : await client.rpc("advance_ingredient_order_case", {

@@ -16,3 +16,6 @@ Evidence basis: merged PRs 1–9, pending PR 10 and delivery-status/operations d
 | P1 | Search | name/text search and canonical ingredient comparison | synonym dictionary, typo tolerance, typed filters, indexing and measured latency |
 | P1 | UI/UX | localized responsive routes, dashboards and navigation | product detail breadth, premium visual system, actual device and accessibility testing |
 Do not classify a module as verified complete solely on isolated CI. Production acceptance requires hosted schema, authenticated roles and real workflows, monitoring and external compliance where relevant. No unnecessary preview deployments.
+
+## Fulfilment and device continuation
+Split claims now select an actual shipment and apply an additional conservative pro-rata refund limit on top of confirmed credit. Shared header redesigned for phone, tablet and desktop, with accessible compact navigation, language selection and always-visible account entry. Shared footer remains install-aware; removed the unconditional installation notice on the homepage. Responsive browser regression covers ten representative public/auth routes at five widths. Full signed-in device coverage and actual Safari/Android installation remain outstanding.

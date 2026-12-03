@@ -209,5 +209,31 @@ do $$begin
  if not exists(select 1 from public.ingredient_shipments where order_id=current_setting('stock.order1')::uuid and delivered_at is not null) then raise exception 'Complete split order not delivered';end if;
 end$$;
 reset role;
-select 'split fulfilment assertions passed' as result;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select set_config('part.claim',gen_random_uuid()::text,true);
+select set_config('part.claim2',gen_random_uuid()::text,true);
+select public.open_ingredient_part_case(current_setting('stock.order1')::uuid,current_setting('split.first')::uuid,current_setting('part.claim')::uuid,'damage','Synthetic damage evidence');
+select public.open_ingredient_part_case(current_setting('stock.order1')::uuid,current_setting('split.first')::uuid,current_setting('part.claim')::uuid,'damage','Synthetic damage evidence');
+select public.open_ingredient_part_case(current_setting('stock.order1')::uuid,current_setting('split.first')::uuid,current_setting('part.claim2')::uuid,'short_delivery','Synthetic missing quantity');
+do $$begin
+ begin perform public.open_ingredient_order_case(current_setting('stock.order1')::uuid,gen_random_uuid(),'damage','Missing shipment reference');raise exception 'Unscoped damage case';exception when object_not_in_prerequisite_state then null;end;
+ begin perform public.open_ingredient_part_case(current_setting('stock.order1')::uuid,gen_random_uuid(),gen_random_uuid(),'damage','Wrong shipment reference');raise exception 'Invalid part accepted';exception when object_not_in_prerequisite_state then null;end;
+end$$;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+do $$begin
+ begin perform public.advance_ingredient_order_case(current_setting('part.claim')::uuid,'refund_approved',54.01,null,'Above shipment ceiling');raise exception 'Oversized shipment refund';exception when object_not_in_prerequisite_state then null;end;
+end$$;
+select public.advance_ingredient_order_case(current_setting('part.claim')::uuid,'refund_approved',40,null,'Synthetic approved amount');
+do $$begin
+ begin perform public.advance_ingredient_order_case(current_setting('part.claim2')::uuid,'refund_approved',14.01,null,'Above cumulative ceiling');raise exception 'Duplicate refund share';exception when object_not_in_prerequisite_state then null;end;
+end$$;
+select public.advance_ingredient_order_case(current_setting('part.claim')::uuid,'refund_sent',40,'PART-REFUND-001',null);
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select public.advance_ingredient_order_case(current_setting('part.claim')::uuid,'refund_confirmed',40,null,'Synthetic receipt checked');
+do $$begin
+ if not exists(select 1 from public.ingredient_order_cases where id=current_setting('part.claim')::uuid and part_id=current_setting('split.first')::uuid and status='refund_confirmed') then raise exception 'Part refund failed';end if;
+end$$;
+reset role;
+select 'split fulfilment and part claim assertions passed' as result;
 rollback;
