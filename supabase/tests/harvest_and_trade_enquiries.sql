@@ -152,6 +152,36 @@ do $$ begin
 end $$;
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
 select public.reconcile_export_payment(current_setting('harvest.payment')::uuid,'matched','Synthetic external bank record matched');
+select public.reconcile_export_payment(current_setting('harvest.payment')::uuid,'matched','Synthetic external bank record matched');
+do $ begin
+ begin
+   perform public.reconcile_export_payment(current_setting('harvest.payment')::uuid,'rejected','Synthetic conflicting decision');
+   raise exception 'Matched payment was reversed';
+ exception when object_not_in_prerequisite_state then null; end;
+end $;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select set_config('harvest.rejected_payment',gen_random_uuid()::text,true);
+select public.report_export_payment(current_setting('harvest.rejected_payment')::uuid,current_setting('harvest.export')::uuid,133,'SYNTH-REJECTED-REF',current_date);
+do $ begin
+ begin
+   perform public.report_export_payment(gen_random_uuid(),current_setting('harvest.export')::uuid,0.01,'SYNTH-FULL-BALANCE',current_date);
+   raise exception 'Reported payments did not reserve the remaining balance';
+ exception when invalid_parameter_value then null;end;
+ begin
+   perform public.reconcile_export_payment(current_setting('harvest.rejected_payment')::uuid,'matched','Synthetic unauthorized buyer decision');
+   raise exception 'Buyer could reconcile own payment';
+ exception when insufficient_privilege then null; end;
+end $;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+select public.reconcile_export_payment(current_setting('harvest.rejected_payment')::uuid,'rejected','Synthetic bank record not found');
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select public.report_export_payment(gen_random_uuid(),current_setting('harvest.export')::uuid,133,'SYNTH-REPLACEMENT-REF',current_date);
+do $ begin
+ if (select sum(amount) from public.export_payment_records where enquiry_id=current_setting('harvest.export')::uuid and status in('matched','reported'))<>233 then
+   raise exception 'Rejected payment did not free the exact remaining balance';
+ end if;
+end $;
+
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342113',true);
 do $$ begin
  if exists(select 1 from public.export_payment_records where id=current_setting('harvest.payment')::uuid) or exists(select 1 from public.export_document_reviews where document_id=current_setting('harvest.doc')::uuid) then raise exception 'Unrelated tenant saw private export records';end if;
