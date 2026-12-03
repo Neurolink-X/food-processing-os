@@ -4,7 +4,7 @@ import {PremiumHero,PremiumSolutions,PremiumProcess,premiumFontClasses} from "..
 import {BuyerTrust,BuyerValue,ProcessingGallery,BulkInquiry} from "../../components/buyer-home";
 import Link from "next/link";
 import {publicBusinessMode} from "../../server/modules/platform/mode-read";
-import {defaultMode} from "../../lib/business-modes";
+import {publicDisplayCapabilities} from "../../lib/business-modes";
 import type { Metadata } from "next";
 import {siteOrigin} from "../../lib/site-origin";
 import { notFound } from "next/navigation";
@@ -20,7 +20,7 @@ export default async function Home({params}:{params:Promise<{locale:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();
  const mode=await publicBusinessMode(),root="/"+locale,t=(en:string,hi:string)=>locale==="hi"?hi:en;
  // Keep the public PR #25 layout usable during a backend outage. This is presentation only.
- const capabilities=mode?.capabilities??defaultMode.capabilities;
+ const capabilities=publicDisplayCapabilities(mode);
  const allows=(...keys:string[])=>keys.some(key=>capabilities.includes(key));
  const canQuery=(...keys:string[])=>keys.some(key=>mode?.capabilities.includes(key));
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
