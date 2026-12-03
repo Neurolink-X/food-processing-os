@@ -6,7 +6,7 @@ test("visitors can open the Hindi ingredient catalog", async ({ page }) => {
   if(await menu.isVisible())await menu.click();
   await page.getByRole("link", { name: "खाद्य सामग्री", exact: true }).click();
   await expect(page).toHaveURL(/\/hi\/ingredients$/);
-  await expect(page.getByRole("heading", { name: "खाद्य सामग्री" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "खाद्य सामग्री", exact: true, level: 1 })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
 });
 
