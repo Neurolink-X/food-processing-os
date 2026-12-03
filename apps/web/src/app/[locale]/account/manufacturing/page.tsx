@@ -1,3 +1,4 @@
+import {ManufacturingBom,type BomVersion} from "../../../../components/manufacturing-bom";
 import {randomUUID} from "node:crypto";
 import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
@@ -26,6 +27,7 @@ export default async function Manufacturing({params,searchParams}:{params:Promis
  const makers: {id:string;name:string;city:string;region:string}[]=(directory.data??[]).filter((m:{id:string})=>!roles.has(m.id));
  const p:Project|null=detail?.data??null,history:Quote[]=quotes?.data??[],latest=history[0];
  const buyerOwner=Boolean(p&&roles.get(p.buyer_id)==="owner"&&!roles.has(p.manufacturer_id)),makerEditor=Boolean(p&&["owner","manager"].includes(roles.get(p.manufacturer_id)??"")&&!roles.has(p.buyer_id));
+ const [bom,materials]=p&&makerEditor&&p.status==="selected"?await Promise.all([client.from("manufacturing_bom_versions").select("revision,expected_output_kg,input_kg,planned_material_cost,materials,note").eq("project_id",p.id).order("revision",{ascending:false}).limit(20),client.from("ingredient_listings").select("id,name").eq("organisation_id",p.manufacturer_id).order("name").limit(1000)]):[null,null];
  const failed=Boolean(members.error||directory.error||projects.error||detail?.error||quotes?.error);
  const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  const money=new Intl.NumberFormat(locale==="hi"?"hi-IN":"en-IN",{style:"currency",currency:"INR"});
@@ -58,5 +60,6 @@ export default async function Manufacturing({params,searchParams}:{params:Promis
  <label>{c.days}<input className="account-input" type="number" name="days" min="1" max="730" step="1" required/></label><label>{c.validity}<input className="account-input" type="date" name="validity" min={today} required/></label><label className="sm:col-span-2">{c.terms}<textarea className="account-input p-3" name="terms" minLength={5} maxLength={2000} required/></label><SubmitButton label={c.quote} waiting={c.waiting}/></form>}
  {!failed&&p.status==="open"&&buyerOwner&&<div className="flex flex-wrap gap-3">{latest&&latest.valid_until>=today&&p.needed_by>=today&&<form action={action.bind(null,"select")}><input type="hidden" name="project" value={p.id}/><input type="hidden" name="revision" value={latest.revision}/><SubmitButton label={c.select} waiting={c.waiting}/></form>}<form action={action.bind(null,"close")}><input type="hidden" name="project" value={p.id}/><SubmitButton label={c.close} waiting={c.waiting}/></form></div>}
  </section>}
+ {p&&makerEditor&&p.status==="selected"&&<ManufacturingBom locale={locale} project={p.id} quantity={p.quantity_kg} versions={(bom?.data??[]) as BomVersion[]} materials={materials?.data??[]} failed={Boolean(bom?.error||materials?.error)}/>}
  </main>;
 }

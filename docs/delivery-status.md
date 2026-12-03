@@ -51,3 +51,6 @@ Linked offers now match by immutable master ingredient ID across English and Hin
 
 ### Contract manufacturing and private-label RFQ (requirements 13–14)
 Eligible manufacturer directory, bilingual targeted requests, packaging/branding requirements, immutable quote revisions with database-computed cost totals, buyer-owner selection and closure, independent-party permission checks and RLS. Hosted migration applied. This is a commercial-intent workflow, not a manufacturing agreement, payment, formula repository, capacity reservation or production release. Full private-label branding/label compliance, NDA, pilot testing, BOM, production scheduling and authenticated browser verification remain pending. Latest CI and lifecycle regression pending.
+
+### Manufacturing material planning (BOM)
+Selected manufacturer owners/managers can record internal versioned material plans using owned ingredient listings. Server validates weight, unique materials, output balance and decimal costs; records are not visible to unrelated tenants or ordinary buyer members. No stock reservation, actual material consumption or safety approval is implied. Hosted migration applied. CI and full signed-in lifecycle not yet verified. Previous manufacturing request commit 19cbcbfd6ec57684b3f753a5cf75f0fa711110ae passed CI.
