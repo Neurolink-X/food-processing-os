@@ -1,3 +1,4 @@
+import {PageEditorial} from "../../../components/page-editorial";
 import {DirectoryMasthead} from "../../../components/directory-masthead";
 import Link from "next/link";
 import {notFound} from "next/navigation";
@@ -11,5 +12,7 @@ export default async function LabelStudioPage({params}:{params:Promise<{locale:s
   <Link className="underline" href={`/${locale}/manufacturers`}>{c.back}</Link>
   <DirectoryMasthead locale={locale} title={c.title} description={c.intro} eyebrow={locale==="hi"?"उत्पाद विकास":"Product development"}/>
   <LabelStudio locale={locale}/>
+ 
+ <PageEditorial locale={locale} kind="studio"/>
  </main>;
 }
