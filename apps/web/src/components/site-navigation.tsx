@@ -2,12 +2,14 @@
 import Link from "next/link";
 import {BrandMark} from "./brand-mark";
 import {usePathname,useSearchParams} from "next/navigation";
-import {Suspense,useRef,useState} from "react";
+import {Suspense,useRef,useState,useSyncExternalStore} from "react";
 type Entry={href:string;label:string};
 type NavigationProps={locale:"en"|"hi";entries:Entry[];brand:string;account:string;language:string};
-export function SiteNavigation(props:NavigationProps){return <Suspense fallback={<NavigationShell {...props} query=""/>}><NavigationWithQuery {...props}/></Suspense>}
-function NavigationWithQuery(props:NavigationProps){const query=useSearchParams();return <NavigationShell {...props} query={query.toString()}/>}
-function NavigationShell({locale,entries,brand,account,language,query}:NavigationProps&{query:string}){
+export function SiteNavigation(props:NavigationProps){return <Suspense fallback={<NavigationShell {...props} query="" ready={false}/>}><NavigationWithQuery {...props}/></Suspense>}
+function NavigationWithQuery(props:NavigationProps){const query=useSearchParams();return <NavigationShell {...props} query={query.toString()} ready/>}
+const subscribeHydration=()=>()=>{};
+function NavigationShell({locale,entries,brand,account,language,query,ready}:NavigationProps&{query:string;ready:boolean}){
+ const hydrated=useSyncExternalStore(subscribeHydration,()=>true,()=>false);
  const pathname=usePathname(),[openPath,setOpenPath]=useState<string|null>(null),menu=useRef<HTMLButtonElement>(null);
  const opened=openPath===pathname;
  const t=(en:string,hi:string)=>locale==="hi"?hi:en,root="/"+locale;
@@ -28,14 +30,14 @@ function NavigationShell({locale,entries,brand,account,language,query}:Navigatio
    <Link href={root} className="site-brand" onClick={close}><span aria-hidden="true" className="brand-mark"><BrandMark/></span><span className="site-brand-copy"><span>{brand}</span><small>{t("Food industry platform","खाद्य उद्योग मंच")}</small></span></Link>
    <nav className="brand-desktop-nav" aria-label={t("Main links","मुख्य लिंक")}><Link onClick={close} href={root} aria-current={selected(root)?"page":undefined}>{t("Home","होम")}</Link>{desktopLinks.map(e=><Link key={e.href} href={e.href} onClick={close} aria-current={selected(e.href)?"page":undefined}>{e.label}</Link>)}</nav>
    {canSearch&&<form className="intent-search" role="search" action={root+"/catalog"} method="get"><input aria-label={t("Search ingredient catalogue","सामग्री कैटलॉग खोजें")} name="q" type="search" maxLength={120} placeholder={t("Search ingredients or categories","सामग्री या श्रेणी खोजें")}/><button type="submit" aria-label={t("Submit ingredient search","सामग्री खोज भेजें")}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button></form>}
-   <div className="intent-tools"><Link className="brand-language-toggle" href={languageHref(locale==="hi"?"en":"hi")} onClick={close} lang={locale==="hi"?"en":"hi"} aria-label={locale==="hi"?"Switch to English":"हिन्दी में बदलें"}>{locale==="hi"?"EN":"हिं"}</Link>
+   <div className="intent-tools"><Link className="brand-language-toggle" href={languageHref(locale==="hi"?"en":"hi")} onNavigate={e=>{e.preventDefault();window.location.assign(languageHref(locale==="hi"?"en":"hi"));}} lang={locale==="hi"?"en":"hi"} aria-label={locale==="hi"?"Switch to English":"हिन्दी में बदलें"}>{locale==="hi"?"EN":"हिं"}</Link>
     <Link href={root+"/account"} className="site-account" onClick={close} aria-current={pathname.startsWith(root+"/account")?"page":undefined}>{account}</Link>
-    <button ref={menu} className="site-menu-button" type="button" aria-label={t("Menu","मेनू")} aria-expanded={opened} aria-controls="primary-navigation" onClick={()=>setOpenPath(opened?null:pathname)}><span className="brand-menu-label">{t("Menu","मेनू")}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">{opened?<path d="m6 6 12 12M18 6 6 18"/>:<path d="M4 7h16M4 12h16M4 17h16"/>}</svg></button>
+    <button ref={menu} className="site-menu-button" type="button" disabled={!ready||!hydrated} aria-label={t("Menu","मेनू")} aria-expanded={opened} aria-controls="primary-navigation" onClick={()=>setOpenPath(opened?null:pathname)}><span className="brand-menu-label">{t("Menu","मेनू")}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">{opened?<path d="m6 6 12 12M18 6 6 18"/>:<path d="M4 7h16M4 12h16M4 17h16"/>}</svg></button>
    </div>
    {!opened&&quick.length>0&&<nav className="intent-quick" aria-label={t("Quick actions","त्वरित कार्य")}>{quick.map(e=><Link key={e.href} href={e.href} onClick={close} aria-current={selected(e.href)?"page":undefined}>{e.label}</Link>)}</nav>}
    <nav id="primary-navigation" aria-label={t("Primary navigation","मुख्य नेविगेशन")} className="intent-menu" hidden={!opened}>
     <div className="intent-groups">{groups.map(g=><section key={g.name}><h2>{g.name}</h2>{g.items.map(e=><Link key={e.href} href={e.href} onClick={close} aria-current={selected(e.href)?"page":undefined}>{e.label}<span aria-hidden="true">→</span></Link>)}</section>)}</div>
-    <div className="intent-menu-bottom"><Link href={root+"/account"} onClick={close}>{t("Business workspace","व्यवसाय कार्यक्षेत्र")}</Link><div className="site-language" role="group" aria-label={language}><Link href={languageHref("en")} lang="en" hrefLang="en" aria-current={locale==="en"?"page":undefined} onClick={close}>English</Link><Link href={languageHref("hi")} lang="hi" hrefLang="hi" aria-current={locale==="hi"?"page":undefined} onClick={close}>हिन्दी</Link></div></div>
+    <div className="intent-menu-bottom"><Link href={root+"/account"} onClick={close}>{t("Business workspace","व्यवसाय कार्यक्षेत्र")}</Link><div className="site-language" role="group" aria-label={language}><Link href={languageHref("en")} lang="en" hrefLang="en" aria-current={locale==="en"?"page":undefined} onNavigate={e=>{e.preventDefault();window.location.assign(languageHref("en"));}}>English</Link><Link href={languageHref("hi")} lang="hi" hrefLang="hi" aria-current={locale==="hi"?"page":undefined} onNavigate={e=>{e.preventDefault();window.location.assign(languageHref("hi"));}}>हिन्दी</Link></div></div>
    </nav>
   </div>
  </header>;
