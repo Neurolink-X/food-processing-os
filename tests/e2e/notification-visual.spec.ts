@@ -6,7 +6,9 @@ test("home uses editorial photography and remains light on dark-mode devices",as
  const image=page.locator(".editorial-hero img");
  await expect(image).toHaveCount(1);
  await expect.poll(()=>image.evaluate((node:HTMLImageElement)=>node.complete&&node.naturalWidth>0),{timeout:15000}).toBeTruthy();
- await expect(image).toHaveAttribute("src",/^(\/visuals\/|\/_next\/image\?)/);
+ const source=await image.evaluate((node:HTMLImageElement)=>new URL(node.currentSrc||node.src,document.baseURI).href);
+ expect(new URL(source).origin).toBe(new URL(page.url()).origin);
+ expect(new URL(source).pathname).toMatch(/^(\/visuals\/|\/_next\/image$)/);
  await expect(image).toHaveAttribute("width","1120");await expect(image).toHaveAttribute("height","630");
  await expect(page.locator("body")).toHaveCSS("background-color","rgb(245, 247, 241)");
  await expect(page.getByRole("heading",{level:1})).toBeVisible();
