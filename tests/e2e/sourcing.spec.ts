@@ -25,3 +25,5 @@ test("processing calculator estimates batch cost locally", async ({ page }) => {
   await expect(page.getByText("₹1,500.00", { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/en\/processing-cost$/);
 });
+
+test("warehouse receiving requires authentication",async({request})=>{for(const locale of ["en","hi"]){const response=await request.get(`/${locale}/account/warehouses`,{maxRedirects:0});expect(response.status()).toBe(307);expect(response.headers().location).toBe(`/${locale}/auth/login`)}});

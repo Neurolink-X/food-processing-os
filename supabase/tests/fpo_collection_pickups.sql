@@ -133,6 +133,46 @@ begin
   if exists (select 1 from public.harvest_pickups where id=current_setting('test.pick1')::uuid)
     then raise exception 'Pickup information leaked'; end if;
 end $$;
+-- A supplier or unrelated tenant cannot receive buyer stock.
+do $ begin
+ begin
+  perform public.receive_harvest_at_warehouse(current_setting('test.pick1')::uuid,gen_random_uuid(),null,'BUYER-LOT',current_date+10,current_date,'RECEIPT-1','Synthetic receipt.');
+  raise exception 'Unrelated actor received stock';
+ exception when insufficient_privilege then null; end;
+end $;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select set_config('test.warehouse',gen_random_uuid()::text,true);
+select public.save_buyer_warehouse(current_setting('po.buyer')::uuid,current_setting('test.warehouse')::uuid,'Buyer warehouse','Synthetic buyer warehouse, Kanpur',false);
+do $ begin
+ begin
+  perform public.receive_harvest_at_warehouse(current_setting('test.pick2')::uuid,current_setting('test.warehouse')::uuid,null,'CANCELLED',current_setting('test.today')::date+10,current_setting('test.today')::date,'RECEIPT-2','Synthetic receipt.');
+  raise exception 'Cancelled pickup created stock';
+ exception when object_not_in_prerequisite_state then null; end;
+ begin
+  perform public.receive_harvest_at_warehouse(current_setting('test.pick1')::uuid,current_setting('test.warehouse')::uuid,current_setting('po.offer2')::uuid,'FOREIGN-LOT',current_setting('test.today')::date+10,current_setting('test.today')::date,'RECEIPT-2','Synthetic receipt.');
+  raise exception 'Foreign listing accepted';
+ exception when insufficient_privilege then null; end;
+end $;
+select public.save_business_profile(current_setting('po.buyer')::uuid,0,'Collection buyer','manufacturer','Kanpur','Uttar Pradesh');
+select set_config('test.buyer_listing',public.create_ingredient_listing(current_setting('po.buyer')::uuid,'Synthetic pickup crop','Synthetic buyer raw material',1,45)::text,true);
+select public.receive_harvest_at_warehouse(current_setting('test.pick1')::uuid,current_setting('test.warehouse')::uuid,current_setting('test.buyer_listing')::uuid,'BUYER-LOT',current_setting('test.today')::date+10,current_setting('test.today')::date,'RECEIPT-1','Synthetic receipt.');
+select public.receive_harvest_at_warehouse(current_setting('test.pick1')::uuid,current_setting('test.warehouse')::uuid,current_setting('test.buyer_listing')::uuid,'BUYER-LOT',current_setting('test.today')::date+10,current_setting('test.today')::date,'RECEIPT-1','Synthetic receipt.');
+do $ begin
+ if not exists(select 1 from public.harvest_warehouse_receipts r join public.ingredient_stock_lots l on l.id=r.lot_id join public.ingredient_farm_intakes i on i.lot_id=l.id where r.pickup_id=current_setting('test.pick1')::uuid and r.quantity_kg=200 and l.quantity_kg=200 and l.status='hold' and i.source_reference='WEIGH-2026-01') then raise exception 'Receipt not linked to held batch'; end if;
+ if (select count(*) from public.harvest_warehouse_receipts where pickup_id=current_setting('test.pick1')::uuid)<>1 then raise exception 'Duplicate receipt'; end if;
+ begin
+  perform public.receive_harvest_at_warehouse(current_setting('test.pick1')::uuid,current_setting('test.warehouse')::uuid,null,'DIFFERENT',current_setting('test.today')::date+10,current_setting('test.today')::date,'RECEIPT-1','Synthetic receipt.');
+  raise exception 'Changed replay accepted';
+ exception when object_not_in_prerequisite_state then null; end;
+ begin
+  perform public.save_buyer_warehouse(current_setting('po.buyer')::uuid,current_setting('test.warehouse')::uuid,null,null,true);
+  raise exception 'Warehouse with receipts closed';
+ exception when object_not_in_prerequisite_state then null; end;
+end $;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+do $ begin
+ if exists(select 1 from public.harvest_warehouse_receipts where pickup_id=current_setting('test.pick1')::uuid) or exists(select 1 from public.buyer_warehouses where id=current_setting('test.warehouse')::uuid) then raise exception 'Buyer receipt leaked to supplier'; end if;
+end $;
 reset role;
-select 'FPO collection and pickup assertions passed' as result;
+select 'FPO collection and warehouse receipt assertions passed' as result;
 rollback;

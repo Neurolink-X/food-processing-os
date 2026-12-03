@@ -1,3 +1,4 @@
+import { warehouseCopy } from "../../../../locales/warehouses";
 import { HarvestPickup, type Centre, type Pickup } from "../../../../components/harvest-pickup";
 import { collectionCopy } from "../../../../locales/collections";
 import { updateCollection } from "../../../../server/modules/sourcing/collection-actions";
@@ -65,7 +66,7 @@ export default async function Sourcing({ params, searchParams }: {
   return (
     <main className="mx-auto grid max-w-4xl gap-6 px-6 py-12">
       <nav className="flex flex-wrap gap-4"><Link className="underline" href={`${root}/account`}>{copy.account}</Link>
-        <Link className="underline" href={`${root}/harvest`}>{copy.browse}</Link></nav>
+        <Link className="underline" href={`${root}/harvest`}>{copy.browse}</Link><Link className="underline" href={`${root}/account/warehouses`}>{warehouseCopy[locale].title}</Link></nav>
       <h1 className="text-3xl font-semibold">{copy.workspace}</h1>
       {status === "saved" && <p role="status">{copy.saved}</p>}
       {status === "error" && <p role="alert">{copy.failed}</p>}
