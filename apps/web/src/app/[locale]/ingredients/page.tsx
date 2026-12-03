@@ -1,3 +1,4 @@
+import {DirectoryMasthead} from "../../../components/directory-masthead";
 import Link from "next/link";
 import {procurementCopy} from "../../../locales/procurement";
 import {createClient} from "@supabase/supabase-js";
@@ -28,7 +29,7 @@ export default async function Ingredients({params,searchParams}:{params:Promise<
  const facets=facetResult?.data as Facets|null,attributes=(facets?.attributes??[]).filter(a=>a.category_id===category);
  const listings:Listing[]=result?.data??[],hasNext=listings.length>20&&page<1000;
  const number=new Intl.NumberFormat(locale==="hi"?"hi-IN":"en-IN"),currency=new Intl.NumberFormat(locale==="hi"?"hi-IN":"en-IN",{style:"currency",currency:"INR"});
- return <main className="site-shell public-page"><h1 className="text-3xl font-semibold">{copy.ingredients}</h1><p className="mt-3">{copy.intro}</p>
+ return <main className="site-shell public-page"><DirectoryMasthead locale={locale} title={copy.ingredients} description={copy.intro} eyebrow={locale==="hi"?"सामग्री सोर्सिंग":"Ingredient sourcing"}/>
  <form method="get" className="mt-5 grid gap-3 rounded-xl border border-[var(--border)] p-4 sm:grid-cols-2 lg:grid-cols-3">
  {master&&<input type="hidden" name="master" value={master}/>}
  <label className="grid gap-2 sm:col-span-2">{procurement.search}<input className="account-input" type="search" name="q" maxLength={120} defaultValue={q} placeholder={t("Ingredient, synonym or Hindi name","सामग्री, वैकल्पिक या हिंदी नाम")}/></label>

@@ -1,4 +1,4 @@
-import {IndustryVisual} from "../../../components/industry-visual";
+import {DirectoryMasthead} from "../../../components/directory-masthead";
 import { costCopy } from "../../../locales/cost";
 import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
@@ -28,8 +28,7 @@ export default async function Harvest({ params, searchParams }: {
 
   return (
     <main className="site-shell public-page">
-      <h1 className="text-3xl font-semibold">{copy.harvest}</h1><IndustryVisual name="sourcing" locale={locale}/>
-      <p>{copy.intro}</p>
+      <DirectoryMasthead locale={locale} title={copy.harvest} description={copy.intro} eyebrow={locale==="hi"?"कृषि व्यापार":"Agricultural trade"} visual="sourcing"/>
       <Link className="w-fit underline" href={`/${locale}/processing-cost`}>{costCopy[locale].title}</Link>
       <form method="get" className="flex flex-wrap items-end gap-3">
         <label className="grid flex-1 gap-2">{copy.search}

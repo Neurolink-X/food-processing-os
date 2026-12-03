@@ -26,7 +26,7 @@ export default async function Home({params}:{params:Promise<{locale:string}>}){
   {code:"07",icon:"M3 6l9-3 9 3v12l-9 3-9-3zM3 6l9 4 9-4M12 10v11",title:t("Packaging","पैकेजिंग"),desc:t("Find packaging services for food products.","खाद्य उत्पादों की पैकेजिंग सेवाएँ।"),path:"/services?kind=packaging",show:allows("packaging")},
   {code:"08",icon:"M3 5h7l2 2 2-2h7v15h-7l-2 1-2-1H3zM12 7v14",title:t("Knowledge centre","ज्ञान केंद्र"),desc:t("Learn about processing, quality and food business.","प्रसंस्करण, गुणवत्ता और खाद्य व्यवसाय सीखें।"),path:"/learn",show:true}
  ].filter(s=>s.show);
- return <main className="site-shell public-page">
+ return <main className="site-shell public-page market-home">
   <section className={"home-intro"+(hasIndustryVisual("hero")?" has-photo":"")}><div>
    <p className="home-eyebrow">{t("Food commerce · manufacturing · sourcing","खाद्य व्यापार · निर्माण · सोर्सिंग")}</p>
    <h1 className="mt-3">{t("Build your food business. From source to shelf.","अपना खाद्य व्यवसाय बनाएँ। स्रोत से बाज़ार तक।")}</h1>
@@ -34,6 +34,11 @@ export default async function Home({params}:{params:Promise<{locale:string}>}){
    {allows("ingredient_rfq")&&<form action={root+"/catalog"} method="get" className="home-search" role="search"><input className="account-input" name="q" type="search" maxLength={120} aria-label={t("Search ingredients","सामग्री खोजें")} placeholder={t("Search ingredients, e.g. turmeric or oats","सामग्री खोजें, जैसे हल्दी या ओट्स")}/><button className="language-link" type="submit">{t("Search","खोजें")}</button></form>}
    <div className="mt-5 flex flex-wrap gap-3"><Link className="language-link" href={root+"/account"}>{t("Open your workspace","अपना कार्यक्षेत्र खोलें")} →</Link><Link className="language-link hero-secondary" href={root+"/learn"}>{t("Food processing guide","खाद्य प्रसंस्करण मार्गदर्शिका")}</Link></div>
   </div><IndustryVisual name="hero" locale={locale} hero/></section>
+  <div className="home-journeys" aria-label={t("Choose your business journey","अपनी व्यावसायिक यात्रा चुनें")}>
+   {allows("b2c","d2c")&&<article className="journey-card"><span className="journey-kicker">{t("For consumers","उपभोक्ताओं के लिए")}</span><h3>{t("Shop food products","खाद्य उत्पाद खरीदें")}</h3><p>{t("Explore published food packs, prices and delivery terms.","प्रकाशित खाद्य पैक, कीमतें और डिलीवरी शर्तें देखें।")}</p><Link href={root+"/shop"}>{t("Visit food shop","खाद्य दुकान देखें")} →</Link></article>}
+   {allows("ingredient_rfq")&&<article className="journey-card"><span className="journey-kicker">{t("For procurement teams","खरीद टीमों के लिए")}</span><h3>{t("Source in bulk","थोक में खरीदें")}</h3><p>{t("Search ingredient specifications and compare eligible supplier offers.","सामग्री विनिर्देश खोजें और योग्य ऑफर की तुलना करें।")}</p><Link href={root+"/ingredients"}>{t("Explore wholesale","थोक खोजें")} →</Link></article>}
+   {allows("contract","private_label")&&<article className="journey-card"><span className="journey-kicker">{t("For food brands","खाद्य ब्रांडों के लिए")}</span><h3>{t("Make your own product","अपना उत्पाद बनाएँ")}</h3><p>{t("Find manufacturing services and manage production requirements.","निर्माण सेवाएँ खोजें और उत्पादन आवश्यकताएँ प्रबंधित करें।")}</p><Link href={root+"/manufacturers"}>{t("Explore manufacturing","निर्माण देखें")} →</Link></article>}
+  </div>
   <section className="home-section" aria-labelledby="explore-title"><div><p className="text-sm font-semibold text-[var(--accent)]">{t("Explore the platform","प्लेटफ़ॉर्म देखें")}</p><h2 id="explore-title">{t("Everything along the food supply chain","खाद्य आपूर्ति श्रृंखला की सेवाएँ")}</h2></div>
    <div className="home-grid">{sectors.map(s=><Link href={root+s.path} className="home-sector-card" key={s.code}><span className="sector-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={s.icon}/></svg></span><h3 className="font-semibold">{s.title}</h3><p className="text-sm text-[var(--muted)]">{s.desc}</p><span className="sector-cta">{t("Explore","देखें")} →</span></Link>)}</div>
   </section>
