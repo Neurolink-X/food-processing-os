@@ -1,3 +1,7 @@
 export function BrandMark(){
- return <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" focusable="false"><path d="M24 3 44 14.5v20L24 46 4 34.5v-20L24 3Z" fill="#124d3b"/><path d="M24 3 44 14.5 24 26 4 14.5 24 3Z" fill="#b5e477"/><path d="M4 14.5 24 26v20L4 34.5v-20Z" fill="#2b8057"/><path d="M24 26 44 14.5v20L24 46V26Z" fill="#124d3b"/><path d="M13 30c0-9 6-14 17-15-1 10-6 15-14 15l-3 5" stroke="#f4ffd9" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/><path d="m16 29 8-8" stroke="#f4ffd9" strokeWidth="2.5" strokeLinecap="round"/></svg>;
+ return <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" focusable="false">
+  <rect width="48" height="48" rx="13" fill="#103d30"/>
+  <path d="M12 12h25v7L21 32h15v5H11v-7l16-13H12z" fill="#dcf9a4"/>
+  <path d="M30 11c3-5 8-6 12-5-1 5-4 8-10 9" fill="#8dd56a"/>
+ </svg>;
 }
