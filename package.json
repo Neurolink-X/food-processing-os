@@ -18,7 +18,8 @@
     "typecheck": "npm run typecheck -w @food-os/web",
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm run build",
-    "test:load:local": "node scripts/load-smoke.mjs"
+    "test:load:local": "node scripts/load-smoke.mjs",
+    "monitor:check": "node scripts/monitor-check.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2"
