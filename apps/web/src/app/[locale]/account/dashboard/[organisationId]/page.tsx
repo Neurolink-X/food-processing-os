@@ -41,6 +41,7 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
     add("/supplier/"+org+"/stock","Inventory and batches","स्टॉक और बैच","Stock, quality release and batch records","स्टॉक, गुणवत्ता रिलीज और बैच रिकॉर्ड");
     add("/supplier/"+org+"/stock/trace","Traceability and recalls","ट्रेसबिलिटी और रिकॉल","Production genealogy and recalls","उत्पादन वंशावली और रिकॉल");
   }
+  if (privileged) add("/procurement/"+org,"Procurement controls","खरीद नियंत्रण","Purchase approvals, budget and saved suppliers","खरीद स्वीकृति, बजट और सहेजे गए आपूर्तिकर्ता");
   if (kind === "buyer" && role === "owner") add("/checkout?org="+org,"Negotiated checkout","खरीद चेकआउट","Combine eligible accepted quotations","योग्य स्वीकृत कोटेशन जोड़ें");
   add("/warehouses","Warehouses and receiving","गोदाम और प्राप्ति","Warehouse records and inbound lots","गोदाम रिकॉर्ड और आने वाले लॉट");
   add("/sourcing","Agriculture and trade","कृषि और व्यापार","Sourcing, export and freight records","सोर्सिंग, निर्यात और माल ढुलाई रिकॉर्ड");
