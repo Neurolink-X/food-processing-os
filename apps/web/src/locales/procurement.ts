@@ -12,6 +12,11 @@ export const procurementCopy = {
     empty: "No quote requests yet.", noQuotes: "No quotes received yet.", saved: "Update recorded.",
     failed: "The request could not be completed. Check the listing, your permissions and the latest quote.",
     unavailable: "Quote requests could not be loaded.", waiting: "Please wait…",
+    alternatives: "Also request quotes from", alternativesHint: "Choose up to four other suppliers listing the same ingredient name. Confirm specifications before ordering.",
+    compare: "Compare supplier quotes", latest: "Latest quote", view: "View request", order: "Purchase order",
+    issue: "Accept quote and issue purchase order", issueExisting: "Issue purchase order from accepted quote",
+    orderScope: "The order records the agreed terms. Stock reservation and payment are separate steps.",
+    noQuote: "Awaiting quote", expired: "Expired", orderDate: "Issued on", selected: "Selected supplier",
     states: { open: "Open", accepted: "Accepted", closed: "Closed" },
   },
   hi: {
@@ -27,6 +32,11 @@ export const procurementCopy = {
     empty: "अभी कोई कोटेशन अनुरोध नहीं है।", noQuotes: "अभी कोई कोटेशन नहीं मिला।", saved: "बदलाव दर्ज हुआ।",
     failed: "अनुरोध पूरा नहीं हुआ। सूची, अनुमति और नवीनतम कोटेशन जाँचें।",
     unavailable: "अनुरोध लोड नहीं हुए।", waiting: "कृपया प्रतीक्षा करें…",
+    alternatives: "इन आपूर्तिकर्ताओं से भी कोटेशन माँगें", alternativesHint: "उसी नाम की सामग्री बेचने वाले अधिकतम चार और आपूर्तिकर्ता चुनें। ऑर्डर करने से पहले विशेषताएँ जाँचें।",
+    compare: "आपूर्तिकर्ताओं के कोटेशन की तुलना", latest: "नवीनतम कोटेशन", view: "अनुरोध देखें", order: "खरीद आदेश",
+    issue: "कोटेशन स्वीकार कर खरीद आदेश जारी करें", issueExisting: "स्वीकृत कोटेशन से खरीद आदेश जारी करें",
+    orderScope: "आदेश में सहमत शर्तें दर्ज हैं। स्टॉक आरक्षण और भुगतान अलग चरण हैं।",
+    noQuote: "कोटेशन की प्रतीक्षा", expired: "वैधता समाप्त", orderDate: "जारी करने की तारीख", selected: "चुना गया आपूर्तिकर्ता",
     states: { open: "खुला", accepted: "स्वीकृत", closed: "बंद" },
   },
 };

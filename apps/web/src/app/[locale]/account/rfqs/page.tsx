@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SubmitButton } from "../../../../components/submit-button";
@@ -9,10 +10,12 @@ import { changeQuote } from "../../../../server/modules/procurement/actions";
 export const dynamic = "force-dynamic";
 
 const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
-type Request = { id: string; ingredient_name: string; buyer_id: string; supplier_id: string; status: "open" | "closed" | "accepted";
+type Request = { id: string; group_id: string | null; ingredient_name: string; buyer_id: string; supplier_id: string; status: "open" | "closed" | "accepted";
   quantity_kg: number; delivery_city: string; needed_by: string; requirements: string; accepted_revision: number | null };
 type Quote = { revision: number; item_price_inr_per_kg: number; freight_inr: number; tax_inr: number;
   landed_total_inr: number; valid_through: string; terms: string };
+type Alternative = { id: string; supplier_name: string; minimum_kg: number; price_inr_per_kg: number };
+type Comparison = { id: string; supplier_name: string; status: Request["status"]; quote: Quote | undefined };
 type Membership = { organisation_id: string; role: string; organisations: { name: string } | { name: string }[] | null };
 
 export default async function QuoteRequests({ params, searchParams }: {
@@ -28,16 +31,36 @@ export default async function QuoteRequests({ params, searchParams }: {
   const { listing, request, status } = await searchParams;
   const listingId = typeof listing === "string" && uuid.test(listing) ? listing : "";
   const requestId = typeof request === "string" && uuid.test(request) ? request : "";
-  const [memberships, requests, selected, quotes, selection] = await Promise.all([
+  const [memberships, requests, selected, quotes, selection, alternatives, order] = await Promise.all([
     client.from("organisation_memberships").select("organisation_id,role,organisations(name)").eq("user_id", session.data.user.id),
     client.from("ingredient_rfqs").select("id,ingredient_name,buyer_id,status").order("created_at", { ascending: false }).order("id").limit(50),
-    requestId ? client.from("ingredient_rfqs").select("id,ingredient_name,buyer_id,supplier_id,status,quantity_kg,delivery_city,needed_by,requirements,accepted_revision").eq("id", requestId).maybeSingle() : null,
+    requestId ? client.from("ingredient_rfqs").select("id,ingredient_name,buyer_id,supplier_id,status,quantity_kg,delivery_city,needed_by,requirements,accepted_revision,group_id").eq("id", requestId).maybeSingle() : null,
     requestId ? client.from("ingredient_quote_revisions").select("revision,item_price_inr_per_kg,freight_inr,tax_inr,landed_total_inr,valid_through,terms").eq("rfq_id", requestId).order("revision", { ascending: false }) : null,
     listingId ? client.rpc("search_ingredients", { term: "", page_number: 1, target_listing: listingId }) : null,
+    listingId ? client.rpc("alternative_ingredient_suppliers", { anchor_listing: listingId }) : null,
+    requestId ? client.from("ingredient_purchase_orders")
+      .select("id,buyer_name,supplier_name,ingredient_name,quantity_kg,delivery_city,needed_by,landed_total_inr,issued_at,requirements,item_price_inr_per_kg,freight_inr,tax_inr,terms")
+      .eq("rfq_id", requestId).maybeSingle() : null,
   ]);
   const membershipRows: Membership[] = memberships.data ?? [];
   const roles = new Map(membershipRows.map((item) => [item.organisation_id, item.role]));
   const chosen: Request | null = selected?.data ?? null;
+  const otherOffers: Alternative[] = alternatives?.data ?? [];
+  let comparison: Comparison[] = [];
+  let comparisonError = false;
+  if (chosen?.group_id && roles.has(chosen.buyer_id)) {
+    const group = await client.from("ingredient_rfqs").select("id,supplier_name,status")
+      .eq("group_id", chosen.group_id).order("supplier_name");
+    const candidates = await Promise.all((group.data ?? []).map(async (row: Omit<Comparison, "quote">) => {
+      const latest = await client.from("ingredient_quote_revisions")
+        .select("revision,item_price_inr_per_kg,freight_inr,tax_inr,landed_total_inr,valid_through,terms")
+        .eq("rfq_id", row.id).order("revision", { ascending: false }).limit(1).maybeSingle();
+      return { row, latest };
+    }));
+    comparisonError = Boolean(group.error) || candidates.some(({ latest }) => Boolean(latest.error));
+    comparison = candidates.map(({ row, latest }) => ({ ...row, quote: latest.data ?? undefined }));
+  }
+  const purchaseOrder = order?.data;
   const history: Quote[] = quotes?.data ?? [];
   const latest = history[0];
   const item = selection?.data?.[0] as { id: string; name: string; supplier_name: string; minimum_kg: number } | undefined;
@@ -52,7 +75,7 @@ export default async function QuoteRequests({ params, searchParams }: {
       <h1 className="text-3xl font-semibold">{copy.requests}</h1>
       {status === "saved" && <p role="status">{copy.saved}</p>}
       {status === "failed" && <p role="alert">{copy.failed}</p>}
-      {(memberships.error || requests.error || selected?.error || quotes?.error || selection?.error) && <p role="alert">{copy.unavailable}</p>}
+      {(memberships.error || requests.error || selected?.error || quotes?.error || selection?.error || alternatives?.error || order?.error || comparisonError) && <p role="alert">{copy.unavailable}</p>}
       {listingId && (
         <section className="grid gap-3 rounded-lg border border-[var(--border)] p-4">
           <h2 className="text-xl font-semibold">{copy.request}</h2>
@@ -60,6 +83,19 @@ export default async function QuoteRequests({ params, searchParams }: {
           {item && (editors.length ? (
             <form className="grid gap-3" action={changeQuote.bind(null, locale, "request")}>
               <input type="hidden" name="listing" value={item.id} />
+              <input type="hidden" name="requestKey" value={randomUUID()} />
+              {otherOffers.length > 0 && (
+                <fieldset className="grid gap-3 rounded-lg border border-[var(--border)] p-3">
+                  <legend className="px-1 font-medium">{copy.alternatives}</legend>
+                  <p className="text-sm">{copy.alternativesHint}</p>
+                  {otherOffers.map((offer) => (
+                    <label key={offer.id} className="flex min-h-11 items-center gap-3">
+                      <input type="checkbox" name="alternatives" value={offer.id} />
+                      <span>{offer.supplier_name} · {offer.minimum_kg} kg · {money.format(offer.price_inr_per_kg)}/kg</span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
               <label>{copy.buyer}
                 <select className="account-input" name="buyer" required>
                   {editors.map((row) => {
@@ -78,6 +114,56 @@ export default async function QuoteRequests({ params, searchParams }: {
         </section>
       )}
       {requestId && !chosen && !selected?.error && <p role="status">{copy.unavailable}</p>}
+      {comparison.length > 1 && !comparisonError && (
+        <section className="grid gap-3">
+          <h2 className="text-xl font-semibold">{copy.compare}</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-[var(--border)]">
+                  {[copy.supplierSide, copy.landed, copy.expiry, copy.terms, copy.view].map((heading) => <th className="p-2" key={heading} scope="col">{heading}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {comparison.map(({ id, supplier_name, status, quote }) => (
+                  <tr className="border-b border-[var(--border)]" key={id}>
+                    <th scope="row" className="p-2">{supplier_name}{status === "accepted" && <p>{copy.selected}</p>}</th>
+                    <td className="p-2">{quote ? <>
+                      <p className="font-medium">{money.format(quote.landed_total_inr)} · #{quote.revision}</p>
+                      <p>{copy.price} {money.format(quote.item_price_inr_per_kg)}</p>
+                      <p>{copy.freight} {money.format(quote.freight_inr)}</p>
+                      <p>{copy.tax} {money.format(quote.tax_inr)}</p>
+                    </> : status === "open" ? copy.noQuote : copy.states[status]}</td>
+                    <td className="p-2">{quote?.valid_through}{quote && quote.valid_through < today && <p>{copy.expired}</p>}</td>
+                    <td className="p-2 break-words">{quote?.terms}</td>
+                    <td className="p-2"><Link className="underline" href={`${root}/account/rfqs?request=${id}`}>{copy.view}</Link></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+      {purchaseOrder && (
+        <section className="grid gap-3 rounded-lg border border-[var(--border)] p-4">
+          <h2 className="text-xl font-semibold">{copy.order}</h2>
+          <p className="break-all font-mono text-sm">{purchaseOrder.id}</p>
+          <dl className="grid gap-2 sm:grid-cols-2">
+            <div><dt>{copy.buyerSide}</dt><dd>{purchaseOrder.buyer_name}</dd></div>
+            <div><dt>{copy.supplierSide}</dt><dd>{purchaseOrder.supplier_name}</dd></div>
+            <div><dt>{copy.quantity}</dt><dd>{purchaseOrder.ingredient_name} · {purchaseOrder.quantity_kg} kg</dd></div>
+            <div><dt>{copy.needed}</dt><dd>{purchaseOrder.needed_by} · {purchaseOrder.delivery_city}</dd></div>
+            <div><dt>{copy.price}</dt><dd>{money.format(purchaseOrder.item_price_inr_per_kg)}</dd></div>
+            <div><dt>{copy.freight}</dt><dd>{money.format(purchaseOrder.freight_inr)}</dd></div>
+            <div><dt>{copy.tax}</dt><dd>{money.format(purchaseOrder.tax_inr)}</dd></div>
+            <div><dt>{copy.landed}</dt><dd>{money.format(purchaseOrder.landed_total_inr)}</dd></div>
+            <div><dt>{copy.orderDate}</dt><dd>{new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" }).format(new Date(purchaseOrder.issued_at))}</dd></div>
+          </dl>
+          <p className="break-words">{purchaseOrder.requirements}</p>
+          <p className="break-words">{purchaseOrder.terms}</p>
+          <p>{copy.orderScope}</p>
+        </section>
+      )}
       {chosen && (
         <section className="grid gap-4 rounded-lg border border-[var(--border)] p-4">
           <h2 className="text-xl font-semibold">{chosen.ingredient_name}</h2>
@@ -98,7 +184,7 @@ export default async function QuoteRequests({ params, searchParams }: {
               {latest && latest.valid_through >= today && <form action={changeQuote.bind(null, locale, "accept")}>
                 <input type="hidden" name="request" value={chosen.id} />
                 <input type="hidden" name="revision" value={latest.revision} />
-                <SubmitButton label={copy.accept} waiting={copy.waiting} />
+                <SubmitButton label={copy.issue} waiting={copy.waiting} />
               </form>}
               <form action={changeQuote.bind(null, locale, "close")}>
                 <input type="hidden" name="request" value={chosen.id} />
@@ -106,6 +192,14 @@ export default async function QuoteRequests({ params, searchParams }: {
               </form>
             </div>
           )}
+          {chosen.status === "accepted" && !purchaseOrder && !order?.error && latest &&
+            latest.revision === chosen.accepted_revision && latest.valid_through >= today && roles.get(chosen.buyer_id) === "owner" && (
+              <form action={changeQuote.bind(null, locale, "accept")}>
+                <input type="hidden" name="request" value={chosen.id} />
+                <input type="hidden" name="revision" value={latest.revision} />
+                <SubmitButton label={copy.issueExisting} waiting={copy.waiting} />
+              </form>
+            )}
           {chosen.status === "open" && chosen.needed_by >= today && ["owner", "manager"].includes(roles.get(chosen.supplier_id) ?? "") && (
             <form className="grid gap-3" action={changeQuote.bind(null, locale, "revise")}>
               <input type="hidden" name="request" value={chosen.id} />

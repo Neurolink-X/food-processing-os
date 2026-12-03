@@ -23,8 +23,10 @@ export async function changeQuote(locale: string, command: "request" | "revise" 
   let result;
   switch (command) {
     case "request":
-      result = await client.rpc("request_ingredient_quote", {
-        buyer: read("buyer"), listing, quantity: read("quantity"), city: read("city"), needed: read("needed"), details: read("details"),
+      result = await client.rpc("request_ingredient_quotes", {
+        request_key: read("requestKey"), buyer: read("buyer"),
+        listings: [listing, ...body.getAll("alternatives").filter((value): value is string => typeof value === "string")],
+        quantity: read("quantity"), city: read("city"), needed: read("needed"), details: read("details"),
       });
       if (!result.error && typeof result.data === "string") {
         params.delete("listing");
