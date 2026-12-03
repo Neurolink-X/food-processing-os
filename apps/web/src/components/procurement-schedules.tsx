@@ -4,7 +4,7 @@ import {randomUUID} from "node:crypto";
 import {SubmitButton} from "./submit-button";
 import type {Locale} from "../locales/messages";
 import {changeSchedule} from "../server/modules/procurement/schedule-actions";
-export type Schedule={id:string;quantity_kg:number;delivery_city:string;interval_days:number;lead_days:number;next_on:string;enabled:boolean;source_order_id:string};
+export type Schedule={id:string;quantity_kg:number;delivery_city:string;interval_days:number;lead_days:number;next_on:string;enabled:boolean;source_order_id:string;automatic_actor:string|null;last_automatic_attempt:string|null;last_automatic_error:string|null};
 export type ScheduleSource={id:string;ingredient_name:string;supplier_name:string;quantity_kg:number};
 export type Occurrence={schedule_id:string;scheduled_on:string;rfq_id:string};
 export function ProcurementSchedules({locale,org,owner,today,schedules,sources,occurrences}:{locale:Locale;org:string;owner:boolean;today:string;schedules:Schedule[];sources:ScheduleSource[];occurrences:Occurrence[]}){
@@ -12,7 +12,7 @@ export function ProcurementSchedules({locale,org,owner,today,schedules,sources,o
  const action=changeSchedule.bind(null,locale,org),wait=t("Saving…","सहेज रहे हैं…");
  return <section className="grid gap-3 rounded-xl border border-[var(--border)] p-4" aria-labelledby="schedule-title">
   <h2 id="schedule-title" className="text-xl font-semibold">{t("Recurring procurement schedules","नियमित खरीद योजना")}</h2>
-  <p>{t("Save recurring purchase requirements and generate a fresh RFQ when due. An authorised user must run each due cycle. No automatic orders, payments or stock commitments.","नियमित खरीद आवश्यकताएँ सहेजें और नियत समय पर नया RFQ बनाएँ। प्रत्येक चक्र अधिकृत उपयोगकर्ता चलाएगा। स्वचालित ऑर्डर, भुगतान या स्टॉक प्रतिबद्धता नहीं होगी।")}</p>
+  <p>{t("Save recurring purchase requirements and generate a fresh RFQ when due. Run due cycles manually, or explicitly opt in to the database worker (requires operator activation). No automatic orders, payments or stock commitments.","नियमित खरीद आवश्यकताएँ सहेजें और नियत समय पर नया RFQ बनाएँ। चक्र स्वयं चलाएँ या डेटाबेस वर्कर के लिए अनुमति दें (संचालक द्वारा सक्रिय करना आवश्यक है)। स्वचालित ऑर्डर, भुगतान या स्टॉक प्रतिबद्धता नहीं होगी।")}</p>
   {owner&&sources.length>0&&<form action={action.bind(null,"create")} className="grid gap-3">
    <input type="hidden" name="key" value={randomUUID()}/>
    <label>{t("Previous purchase order","पिछला खरीद ऑर्डर")}<select className="account-input" name="source" required defaultValue=""><option value="" disabled>{t("Select an order","ऑर्डर चुनें")}</option>{sources.map(s=><option key={s.id} value={s.id}>{s.ingredient_name} · {s.supplier_name} · {s.quantity_kg} kg</option>)}</select></label>
@@ -30,6 +30,9 @@ export function ProcurementSchedules({locale,org,owner,today,schedules,sources,o
    <p>{s.delivery_city} · {t("Every","हर")} {s.interval_days} {t("days","दिन")} · {t("Lead time","समय")} {s.lead_days} {t("days","दिन")}</p>
    <p>{s.enabled?t("Active","सक्रिय"):t("Paused","रुका हुआ")} · {t("Next due","अगली तिथि")} {s.next_on}</p>
    {s.enabled&&s.next_on<=today&&<form action={action.bind(null,"run")}><input type="hidden" name="key" value={s.id}/><input type="hidden" name="due" value={s.next_on}/><SubmitButton label={t("Generate due RFQ","नियत RFQ बनाएँ")} waiting={wait}/></form>}
+   <p>{s.automatic_actor?t("Automatic execution consent recorded; operator activation required.","स्वचालित निष्पादन की सहमति दर्ज; संचालक सक्रियण आवश्यक।"):t("Manual execution only.","केवल मैनुअल निष्पादन।")}</p>
+   {s.last_automatic_attempt&&<p className="text-sm">{t("Last automatic attempt","अंतिम स्वचालित प्रयास")} · {s.last_automatic_attempt.slice(0,10)}{s.last_automatic_error&&" · "+t("Blocked","अवरुद्ध")+" ("+s.last_automatic_error+")"}</p>}
+   {owner&&<form action={action.bind(null,s.automatic_actor?"auto-off":"auto-on")}><input type="hidden" name="key" value={s.id}/><SubmitButton label={s.automatic_actor?t("Withdraw automatic consent","स्वचालित सहमति वापस लें"):t("Allow automatic due RFQs","स्वचालित RFQ की अनुमति दें")} waiting={wait}/></form>}
    {owner&&<form action={action.bind(null,s.enabled?"pause":"resume")}><input type="hidden" name="key" value={s.id}/><SubmitButton label={s.enabled?t("Pause","रोकें"):t("Resume","फिर शुरू करें")} waiting={wait}/></form>}
    {occurrences.filter(o=>o.schedule_id===s.id).map(o=><Link className="underline" key={o.rfq_id} href={"/"+locale+"/account/rfqs?request="+o.rfq_id}>{t("RFQ created for","RFQ तिथि")} {o.scheduled_on}</Link>)}
   </article>)}

@@ -93,5 +93,32 @@ do $$begin
  if exists(select 1 from public.ingredient_procurement_schedules where id=current_setting('schedule.key')::uuid) or exists(select 1 from public.ingredient_procurement_occurrences where schedule_id=current_setting('schedule.key')::uuid) then raise exception 'Supplier saw private buyer plan';end if;
  begin perform public.run_procurement_schedule(current_setting('schedule.key')::uuid,current_setting('schedule.today')::date);raise exception 'Supplier ran schedule';exception when insufficient_privilege then null;end;
 end$$;
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select set_config('schedule.auto',gen_random_uuid()::text,true);
+select public.create_procurement_schedule(current_setting('schedule.auto')::uuid,current_setting('stock.order1')::uuid,11,14,3,current_setting('schedule.today')::date);
+select public.set_procurement_schedule_automatic(current_setting('schedule.auto')::uuid,true);
+do $$begin
+ begin perform food_identity.run_due_procurement_schedules(20);raise exception 'Public user invoked privileged worker';exception when insufficient_privilege then null;end;
+end$$;
 reset role;
+select set_config('request.jwt.claim.sub','',true);
+do $$begin
+ if (food_identity.run_due_procurement_schedules(20)->>'generated')::int<>1 then raise exception 'Automatic schedule failed without JWT';end if;
+ if (food_identity.run_due_procurement_schedules(20)->>'generated')::int<>0 then raise exception 'Automatic worker duplicated occurrence';end if;
+ if not exists(select 1 from public.ingredient_procurement_occurrences o join public.ingredient_rfqs r on r.id=o.rfq_id where o.schedule_id=current_setting('schedule.auto')::uuid and r.status='open' and r.quantity_kg=11 and r.needed_by=current_setting('schedule.today')::date+3) then raise exception 'Automatic RFQ missing';end if;
+end$$;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select set_config('schedule.revoked',gen_random_uuid()::text,true);
+select public.create_procurement_schedule(current_setting('schedule.revoked')::uuid,current_setting('stock.order1')::uuid,11,14,3,current_setting('schedule.today')::date);
+select public.set_procurement_schedule_automatic(current_setting('schedule.revoked')::uuid,true);
+reset role;
+update auth.users set banned_until=now()+interval '1 day' where id='c16f003e-70ea-4cad-ab67-27413a342111';
+select set_config('request.jwt.claim.sub','',true);
+do $$begin
+ if (food_identity.run_due_procurement_schedules(20)->>'blocked')::int<>1 then raise exception 'Revoked actor did not block worker';end if;
+ if exists(select 1 from public.ingredient_procurement_occurrences where schedule_id=current_setting('schedule.revoked')::uuid) then raise exception 'Revoked actor generated order';end if;
+ if not exists(select 1 from public.ingredient_procurement_schedules where id=current_setting('schedule.revoked')::uuid and last_automatic_error='42501') then raise exception 'Block reason not recorded';end if;
+end$$;
 rollback;

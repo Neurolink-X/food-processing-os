@@ -4,7 +4,7 @@ import {isLocale} from "../../../locales/messages";
 import {identityClient} from "../identity/client";
 const uuid=/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 const date=/^\d{4}-\d{2}-\d{2}$/;
-export async function changeSchedule(locale:string,org:string,command:"create"|"pause"|"resume"|"run",body:FormData){
+export async function changeSchedule(locale:string,org:string,command:"create"|"pause"|"resume"|"run"|"auto-on"|"auto-off",body:FormData){
  const root=isLocale(locale)?"/"+locale:"/en";
  if(!uuid.test(org))redirect(root+"/account");
  const route=root+"/account/procurement/"+org;
@@ -19,6 +19,8 @@ export async function changeSchedule(locale:string,org:string,command:"create"|"
   result=await client.rpc("create_procurement_schedule",{schedule_key:key,source_order:source,quantity,frequency,lead_time:lead,first_on:first});
  }else if(command==="pause"||command==="resume"){
   result=await client.rpc("set_procurement_schedule_enabled",{schedule_key:key,active:command==="resume"});
+ }else if(command==="auto-on"||command==="auto-off"){
+  result=await client.rpc("set_procurement_schedule_automatic",{schedule_key:key,automatic:command==="auto-on"});
  }else if(command==="run"){
   const due=read("due");if(!date.test(due))redirect(route+"?status=error");
   result=await client.rpc("run_procurement_schedule",{schedule_key:key,due_on:due});

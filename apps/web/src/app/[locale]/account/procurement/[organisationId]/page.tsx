@@ -27,7 +27,7 @@ export default async function Procurement({params,searchParams}:{params:Promise<
   client.from("ingredient_rfqs").select("id,ingredient_name,supplier_name,supplier_id,status,needed_by").eq("buyer_id",org).order("created_at",{ascending:false}).limit(30)
  ]);
  const [scheduleResult,sourceResult,occurrenceResult]=await Promise.all([
-  client.from("ingredient_procurement_schedules").select("id,quantity_kg,delivery_city,interval_days,lead_days,next_on,enabled,source_order_id").eq("buyer_id",org).order("next_on").limit(50),
+  client.from("ingredient_procurement_schedules").select("id,quantity_kg,delivery_city,interval_days,lead_days,next_on,enabled,source_order_id,automatic_actor,last_automatic_attempt,last_automatic_error").eq("buyer_id",org).order("next_on").limit(50),
   client.from("ingredient_purchase_orders").select("id,ingredient_name,supplier_name,quantity_kg").eq("buyer_id",org).order("issued_at",{ascending:false}).limit(100),
   client.from("ingredient_procurement_occurrences").select("schedule_id,scheduled_on,rfq_id,ingredient_procurement_schedules!inner(buyer_id)").eq("ingredient_procurement_schedules.buyer_id",org).order("scheduled_on",{ascending:false}).limit(100)
  ]);
