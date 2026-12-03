@@ -107,3 +107,6 @@ Buyer-owner selects up to ten independently negotiated quotes, one per compariso
 
 ### PR 4 Phase 3 shipment observations (21,39)
 Manual append-only shipment milestones, exception and temperature observations with evidence references, supplier role enforcement, participant visibility and idempotent retries. No live GPS, carrier booking, automatic cold-chain approval or external freight quotation. Hosted migration applied; regression and latest CI not verified.
+
+### Project-linked front/back packaging review and artwork preview (14,19)
+Improved saved project revision display with separate front and back declarations and local PNG/JPEG artwork preview for the current buyer draft. Size and file signature checked; malformed images rejected by browser; object URLs released. No storage upload or server-side artwork persistence: actual confidential artwork sharing, print layout and independent regulatory approval remain separate pending workflows. Added file validation regression; CI and signed-in UI verification pending.

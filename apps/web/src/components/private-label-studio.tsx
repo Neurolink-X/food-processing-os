@@ -2,6 +2,7 @@ import type {Locale} from "../locales/messages";
 import {labelCopy} from "../locales/private-label";
 import {updateManufacturing} from "../server/modules/manufacturing/actions";
 import {SubmitButton} from "./submit-button";
+import {LabelPanelPreview} from "./label-panel-preview";
 export type LabelDraft={revision:number;brand:string;product_name:string;net_weight_g:number;pack_material:string;ingredients:string;allergen_note:string;nutrition_note:string;label_note:string};
 export type LabelReview={revision:number;decision:"accepted_for_further_review"|"changes_requested";note:string};
 export function PrivateLabelStudio({locale,project,product,drafts,reviews,buyerEditor,makerEditor,failed}:{locale:Locale;project:string;product:string;drafts:LabelDraft[];reviews:LabelReview[];buyerEditor:boolean;makerEditor:boolean;failed:boolean}){
@@ -11,7 +12,7 @@ export function PrivateLabelStudio({locale,project,product,drafts,reviews,buyerE
  {failed?<p role="alert">{c.error}</p>:<>
  {!latest&&<p>{c.none}</p>}
  {drafts.map(d=>{const review=reviews.find(r=>r.revision===d.revision);return <details key={d.revision} open={d.revision===latest?.revision} className="rounded border border-[var(--border)] p-3"><summary className="font-semibold">{c.revision} {d.revision} · {review?c[review.decision]:c.pending}</summary>
- <div className="mt-3 grid gap-4 sm:grid-cols-2"><div className="grid content-center gap-3 rounded-xl border border-[var(--border)] p-6 text-center"><p className="text-xs font-semibold tracking-wide">{c.draft}</p><p className="break-words text-xl font-bold">{d.brand}</p><p className="break-words text-2xl">{d.product_name}</p><p>{d.net_weight_g} g</p><p className="text-sm">{c.preview}</p></div><dl className="grid gap-2">{textFields.map(([key,field])=><div key={key}><dt className="font-medium">{c[key]}</dt><dd className="whitespace-pre-wrap break-words">{d[field]}</dd></div>)}</dl></div>
+ <LabelPanelPreview locale={locale} draft={d} allowArtwork={buyerEditor&&d.revision===latest?.revision}/>
  {review&&<p className="mt-3 whitespace-pre-wrap break-words">{c.review}: {review.note}</p>}</details>})}
  {buyerEditor&&<form className="grid gap-3 sm:grid-cols-2" action={action.bind(null,"label-draft")}><input type="hidden" name="project" value={project}/><input type="hidden" name="revision" value={latest?.revision??0}/>
  <label>{c.brand}<input className="account-input" name="brand" minLength={2} maxLength={120} defaultValue={latest?.brand} required/></label><label>{c.product}<input className="account-input" name="product" minLength={2} maxLength={150} defaultValue={latest?.product_name??product} required/></label><label>{c.weight}<input className="account-input" type="number" name="weight" step="0.001" min="0.001" max="999999999.999" defaultValue={latest?.net_weight_g} required/></label>
