@@ -5,6 +5,7 @@ import {getPublicBusiness,businessSourceLinks} from "../../../../lib/discovery-s
 import {isLocale} from "../../../../locales/messages";
 import {publicBusinessMode} from "../../../../server/modules/platform/mode-read";
 import {enabledDiscoveryOptions} from "../../../../lib/discovery-options";
+import {RequirementsBuilder} from "../../../../components/requirements-builder";
 import {DirectoryMasthead} from "../../../../components/directory-masthead";
 
 type Params = {params:Promise<{locale:string;businessId:string}>};
@@ -64,6 +65,7 @@ export default async function BusinessProfile({params}:Params){
           {option&&<Link className="fz-outline-button" href={root+"/quote?kind="+option.key}>{t("Find other suppliers","अन्य सप्लायर खोजें")}</Link>}
         </aside>
       </div>
+      <RequirementsBuilder key={business.id} locale={locale} sector={business.sector} business={business.name}/>
     </main>
   );
 }
