@@ -1,6 +1,7 @@
 import {SiteFooter} from "../../components/site-footer";
 import {servicesCopy} from "../../locales/industry-services";
 import {publicBusinessMode} from "../../server/modules/platform/mode-read";
+import {defaultMode} from "../../lib/business-modes";
 import {manufacturingCopy} from "../../locales/manufacturing";
 import { masterCopy } from "../../locales/master-catalog";
 import { harvestCopy } from "../../locales/harvest";
@@ -48,7 +49,9 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound();
 
   const mode=await publicBusinessMode();
-  const allows=(...keys:string[])=>mode!==null&&keys.some(key=>mode.capabilities.includes(key));
+  // Navigation is public discovery, not authorization to transact.
+  const capabilities=mode?.capabilities??defaultMode.capabilities;
+  const allows=(...keys:string[])=>keys.some(key=>capabilities.includes(key));
   return (
     <html lang={locale}>
       <body className={premiumFontClasses}>
@@ -66,7 +69,7 @@ export default async function LocaleLayout({
           {href:`/${locale}/learn`,label:locale==="hi"?"ज्ञान केंद्र":"Knowledge"},{href:`/${locale}/processing-cost`,label:locale==="hi"?"लागत कैलकुलेटर":"Cost calculators"}
         ]}/>
         <div className="site-content" id="site-content">{children}</div>
-        <SiteFooter locale={locale} capabilities={mode?.capabilities??[]}/>
+        <SiteFooter locale={locale} capabilities={capabilities}/>
       </body>
     </html>
   );
