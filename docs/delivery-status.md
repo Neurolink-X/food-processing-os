@@ -98,3 +98,18 @@ Added bilingual processing batch cost, cost per saleable kg, target gross-margin
 
 ### Private-label front-panel concept editor (P0 14, 19)
 Added lightweight bilingual browser-only design studio with three pack silhouettes, three colour palettes, editable brand/product/description/net-quantity text, live SVG preview, reset and local draft SVG export. The manufacturer directory links to it when private-label mode is enabled. The direct page is an informational planning tool, not a commercial transaction. User text is rendered as text, not HTML; no uploads, persistent storage, or network submissions. Permanent concept-only watermark and review disclaimer. Added browser tests for editing, escaping, export and reset; CI not yet verified. Project-linked versioning, back-panel declarations, artwork upload, die-lines, regulatory verification, manufacturer approval and print-ready output remain pending.
+
+### Phase 4 private research and innovation (PR 4, requirements 23–25)
+Integrated previously applied research migration, source evidence, observation date/geography/period, methodology/limitations, tenant-private experimental concepts and append-only revisions, bilingual workspace and account navigation. Hosted rollback regression passed. Evidence is manually recorded, not independently validated. Automated source ingestion, AI retrieval, lab/nutrition validation and authenticated E2E remain pending.
+
+### PR 4 Phase 2 private-label packaging drafts (14,19)
+Project-linked bilingual brand/weight/material/ingredient/allergen/nutrition/label content drafts with text preview, immutable revisions, independent manufacturer feedback and participant RLS. This does not certify legal labels, print artwork, trademarks, nutritional claims or production release. Hosted rollback manufacturing and label regression passed. Fixed export settlement JSX lint crash without changing cent arithmetic. Latest CI remains to be checked.
+
+### PR 4 Phase 1 atomic negotiated quote checkout (09,10,27)
+Buyer-owner selects up to ten independently negotiated quotes, one per comparison group. Exact total check and idempotent atomic purchase-order creation; supplier sees only own orders. Bilingual checkout selection and history. Supplier-controlled stock reservation, invoices and payment reconciliation remain separate; no automatic funds transfer, consumer cart, tax engine or checkout inventory guarantee. Hosted regression not verified. Latest CI pending.
+
+### PR 4 Phase 3 shipment observations (21,39)
+Manual append-only shipment milestones, exception and temperature observations with evidence references, supplier role enforcement, participant visibility and idempotent retries. No live GPS, carrier booking, automatic cold-chain approval or external freight quotation. Hosted migration applied; regression and latest CI not verified.
+
+### Project-linked front/back packaging review and artwork preview (14,19)
+Improved saved project revision display with separate front and back declarations and local PNG/JPEG artwork preview for the current buyer draft. Size and file signature checked; malformed images rejected by browser; object URLs released. No storage upload or server-side artwork persistence: actual confidential artwork sharing, print layout and independent regulatory approval remain separate pending workflows. Added file validation regression; CI and signed-in UI verification pending.

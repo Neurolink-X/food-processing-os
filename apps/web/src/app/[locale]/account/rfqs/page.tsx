@@ -1,3 +1,5 @@
+import {ShipmentObservations,type ShipmentObservation} from "../../../../components/shipment-observations";
+import {checkoutCopy} from "../../../../locales/checkout";
 import {OrderInvoice,type InvoiceRecord} from "../../../../components/order-invoice";
 import {invoiceCopy} from "../../../../locales/invoices";
 import { OrderCases, type OrderCase } from "../../../../components/order-cases";
@@ -90,6 +92,7 @@ export default async function QuoteRequests({ params, searchParams }: {
       .eq("order_id", purchaseOrder.id).order("opened_at", { ascending: false }).order("id"),
     client.from("ingredient_invoice_records").select("invoice_number,invoice_date,document_kind,seller_gstin,buyer_gstin,hsn,place_of_supply,seller_address,buyer_address,goods_inr,freight_inr,cgst_inr,sgst_inr,igst_inr,other_tax_inr,total_inr,evidence_reference,acknowledged_at").eq("order_id",purchaseOrder.id).maybeSingle(),
   ]) : [null, null, null, null, null, null];
+  const observationsResult=purchaseOrder&&shipmentResult?.data?await client.from("ingredient_shipment_observations").select("id,event_type,observed_at,location_note,evidence_reference,note,temperature_c").eq("order_id",purchaseOrder.id).order("observed_at",{ascending:false}).limit(100):null;
   const transfer: Transfer | null = transferResult?.data ?? null;
   const shipment: Shipment | null = shipmentResult?.data ?? null;
   const fulfilmentText = fulfilmentCopy[locale];
@@ -111,6 +114,7 @@ export default async function QuoteRequests({ params, searchParams }: {
     <main className="mx-auto grid max-w-4xl gap-6 px-6 py-12">
       <Link className="w-fit underline" href={`${root}/ingredients`}>{copy.catalog}</Link>
       <h1 className="text-3xl font-semibold">{copy.requests}</h1>
+      <Link className="language-link w-fit" href={root+"/account/checkout"}>{checkoutCopy[locale].title}</Link>
       {status === "saved" && <p role="status">{copy.saved}</p>}
       {invoice==="saved"&&<p role="status">{invoiceCopy[locale].saved}</p>}{invoice==="error"&&<p role="alert">{invoiceCopy[locale].error}</p>}
       {recallUpdate === "saved" && <p role="status">{traceCopy[locale].ackSaved}</p>}
@@ -240,9 +244,9 @@ export default async function QuoteRequests({ params, searchParams }: {
             </form>
           )}
           {chosen && fulfilmentLoaded && (
-            <OrderFulfilment locale={locale} request={chosen.id} order={purchaseOrder.id} transfer={transfer} shipment={shipment}
+            <><OrderFulfilment locale={locale} request={chosen.id} order={purchaseOrder.id} transfer={transfer} shipment={shipment}
               buyerOwner={buyerOwner} supplierOwner={roles.get(chosen.supplier_id) === "owner"}
-              supplierEditor={supplierEditor} hasReservation={Boolean(reservation)} />
+              supplierEditor={supplierEditor} hasReservation={Boolean(reservation)} />{shipment&&<ShipmentObservations locale={locale} request={chosen.id} order={purchaseOrder.id} observations={(observationsResult?.data??[]) as ShipmentObservation[]} editable={supplierEditor&&!roles.has(chosen.buyer_id)&&!shipment.delivered_at} failed={Boolean(observationsResult?.error)}/>}</>
           )}
           {chosen&&<OrderInvoice locale={locale} request={chosen.id} order={purchaseOrder.id} record={(invoiceResult?.data??null) as InvoiceRecord|null} failed={Boolean(invoiceResult?.error)} supplierOwner={roles.get(chosen.supplier_id)==="owner"&&!roles.has(chosen.buyer_id)} buyerEditor={["owner","manager"].includes(roles.get(chosen.buyer_id)??"")&&!roles.has(chosen.supplier_id)} today={today} tax={purchaseOrder.tax_inr} total={purchaseOrder.landed_total_inr}/>}
           {chosen && !casesResult?.error && (

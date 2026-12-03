@@ -3,7 +3,7 @@ import {redirect} from "next/navigation";
 import {isLocale} from "../../../locales/messages";
 import {identityClient} from "../identity/client";
 const uuid=/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
-export async function updateManufacturing(locale:string,command:"request"|"quote"|"select"|"close"|"bom"|"agreement"|"confirm-agreement"|"schedule"|"complete-run",body:FormData){
+export async function updateManufacturing(locale:string,command:"request"|"quote"|"select"|"close"|"bom"|"agreement"|"confirm-agreement"|"schedule"|"complete-run"|"label-draft"|"label-review",body:FormData){
  const root=isLocale(locale)?`/${locale}`:"/en",base=root+"/account/manufacturing";
  const client=await identityClient(true);const session=await client?.auth.getUser();
  if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
@@ -36,6 +36,8 @@ export async function updateManufacturing(locale:string,command:"request"|"quote
  for(let i=0;i<12;i++){const lot=field("lot"+i),kg=field("kg"+i);if(!lot&&!kg)continue;if(!uuid.test(lot)||!kg||Object.hasOwn(inputs,lot))redirect(base+"?project="+project+"&status=error");inputs[lot]=kg;}
  result=await client.rpc("complete_manufacturing_run",{target:project,batch:field("batch"),output_kg:field("quantity"),expiry:field("expiry"),process_note:field("note"),inputs});break;
  }
+ case "label-draft":result=await client.rpc("save_private_label_draft",{target:project,expected_revision:field("revision"),brand_name:field("brand"),label_product:field("product"),weight_g:field("weight"),material:field("material"),ingredient_text:field("ingredients"),allergens:field("allergens"),nutrition:field("nutrition"),notes:field("notes")});break;
+ case "label-review":result=await client.rpc("review_private_label_draft",{target:project,target_revision:field("revision"),outcome:field("outcome"),review_note:field("note")});break;
  case "select":case "close":result=await client.rpc("decide_manufacturing",{target:project,chosen:command==="select"?field("revision"):null});break;
  default:redirect(base+"?status=error");
  }

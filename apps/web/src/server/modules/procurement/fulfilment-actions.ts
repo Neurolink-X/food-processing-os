@@ -7,7 +7,7 @@ import { identityClient } from "../identity/client";
 const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
 export async function changeFulfilment(
-  locale: string, request: string, order: string, command: "report" | "review" | "dispatch" | "receive", body: FormData,
+  locale: string, request: string, order: string, command: "report" | "review" | "dispatch" | "receive" | "observation", body: FormData,
 ) {
   const root = isLocale(locale) ? `/${locale}` : "/en";
   if (!uuid.test(request) || !uuid.test(order)) redirect(`${root}/account/rfqs`);
@@ -37,6 +37,12 @@ export async function changeFulfilment(
         target_order: order, carrier_name: field("carrier"), tracking_code: field("tracking"),
       });
       break;
+    case "observation": {
+      const observed=field("observed");
+      if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(observed))redirect(route+"&fulfilment=error");
+      result=await client.rpc("record_shipment_observation",{event_key:field("key"),target_order:order,kind:field("kind"),observed:observed+":00+05:30",place:field("place"),evidence:field("evidence"),details:field("note"),temperature:field("temperature")||null});
+      break;
+    }
     case "receive":
       result = await client.rpc("confirm_ingredient_delivery", { target_order: order });
       break;

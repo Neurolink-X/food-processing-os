@@ -172,6 +172,14 @@ begin
   end;
 end $$;
 
+select set_config('shipment.event',gen_random_uuid()::text,true);
+select set_config('shipment.observed',now()::text,true);
+select public.record_shipment_observation(current_setting('shipment.event')::uuid,current_setting('stock.order1')::uuid,'temperature',current_setting('shipment.observed')::timestamptz,'Synthetic location','FIXTURE-LOGGER','Synthetic observation',4.25);
+select public.record_shipment_observation(current_setting('shipment.event')::uuid,current_setting('stock.order1')::uuid,'temperature',current_setting('shipment.observed')::timestamptz,'Synthetic location','FIXTURE-LOGGER','Synthetic observation',4.25);
+do $$ begin
+ if (select count(*) from public.ingredient_shipment_observations where order_id=current_setting('stock.order1')::uuid)<>1 then raise exception 'Duplicate observation';end if;
+end $$;
+
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
 select public.confirm_ingredient_delivery(current_setting('stock.order1')::uuid);
 select public.confirm_ingredient_delivery(current_setting('stock.order1')::uuid);
