@@ -171,3 +171,6 @@ PR 11 partial fulfilment continuation: per-part shipment observations, including
 
 ### Shipment claims continuation
 Part-specific buyer claims link to actual dispatched shipment. Damage and short-delivery claims on split orders require a part. Existing refund approval, exact transfer and independent receipt are reused; additional per-part pro-rata paid-order ceiling and existing overall credit ceiling prevent over-refunds. No automated payment, return pickup, actual received-weight adjustment or credit-note issuance. CI and signed-in staging remain required.
+
+### Advanced catalog continuation
+Category reviewers define bilingual typed attributes. Supplier editors set category-matched values, packaging SKU/mass/material/active state, and monotonic quantity price tiers. Exact gram conversion, tenant isolation and public eligible-only detail projection enforced. Public prices are indicative; negotiated RFQs remain authoritative. No variant-specific stock, automatic tier price locking, laboratory validation, B2C checkout or hosted migration claimed.
