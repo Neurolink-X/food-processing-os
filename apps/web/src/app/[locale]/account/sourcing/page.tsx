@@ -72,7 +72,7 @@ export default async function Sourcing({ params, searchParams }: {
   });
 
   return (
-    <main className="mx-auto grid max-w-4xl gap-6 px-6 py-12">
+    <main className="mx-auto grid max-w-4xl gap-6 px-6 py-12 fz-quote-workspace">
       <nav className="flex flex-wrap gap-4"><Link className="underline" href={`${root}/account`}>{copy.account}</Link>
         <Link className="underline" href={`${root}/harvest`}>{copy.browse}</Link><Link className="underline" href={`${root}/account/warehouses`}>{warehouseCopy[locale].title}</Link></nav>
       <header className="workspace-heading"><p className="journey-kicker">{locale==="hi"?"कृषि और व्यापार संचालन":"Agriculture & trade operations"}</p><h1 className="text-3xl font-semibold">{copy.workspace}</h1></header><nav className="detail-nav" aria-label={locale==="hi"?"व्यापार नेविगेशन":"Trade navigation"}><a href="#publish-harvest">{copy.publish}</a><a href="#collection-centres">{pickupCopy.centres}</a><a href="#trade-enquiries">{copy.enquiries}</a></nav>
