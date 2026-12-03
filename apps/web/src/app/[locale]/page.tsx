@@ -1,3 +1,4 @@
+import {IndustryVisual, hasIndustryVisual} from "../../components/industry-visual";
 import Link from "next/link";
 import {publicBusinessMode} from "../../server/modules/platform/mode-read";
 import type { Metadata } from "next";
@@ -26,13 +27,13 @@ export default async function Home({params}:{params:Promise<{locale:string}>}){
   {code:"08",icon:"M3 5h7l2 2 2-2h7v15h-7l-2 1-2-1H3zM12 7v14",title:t("Knowledge centre","ज्ञान केंद्र"),desc:t("Learn about processing, quality and food business.","प्रसंस्करण, गुणवत्ता और खाद्य व्यवसाय सीखें।"),path:"/learn",show:true}
  ].filter(s=>s.show);
  return <main className="site-shell public-page">
-  <section className="home-intro">
+  <section className={"home-intro"+(hasIndustryVisual("hero")?" has-photo":"")}><div>
    <p className="home-eyebrow">{t("Food commerce · manufacturing · sourcing","खाद्य व्यापार · निर्माण · सोर्सिंग")}</p>
    <h1 className="mt-3">{t("Build your food business. From source to shelf.","अपना खाद्य व्यवसाय बनाएँ। स्रोत से बाज़ार तक।")}</h1>
    <p className="mt-4 text-base sm:text-lg">{t("Discover ingredients, source food products, connect with manufacturers and manage your business in one place.","सामग्री खोजें, खाद्य उत्पाद खरीदें, निर्माताओं से जुड़ें और अपना व्यवसाय प्रबंधित करें।")}</p>
    {allows("ingredient_rfq")&&<form action={root+"/catalog"} method="get" className="home-search" role="search"><input className="account-input" name="q" type="search" maxLength={120} aria-label={t("Search ingredients","सामग्री खोजें")} placeholder={t("Search ingredients, e.g. turmeric or oats","सामग्री खोजें, जैसे हल्दी या ओट्स")}/><button className="language-link" type="submit">{t("Search","खोजें")}</button></form>}
    <div className="mt-5 flex flex-wrap gap-3"><Link className="language-link" href={root+"/account"}>{t("Open your workspace","अपना कार्यक्षेत्र खोलें")} →</Link><Link className="language-link hero-secondary" href={root+"/learn"}>{t("Food processing guide","खाद्य प्रसंस्करण मार्गदर्शिका")}</Link></div>
-  </section>
+  </div><IndustryVisual name="hero" locale={locale} hero/></section>
   <section className="home-section" aria-labelledby="explore-title"><div><p className="text-sm font-semibold text-[var(--accent)]">{t("Explore the platform","प्लेटफ़ॉर्म देखें")}</p><h2 id="explore-title">{t("Everything along the food supply chain","खाद्य आपूर्ति श्रृंखला की सेवाएँ")}</h2></div>
    <div className="home-grid">{sectors.map(s=><Link href={root+s.path} className="home-sector-card" key={s.code}><span className="sector-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={s.icon}/></svg></span><h3 className="font-semibold">{s.title}</h3><p className="text-sm text-[var(--muted)]">{s.desc}</p><span className="sector-cta">{t("Explore","देखें")} →</span></Link>)}</div>
   </section>

@@ -1,3 +1,4 @@
+import {IndustryVisual} from "../../../components/industry-visual";
 import Link from "next/link";
 import {labelStudioCopy} from "../../../locales/label-studio";
 import {publicBusinessMode} from "../../../server/modules/platform/mode-read";
@@ -12,7 +13,7 @@ export default async function Manufacturers({params}:{params:Promise<{locale:str
  const result=url&&key?await createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}}).rpc("manufacturer_directory"):null;
  const mode=await publicBusinessMode();
  const rows:{id:string;name:string;city:string;region:string}[]=result?.data??[];
- return <main className="site-shell public-page"><h1 className="text-3xl font-semibold">{c.directory}</h1><p>{c.eligibility}</p><details className="text-sm text-[var(--muted)]"><summary>{locale==="hi"?"डायरेक्टरी के बारे में":"About this directory"}</summary><p className="mt-2">{c.limit}</p></details>
+ return <main className="site-shell public-page"><h1 className="text-3xl font-semibold">{c.directory}</h1><IndustryVisual name="manufacturing" locale={locale}/><p>{c.eligibility}</p><details className="text-sm text-[var(--muted)]"><summary>{locale==="hi"?"डायरेक्टरी के बारे में":"About this directory"}</summary><p className="mt-2">{c.limit}</p></details>
  {!result||result.error?<section className="empty-panel" role="alert"><h2>{c.load}</h2><Link className="language-link" href={"/"+locale+"/manufacturers"}>{locale==="hi"?"फिर देखें":"Reload directory"}</Link></section>:rows.length?<ul className="grid gap-3 sm:grid-cols-2">{rows.map(row=><li key={row.id} className="grid gap-2 rounded-lg border border-[var(--border)] p-4"><h2 className="font-semibold">{row.name}</h2><p>{row.city}, {row.region}</p><Link className="underline" href={`/${locale}/account/manufacturing?maker=${row.id}`}>{c.request}</Link></li>)}</ul>:<section className="empty-panel"><span className="sector-symbol" aria-hidden="true">04</span><h2>{c.empty}</h2><p>{locale==="hi"?"योग्य निर्माताओं के प्रकाशित होने पर वे यहाँ दिखेंगे। अपनी निर्माण परियोजनाएँ कार्यक्षेत्र में प्रबंधित करें।":"Eligible manufacturers will appear here when published. Manage your manufacturing projects in your workspace."}</p><Link className="language-link home-primary" href={"/"+locale+"/account/manufacturing"}>{c.workspace}</Link></section>}
  {mode?.capabilities.includes("private_label")&&<Link className="language-link w-fit" href={`/${locale}/label-studio`}>{labelStudioCopy[locale].title}</Link>}
  {rows.length>0&&<Link className="language-link w-fit" href={`/${locale}/account/manufacturing`}>{c.workspace}</Link>}</main>;

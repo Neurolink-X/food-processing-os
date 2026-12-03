@@ -70,24 +70,25 @@ export default async function AccountPage({
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-3xl font-semibold">{copy.account}</h1>
-      <p className="mt-2 break-all">{data.user.email}</p>
-      <Link className="mt-4 block w-fit language-link" href={`${root}/shop`}>{locale==="hi"?"खाद्य दुकान":"Food shop"}</Link>
-      <Link className="mt-4 block w-fit language-link" href={`${root}/account/notifications`}>{locale==="hi"?"सूचना केंद्र":"Notification centre"}</Link>
-      {exportReviewAccess.data&&<Link className="mt-4 block w-fit underline" href={`${root}/account/export-review`}>{settlementCopy[locale].reviewTitle}</Link>}
-      {!controlAccess.error&&controlAccess.data&&Object.values(controlAccess.data).some(v=>v===true)&&<Link className="mt-4 block w-fit underline" href={`${root}/account/control`}>{locale==="hi"?"प्रशासन केंद्र":"Administration centre"}</Link>}
-      {modeAccess.data&&<Link className="mt-4 block w-fit underline" href={`${root}/account/platform`}>{modeCopy[locale].title}</Link>}
-      {reviewAccess.data && <Link className="mt-4 inline-block underline" href={`${root}/account/reviews`}>{businessCopy[locale].review}</Link>}
-      {reviewAccess.data && <Link className="mt-4 block w-fit underline" href={`${root}/account/evidence`}>{catalogCopy[locale].reviews}</Link>}
-      {reviewAccess.data && <Link className="mt-4 block w-fit underline" href={`${root}/account/master-catalog`}>{masterCopy[locale].admin}</Link>}
-      <Link className="mt-4 block w-fit underline" href={`${root}/account/rfqs`}>{procurementCopy[locale].requests}</Link>
-      <Link className="mt-4 block w-fit underline" href={`${root}/account/sourcing`}>{harvestCopy[locale].workspace}</Link>
-      <Link className="mt-4 block w-fit underline" href={`${root}/account/warehouses`}>{warehouseCopy[locale].title}</Link>
-      <Link className="mt-4 block w-fit underline" href={`${root}/account/manufacturing`}>{manufacturingCopy[locale].title}</Link>
-      <Link className="mt-4 block w-fit underline" href={`${root}/account/services`}>{servicesCopy[locale].title}</Link>
-      <Link className="mt-4 block w-fit underline" href={`${root}/account/research`}>{researchCopy[locale].title}</Link>
-      <Link className="mt-4 block w-fit underline" href={`${root}/account/analytics`}>{analyticsCopy[locale].title}</Link>
-      <Link className="mt-4 block w-fit underline" href={`${root}/account/billing`}>{billingCopy[locale].title}</Link>
+      <header className="workspace-heading"><p className="text-sm font-semibold text-[var(--accent)]">{locale==="hi"?"आपका कार्यक्षेत्र":"Your workspace"}</p><h1 className="text-3xl font-semibold">{copy.account}</h1><p className="mt-2 break-all text-[var(--muted)]">{data.user.email}</p></header>
+      <section className="mt-5"><h2 className="text-xl font-semibold">{locale==="hi"?"व्यवसाय संचालन":"Business operations"}</h2><nav className="workspace-shortcuts" aria-label={locale==="hi"?"व्यवसाय संचालन":"Business operations"}>
+      <Link className="workspace-link" href={`${root}/shop`}>{locale==="hi"?"खाद्य दुकान":"Food shop"}</Link>
+      <Link className="workspace-link" href={`${root}/account/notifications`}>{locale==="hi"?"सूचना केंद्र":"Notification centre"}</Link>
+      {exportReviewAccess.data&&<Link className="workspace-link" href={`${root}/account/export-review`}>{settlementCopy[locale].reviewTitle}</Link>}
+      {!controlAccess.error&&controlAccess.data&&Object.values(controlAccess.data).some(v=>v===true)&&<Link className="workspace-link" href={`${root}/account/control`}>{locale==="hi"?"प्रशासन केंद्र":"Administration centre"}</Link>}
+      {modeAccess.data&&<Link className="workspace-link" href={`${root}/account/platform`}>{modeCopy[locale].title}</Link>}
+      {reviewAccess.data && <Link className="workspace-link" href={`${root}/account/reviews`}>{businessCopy[locale].review}</Link>}
+      {reviewAccess.data && <Link className="workspace-link" href={`${root}/account/evidence`}>{catalogCopy[locale].reviews}</Link>}
+      {reviewAccess.data && <Link className="workspace-link" href={`${root}/account/master-catalog`}>{masterCopy[locale].admin}</Link>}
+      <Link className="workspace-link" href={`${root}/account/rfqs`}>{procurementCopy[locale].requests}</Link>
+      <Link className="workspace-link" href={`${root}/account/sourcing`}>{harvestCopy[locale].workspace}</Link>
+      <Link className="workspace-link" href={`${root}/account/warehouses`}>{warehouseCopy[locale].title}</Link>
+      <Link className="workspace-link" href={`${root}/account/manufacturing`}>{manufacturingCopy[locale].title}</Link>
+      <Link className="workspace-link" href={`${root}/account/services`}>{servicesCopy[locale].title}</Link>
+      <Link className="workspace-link" href={`${root}/account/research`}>{researchCopy[locale].title}</Link>
+      <Link className="workspace-link" href={`${root}/account/analytics`}>{analyticsCopy[locale].title}</Link>
+      <Link className="workspace-link" href={`${root}/account/billing`}>{billingCopy[locale].title}</Link>
+      </nav></section>
       {statusText && <p className="mt-4" role="status">{statusText}</p>}
       {invitationResult.error && <p className="mt-4" role="alert">{team.loadError}</p>}
       {inbox.length > 0 && (
