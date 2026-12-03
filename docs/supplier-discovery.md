@@ -41,7 +41,7 @@ The following references are included:
 | Food wholesale | udaan | https://udaan.com/ |
 | Food wholesale | METRO India | https://www.metro.co.in/ |
 
-IndiaMART category discovery and the Synthite company listing are linked separately. Google search links provide an additional buyer-initiated research path, not an API or a live supplier-feed integration. Official verification resources include FSSAI food business search, FSSAI laboratory listings and the APEDA exporter directory.
+IndiaMART and Google are research inputs only. Customer-facing marketplace/search-engine links are removed. Public businesses remain searchable within FoodZeno. Published business contact channels and official company websites are presented where supported by the source. No automatic external feed is implied. Official verification resources include FSSAI food business search, FSSAI laboratory listings and the APEDA exporter directory.
 
 ## Verification policy
 
@@ -59,3 +59,16 @@ Public source review is not independent verification of a business's ownership, 
 8. Check mobile Lighthouse and actual photo loading before claiming a measured performance score.
 
 The public directory is a curated, dated snapshot. Review the sources and update or remove stale entries before using the list as a procurement reference. No automatic crawler, data feed, approval or scheduled refresh is implied.
+
+## Additional source-backed businesses (2026-12-03)
+
+- Jain Farm Fresh: https://www.jainfarmfresh.com/contact and https://www.jainfarmfresh.com/products/dehydrated-vegetables
+- Paharpur 3P: https://paharpur3p.com/contact-us and https://www.paharpur3p.com/manufacturing/
+- Qoot Food: https://www.qoot.food/contract-manufacturing/ and https://www.qoot.food/contact/
+- CRN Foods: https://www.crnfoods.com/
+- Arjava Nutrition: https://www.indiamart.com/arjavanutrition/profile.html and https://9grams.in/pages/about-arjava-nutrition (internal provenance)
+- Vimta Labs: https://vimta.com/industries/food/food-testing/
+- AllFresh: https://allfreshsupply.com/
+- Hyperpure: https://www.eternal.com/our-businesses/hyperpure/ and https://www.hyperpure.com/
+
+Contact information is published only when backed by a business source. Current stock and willingness to transact remain unconfirmed.
