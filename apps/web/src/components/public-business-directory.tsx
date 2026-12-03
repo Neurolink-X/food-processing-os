@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {publicBusinessMode} from "../server/modules/platform/mode-read";
 import {enabledDiscoveryOptions} from "../lib/discovery-options";
-import {businessSourceLinks,searchPublicBusinesses} from "../lib/discovery-search";
+import {businessContact,searchPublicBusinesses} from "../lib/discovery-search";
 import type {DiscoverySector,PublicBusiness} from "../lib/discovery-types";
 
 type Locale = "en" | "hi";
@@ -14,6 +14,7 @@ type Props = {
 
 function BusinessCard({locale,item}:{locale:Locale;item:PublicBusiness}) {
   const t=(en:string,hi:string)=>locale==="hi"?hi:en;
+  const contact=businessContact(item);
   return (
     <article className="fz-business-card">
       <div className="fz-business-card-top">
@@ -24,14 +25,13 @@ function BusinessCard({locale,item}:{locale:Locale;item:PublicBusiness}) {
         </div>
       </div>
       <p>{item.summary[locale]}</p>
-      <span className="fz-source-label">{t("Public business reference","सार्वजनिक व्यवसाय जानकारी")}</span>
+      <span className="fz-source-label">{t("Business listing · confirm availability","व्यवसाय जानकारी · उपलब्धता पूछें")}</span>
       <div className="fz-business-actions">
         <Link className="fz-outline-button" href={"/"+locale+"/businesses/"+item.id}>
           {t("View business","व्यवसाय देखें")}
         </Link>
-        <a className="fz-text-link" href={item.contactUrl??item.sourceUrl} rel="noopener noreferrer" target="_blank">
-          {t("Official website","आधिकारिक वेबसाइट")} ↗
-        </a>
+        {contact.phone&&<a className="fz-text-link" href={"tel:"+contact.phone}>{t("Call","कॉल")}</a>}
+        {contact.email&&<a className="fz-text-link" href={"mailto:"+contact.email}>{t("Email","ईमेल")}</a>}
       </div>
     </article>
   );
@@ -59,13 +59,7 @@ export async function PublicBusinessDirectory({locale,sector,query="",limit=6}:P
       <div className="fz-business-grid">
         {shown.map(item=><BusinessCard key={item.id} locale={locale} item={item}/>)}
       </div>
-      <div className="fz-source-links">
-        <h3>{t("More places to search and check credentials","खोज और प्रमाण जाँचने के अन्य स्रोत")}</h3>
-        {businessSourceLinks(sector).map(source=>(
-          <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">{source.name} ↗</a>
-        ))}
-        <a href={"https://www.google.com/search?"+new URLSearchParams({q:(query||sector)+" food business supplier India"})} target="_blank" rel="noopener noreferrer">{t("Search Google","Google पर खोजें")} ↗</a>
-      </div>
+      {matches.length>limit&&<Link className="fz-outline-button" href={"/"+locale+"/quote?"+new URLSearchParams({kind:sector,q:query})}>{t("See all matching businesses","सभी मिलते व्यवसाय देखें")} ↗</Link>}
     </section>
   );
 }
