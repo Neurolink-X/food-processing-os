@@ -7,7 +7,7 @@ import { identityClient } from "../identity/client";
 const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
 export async function changeFulfilment(
-  locale: string, request: string, order: string, command: "report" | "review" | "dispatch" | "receive" | "observation" | "upi" | "commission-accept", body: FormData,
+  locale: string, request: string, order: string, command: "report" | "review" | "dispatch" | "receive" | "observation" | "upi" | "commission-accept" | "dispatch-part" | "receive-part", body: FormData,
 ) {
   const root = isLocale(locale) ? `/${locale}` : "/en";
   if (!uuid.test(request) || !uuid.test(order)) redirect(`${root}/account/rfqs`);
@@ -35,6 +35,18 @@ export async function changeFulfilment(
         target_report: field("report"), decision: field("decision"), observed_credit: field("credit") || null, note: field("note"),
       });
       break;
+    case "dispatch-part": {
+      const key=field("key"),amount=field("amount");
+      if(!uuid.test(key)||!/^\d{1,9}(?:\.\d{1,3})?$/.test(amount))redirect(route+"&fulfilment=error");
+      result=await client.rpc("dispatch_ingredient_part",{target_order:order,part_key:key,amount,carrier_name:field("carrier"),tracking_code:field("tracking")});
+      break;
+    }
+    case "receive-part": {
+      const key=field("key");
+      if(!uuid.test(key))redirect(route+"&fulfilment=error");
+      result=await client.rpc("receive_ingredient_part",{part_key:key});
+      break;
+    }
     case "dispatch":
       result = await client.rpc("dispatch_ingredient_order", {
         target_order: order, carrier_name: field("carrier"), tracking_code: field("tracking"),
