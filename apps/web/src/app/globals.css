@@ -537,3 +537,15 @@ body:not(:has(.workspace-shell)) .directory-masthead h1{font-family:Georgia,"Tim
 .inbox-item{display:grid;gap:.5rem;border:1px solid var(--border);border-radius:.7rem;background:var(--surface);padding:1rem;min-width:0}.inbox-unread{border-inline-start:3px solid var(--accent)}.quality-reading{padding:.65rem .8rem;background:var(--canvas);border-radius:.5rem;font-size:.88rem}.site-content h2[id]{scroll-margin-top:12rem}
 
 .negotiated-checkout{display:grid;gap:1rem;align-items:start}.checkout-options{min-width:0}.checkout-summary{display:grid;gap:.8rem;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:.85rem}.checkout-summary button{width:100%}.checkout-options label:has(input:checked){border-color:var(--accent);background:var(--selected)}@media(min-width:75rem){.negotiated-checkout{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.negotiated-checkout>.checkout-summary{position:sticky;top:10rem}}
+
+/* Corrections from 390px browser evidence, 2026-12-03. */
+@media(max-width:47.99rem){
+ .intent-quick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;gap:.75rem}
+ .intent-quick::-webkit-scrollbar{display:none}
+ .intent-quick a{flex:none;white-space:nowrap;min-height:44px}
+ .studio-layout{grid-template-areas:"canvas" "controls" "properties"}
+ .studio-canvas{padding:.85rem}
+ .studio-canvas svg{width:min(100%,240px)}
+ .studio-panel{border-top:1px solid var(--border)}
+ .studio-toolbar .language-link{font-size:.8rem;padding-inline:.65rem}
+}
