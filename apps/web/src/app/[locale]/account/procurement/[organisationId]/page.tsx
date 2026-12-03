@@ -31,7 +31,8 @@ export default async function Procurement({params,searchParams}:{params:Promise<
  const failed=Boolean(summary.error||!data||approvals.error||saved.error||requests.error||quoteRows.some(x=>x.q.error));
  const rows=(approvals.data??[]) as Approval[];
  const wait=t("Saving…","सहेज रहे हैं…");
- const approvalLabel=(value:string)=>({pending:t("Pending","लंबित"),approved:t("Approved","स्वीकृत"),rejected:t("Rejected","अस्वीकृत")}[value]??value);
+ const approvalLabels:Record<string,string>={pending:t("Pending","लंबित"),approved:t("Approved","स्वीकृत"),rejected:t("Rejected","अस्वीकृत")};
+ const approvalLabel=(value:string)=>approvalLabels[value]??value;
  return <main className="mx-auto grid max-w-5xl gap-6 px-4 py-8 sm:px-6">
   <Link href={root+"/dashboard/"+org} className="underline">{t("Back to dashboard","डैशबोर्ड पर लौटें")}</Link>
   <header><h1 className="text-3xl font-semibold">{t("Procurement controls","खरीद नियंत्रण")}</h1><p className="mt-2">{t("Independent quote approval and monthly INR purchase commitments. Not a cash or accounting balance.","स्वतंत्र कोटेशन स्वीकृति और मासिक खरीद प्रतिबद्धता। यह नकद या लेखा शेष नहीं है।")}</p></header>
