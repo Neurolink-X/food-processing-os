@@ -7,6 +7,7 @@ import {discoverPartners,type PartnerResults} from "../../../server/modules/plat
 import {enabledDiscoveryOptions,directoryHref} from "../../../lib/discovery-options";
 import {cleanSearch} from "../../../lib/discovery-search";
 import {IndustryVisual,type IndustryVisualName} from "../../../components/industry-visual";
+import {RequirementsBuilder} from "../../../components/requirements-builder";
 import {PublicBusinessDirectory} from "../../../components/public-business-directory";
 import type {DiscoverySector} from "../../../lib/discovery-types";
 
@@ -132,6 +133,7 @@ export default async function QuotePage({params,searchParams}:{params:Promise<{l
           </section>
           <RegisteredResults locale={locale} sector={selected.key} term={term} result={result}/>
           <PublicBusinessDirectory locale={locale} sector={selected.key} query={term} limit={12}/>
+          <RequirementsBuilder key={selected.key} locale={locale} sector={selected.key}/>
           <section className="fz-quote-panel fz-quote-steps" aria-labelledby="quote-next">
             <h2 id="quote-next">{t("How it works","यह कैसे काम करता है")}</h2>
             <ol>
