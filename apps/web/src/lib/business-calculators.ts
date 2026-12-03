@@ -1,5 +1,5 @@
 // Decimal input, exact rational arithmetic, rounded only at the display boundary.
-export type Calculator = "drying" | "landed" | "breakEven" | "capacity" | "payback" | "workingCapital";
+export type Calculator = "drying" | "landed" | "breakEven" | "capacity" | "payback" | "workingCapital" | "rawRequirement" | "packagingCost" | "labourEnergy" | "channelPricing" | "exportPricing" | "roi";
 export const calculators = {
   drying: ["raw", "initialMoisture", "finalMoisture", "dryLoss"],
   landed: ["quantity", "unitCost", "packaging", "freight", "duty", "other"],
@@ -7,6 +7,12 @@ export const calculators = {
   capacity: ["rate", "hours", "days", "utilisation", "yield"],
   payback: ["investment", "monthlyInflow", "monthlyOutflow"],
   workingCapital: ["inventory", "receivables", "payables", "cashBuffer"],
+  rawRequirement: ["targetOutput", "yield"],
+  packagingCost: ["quantity", "packWeight", "packCost", "sparePercent", "setup"],
+  labourEnergy: ["workers", "hours", "hourlyWage", "energyKwh", "energyRate", "fuel"],
+  channelPricing: ["unitCost", "producerMargin", "distributorMargin", "retailerMargin"],
+  exportPricing: ["quantity", "unitCost", "packaging", "freight", "duty", "other", "targetMargin", "fxRate"],
+  roi: ["investment", "annualRevenue", "annualCosts", "annualTax"],
 } as const;
 type Field = typeof calculators[Calculator][number];
 type Values = Partial<Record<Field, string>>;
@@ -24,7 +30,7 @@ function decimal(n: bigint): string {
   const absolute = n < 0n ? -n : n;
   return (n < 0n ? "-" : "") + absolute/scale + "." + (absolute%scale).toString().padStart(2,"0");
 }
-export type Metric = {key:string; value:string | null; unit:"kg"|"money"|"percent"|"units"|"months"};
+export type Metric = {key:string; value:string | null; unit:"kg"|"money"|"percent"|"units"|"months"|"foreign"};
 const metric = (key:string, n:bigint|null, unit:Metric["unit"]):Metric => ({key,value:n===null?null:decimal(n),unit});
 export function calculateBusiness(kind: Calculator, fields: Values): Metric[] | null {
   const values = new Map<Field,bigint>();
@@ -45,9 +51,9 @@ export function calculateBusiness(kind: Calculator, fields: Values): Metric[] | 
     }
     case "landed": {
       const q=v("quantity"); if(q<=0n)return null;
-      const goods=div(q*v("unitCost"),scale);
-      const total=goods+v("packaging")+v("freight")+v("duty")+v("other");
-      return [metric("goods",goods,"money"),metric("total",total,"money"),metric("landedPerKg",div(total*scale,q),"money")];
+      const goods=q*v("unitCost");
+      const exactTotal=goods+(v("packaging")+v("freight")+v("duty")+v("other"))*scale;
+      return [metric("goods",div(goods,scale),"money"),metric("total",div(exactTotal,scale),"money"),metric("landedPerKg",div(exactTotal,q),"money")];
     }
     case "breakEven": {
       const price=v("salePrice"), variable=v("variableCost"), fixed=v("fixedCost"), units=v("plannedUnits");
@@ -67,6 +73,44 @@ export function calculateBusiness(kind: Calculator, fields: Values): Metric[] | 
       const investment=v("investment"),net=v("monthlyInflow")-v("monthlyOutflow");
       if(investment<=0n)return null;
       return [metric("netCash",net,"money"),metric("paybackMonths",net>0n?div(investment*scale,net):null,"months")];
+    }
+    case "rawRequirement": {
+      const target=v("targetOutput"), y=v("yield");
+      if(target<=0n||y<=0n||y>pct)return null;
+      const required=(target*pct+y-1n)/y;
+      return [metric("rawNeeded",required,"kg"),metric("expectedLoss",required-target,"kg")];
+    }
+    case "packagingCost": {
+      const q=v("quantity"),size=v("packWeight"),spare=v("sparePercent");
+      if(q<=0n||size<=0n||spare>pct)return null;
+      const units=(q+size-1n)/size;
+      const purchase=(units*(pct+spare)+pct-1n)/pct;
+      return [metric("packUnits",units*scale,"units"),metric("purchaseUnits",purchase*scale,"units"),metric("packTotal",purchase*v("packCost")+v("setup"),"money")];
+    }
+    case "labourEnergy": {
+      const workers=v("workers");if(workers%scale!==0n||v("hours")>2400n)return null;
+      const labour=workers*v("hours")*v("hourlyWage");
+      const electricity=v("energyKwh")*v("energyRate")*scale;
+      return [metric("labourTotal",div(labour,scale*scale),"money"),metric("energyTotal",div(electricity,scale*scale),"money"),metric("total",div(labour+electricity+v("fuel")*scale*scale,scale*scale),"money")];
+    }
+    case "channelPricing": {
+      const margins=[v("producerMargin"),v("distributorMargin"),v("retailerMargin")];
+      if(v("unitCost")<=0n||margins.some(m=>m>=pct))return null;
+      let n=v("unitCost"),d=1n;
+      const prices=margins.map(m=>{n*=pct;d*=pct-m;return (n+d-1n)/d;});
+      return [metric("wholesalePrice",prices[0],"money"),metric("distributorPrice",prices[1],"money"),metric("retailPrice",prices[2],"money")];
+    }
+    case "exportPricing": {
+      const q=v("quantity"),margin=v("targetMargin"),fx=v("fxRate");
+      if(q<=0n||margin>=pct||fx<=0n)return null;
+      const total=q*v("unitCost")+(v("packaging")+v("freight")+v("duty")+v("other"))*scale;
+      const n=total*pct,d=scale*(pct-margin);
+      return [metric("total",div(total,scale),"money"),metric("exportTotal", (n+d-1n)/d,"money"),metric("exportPerKg", (n*scale+d*q-1n)/(d*q),"money"),metric("foreignTotal",(n*scale+d*fx-1n)/(d*fx),"foreign")];
+    }
+    case "roi": {
+      const investment=v("investment"),net=v("annualRevenue")-v("annualCosts")-v("annualTax");
+      if(investment<=0n)return null;
+      return [metric("annualNet",net,"money"),metric("annualRoi",div(net*pct,investment),"percent")];
     }
     case "workingCapital":
       return [metric("workingCapitalResult",v("inventory")+v("receivables")-v("payables"),"money"),metric("fundingEstimate",v("inventory")+v("receivables")-v("payables")+v("cashBuffer"),"money")];

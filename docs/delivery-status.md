@@ -36,3 +36,6 @@ Added six local, bilingual calculators: drying mass balance, landed cost, contri
 
 ### Buyer recall acknowledgement (requirements 16, 17, 39)
 Hosted migration applied to Food Processing OS. Buyer owner/manager can acknowledge an affected order notice once; exact retries return the original time, supplier sees the acknowledgement, and recall hold stays in place. Bilingual UI and SQL regression added. Signed-in browser, outbound recall delivery, recall remediation and resolution still pending. Hosted rollback traceability regression passed, including buyer-only acknowledgement, exact retries, changed-note rejection, unaffected-order rejection, tenant isolation and persistent recall hold. CI and signed-in browser verification remain release gates.
+
+### Calculator expansion and regression repair (requirement 26)
+Added raw requirement, packaging, labour/energy, channel pricing, export pricing and annual ROI; three explicit comparison scenarios in page memory. Fixed original calculator stale result and scoped its desktop/mobile regression to the correct main region after duplicate field labels caused CI failure. Corrected landed-cost intermediate rounding. Tests added; latest CI not yet verified. Scenario persistence, live source integrations and independent commercial validation remain pending.

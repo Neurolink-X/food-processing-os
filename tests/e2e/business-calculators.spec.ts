@@ -29,3 +29,32 @@ test("English and Hindi business calculator renders and clears stale result",asy
  await page.goto("/hi/processing-cost");
  await expect(page.getByRole("heading",{name:"व्यवसाय योजना कैलकुलेटर"})).toBeVisible();
 });
+
+test("raw requirement, packaging, costs and channel margins",()=>{
+ expect(values(calculateBusiness("rawRequirement",{targetOutput:"100",yield:"30"}))).toEqual({rawNeeded:"333.34",expectedLoss:"233.34"});
+ expect(values(calculateBusiness("packagingCost",{quantity:"10.1",packWeight:"0.25",packCost:"2",sparePercent:"5",setup:"20"}))).toEqual({packUnits:"41.00",purchaseUnits:"44.00",packTotal:"108.00"});
+ expect(values(calculateBusiness("labourEnergy",{workers:"4",hours:"8",hourlyWage:"100",energyKwh:"25",energyRate:"8",fuel:"300"}))).toEqual({labourTotal:"3200.00",energyTotal:"200.00",total:"3700.00"});
+ expect(values(calculateBusiness("channelPricing",{unitCost:"60",producerMargin:"25",distributorMargin:"20",retailerMargin:"20"}))).toEqual({wholesalePrice:"80.00",distributorPrice:"100.00",retailPrice:"125.00"});
+ expect(calculateBusiness("channelPricing",{unitCost:"60",producerMargin:"100",distributorMargin:"20",retailerMargin:"20"})).toBeNull();
+});
+test("export and ROI use explicit assumptions; small landed quantities preserve precision",()=>{
+ expect(values(calculateBusiness("exportPricing",{quantity:"10",unitCost:"60",packaging:"100",freight:"100",duty:"0",other:"0",targetMargin:"20",fxRate:"80"}))).toEqual({total:"800.00",exportTotal:"1000.00",exportPerKg:"100.00",foreignTotal:"12.50"});
+ expect(values(calculateBusiness("roi",{investment:"10000",annualRevenue:"8000",annualCosts:"5000",annualTax:"500"}))).toEqual({annualNet:"2500.00",annualRoi:"25.00"});
+ expect(values(calculateBusiness("landed",{quantity:"0.01",unitCost:"0.49",packaging:"0",freight:"0",duty:"0",other:"0"})).landedPerKg).toBe("0.49");
+});
+test("compare and clear two scenarios without stale current output",async({page})=>{
+ await page.goto("/en/processing-cost");
+ const card=page.getByRole("heading",{name:"Raw material requirement"}).locator("..");
+ await card.getByLabel("Target finished output (kg)").fill("100");
+ await card.getByLabel("Saleable yield (%)").fill("25");
+ await card.getByRole("button",{name:"Calculate",exact:true}).click();
+ await card.getByRole("button",{name:"Save comparison scenario"}).click();
+ await card.getByLabel("Saleable yield (%)").fill("50");
+ await card.getByRole("button",{name:"Calculate",exact:true}).click();
+ await card.getByRole("combobox").selectOption("2");
+ await card.getByRole("button",{name:"Save comparison scenario"}).click();
+ await expect(card.getByRole("heading",{name:"Realistic",exact:true})).toBeVisible();
+ await expect(card.getByRole("heading",{name:"Optimistic",exact:true})).toBeVisible();
+ await card.getByRole("button",{name:"Clear comparison"}).click();
+ await expect(card.getByRole("heading",{name:"Realistic",exact:true})).toHaveCount(0);
+});

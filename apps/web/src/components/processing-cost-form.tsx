@@ -31,7 +31,7 @@ export function ProcessingCostForm({ locale }: { locale: Locale }) {
     <main className="mx-auto grid max-w-3xl gap-5 px-6 py-12">
       <h1 className="text-3xl font-semibold">{copy.title}</h1>
       <p>{copy.intro}</p>
-      <form method="post" onSubmit={calculate} className="grid gap-4 rounded-lg border border-[var(--border)] p-4 sm:grid-cols-2">
+      <form method="post" onSubmit={calculate} onChange={()=>setResult(undefined)} className="grid gap-4 rounded-lg border border-[var(--border)] p-4 sm:grid-cols-2">
         {costFields.map((field) => (
           <label className="grid gap-2" key={field}>{copy[field]}
             <input className="account-input" name={field} type="number" step="0.01" min={minimum[field]}
