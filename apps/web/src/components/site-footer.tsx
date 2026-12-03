@@ -12,9 +12,9 @@ export function SiteFooter({locale,capabilities=[]}:{locale:"en"|"hi";capabiliti
   {path:"/services?kind=packaging",label:t("Packaging","पैकेजिंग"),show:allows("packaging")},
   {path:"/learn",label:t("Knowledge centre","ज्ञान केंद्र"),show:true}
  ].filter(l=>l.show);
- return <footer className="site-footer"><div className="site-shell grid gap-6 py-8">
+ return <footer className="site-footer editorial-footer"><div className="site-shell grid gap-6 py-8">
   <div className="footer-cta"><div><h2 className="text-xl font-bold">{t("Your next food business starts here","अपना खाद्य व्यवसाय यहाँ शुरू करें")}</h2><p className="footer-description text-sm">{t("Source, sell, manufacture and manage your operations.","सोर्सिंग, बिक्री, निर्माण और संचालन प्रबंधन।")}</p></div><Link href={root+"/account"} className="language-link">{t("Open workspace","कार्यक्षेत्र खोलें")} →</Link></div>
-  <div className="footer-grid"><div><Link href={root} className="text-lg font-bold">Food Processing OS</Link><p className="mt-2 max-w-xs text-sm footer-description">{t("From farm sourcing and food commerce to manufacturing and quality services.","कृषि सोर्सिंग, खाद्य व्यापार, निर्माण और गुणवत्ता सेवाएँ।")}</p></div>
+  <div className="footer-grid"><div><Link href={root} className="editorial-footer-brand">Food Processing OS</Link><p className="mt-2 max-w-xs text-sm footer-description">{t("From farm sourcing and food commerce to manufacturing and quality services.","कृषि सोर्सिंग, खाद्य व्यापार, निर्माण और गुणवत्ता सेवाएँ।")}</p></div>
    <nav aria-label={t("Platform links","प्लेटफ़ॉर्म लिंक")} className="text-sm"><p className="font-semibold mb-2">{t("Explore","देखें")}</p>{links.map(l=><Link key={l.path} href={root+l.path}>{l.label}</Link>)}</nav>
    <nav aria-label={t("Account links","खाता लिंक")} className="text-sm"><p className="font-semibold mb-2">{t("Your business","आपका व्यवसाय")}</p><Link href={root+"/account"}>{t("Account and workspaces","खाता और कार्यक्षेत्र")}</Link>{allows("private_label")&&<Link href={root+"/label-studio"}>{t("Private label studio","प्राइवेट लेबल स्टूडियो")}</Link>}<Link href={root+"/processing-cost"}>{t("Business calculators","व्यवसाय कैलकुलेटर")}</Link><Link href={root}>{t("Home","होम")}</Link></nav>
   </div><InstallApp locale={locale}/>

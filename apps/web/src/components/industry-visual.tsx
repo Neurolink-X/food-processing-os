@@ -4,13 +4,18 @@ import {join} from "node:path";
 import Image from "next/image";
 type Name="hero"|"shop"|"sourcing"|"manufacturing"|"laboratory";
 const imagePath=(name:Name)=>"/visuals/realistic/"+name+".webp";
-export function hasIndustryVisual(name:Name){
- return existsSync(join(process.cwd(),"public",imagePath(name)))||existsSync(join(process.cwd(),"apps/web/public",imagePath(name)));
-}
+const photos:Partial<Record<Name,{id:string;credit:string;source:string}>>={
+ hero:{id:"photo-1760445530338-d5cb6c5b2e74",credit:"Ahmet Koç",source:"https://unsplash.com/photos/ewXGkFeh2FI"},
+ shop:{id:"photo-1760445530338-d5cb6c5b2e74",credit:"Ahmet Koç",source:"https://unsplash.com/photos/ewXGkFeh2FI"},
+ manufacturing:{id:"photo-1774887810190-5de1cc9cb06e",credit:"Adrien Olichon",source:"https://unsplash.com/photos/_iB2Ou3hca4"},
+};
+const local=(name:Name)=>existsSync(join(process.cwd(),"public",imagePath(name)))||existsSync(join(process.cwd(),"apps/web/public",imagePath(name)));
+export function hasIndustryVisual(name:Name){return local(name)||Boolean(photos[name]);}
 export function IndustryVisual({name,locale,hero=false}:{name:Name;locale:"en"|"hi";hero?:boolean}){
- if(!hasIndustryVisual(name))return null;
- return <figure className={hero?"hero-visual":"section-visual"}>
-  <Image src={imagePath(name)} width={hero?1120:800} height={hero?630:450} sizes={hero?"(min-width: 1024px) 45vw, 100vw":"(min-width: 1024px) 70vw, 100vw"} alt="" className={hero?"hero-photo":"section-photo"} unoptimized loading={hero?"eager":"lazy"} fetchPriority={hero?"high":"auto"}/>
-  <figcaption>{locale==="hi"?"AI-निर्मित सांकेतिक दृश्य; वास्तविक आपूर्तिकर्ता या सुविधा नहीं।":"AI-generated illustrative scene; not an actual supplier or facility."}</figcaption>
+ const isLocal=local(name),photo=photos[name];if(!isLocal&&!photo)return null;
+ const src=isLocal?imagePath(name):"https://images.unsplash.com/"+photo!.id+"?auto=format&fit=crop&w="+(hero?1100:800)+"&q=72";
+ return <figure className={hero?"hero-visual editorial-visual":"section-visual"}>
+  <Image src={src} width={hero?1120:800} height={hero?630:450} sizes={hero?"(min-width: 768px) 46vw, 100vw":"(min-width: 1024px) 48vw, 100vw"} alt="" className={hero?"hero-photo":"section-photo"} unoptimized loading={hero?"eager":"lazy"} fetchPriority={hero?"high":"auto"} referrerPolicy="no-referrer"/>
+  <figcaption>{isLocal?(locale==="hi"?"AI-निर्मित सांकेतिक दृश्य।":"AI-generated editorial scene."):<><a href={photo!.source} rel="noreferrer">{photo!.credit} / Unsplash</a> · {locale==="hi"?"सांकेतिक दृश्य, वास्तविक विक्रेता नहीं।":"Illustrative photography; not a listed supplier."}</>}</figcaption>
  </figure>;
 }
