@@ -64,6 +64,7 @@ export async function PublicBusinessDirectory({locale,sector,query="",limit=6}:P
         {businessSourceLinks(sector).map(source=>(
           <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">{source.name} ↗</a>
         ))}
+        <a href={"https://www.google.com/search?"+new URLSearchParams({q:(query||sector)+" food business supplier India"})} target="_blank" rel="noopener noreferrer">{t("Search Google","Google पर खोजें")} ↗</a>
       </div>
     </section>
   );
