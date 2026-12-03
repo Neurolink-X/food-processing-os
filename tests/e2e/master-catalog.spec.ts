@@ -1,6 +1,8 @@
 import {expect,test} from "@playwright/test";
 test("canonical catalogue is discoverable in English and Hindi; admin is protected",async({page,request})=>{
- await page.goto("/en");await page.getByRole("link",{name:"Master ingredient catalogue",exact:true}).click();
+ await page.goto("/en");
+  const menu=page.getByRole("button",{name:"Menu",exact:true});
+  if(await menu.isVisible())await menu.click();await page.getByRole("link",{name:"Master ingredient catalogue",exact:true}).click();
  await expect(page.getByRole("heading",{name:"Master ingredient catalogue"})).toBeVisible();
  await page.getByRole("searchbox").fill("fruit");await page.getByRole("button",{name:"Search",exact:true}).click();
  await expect(page).toHaveURL(/q=fruit/);

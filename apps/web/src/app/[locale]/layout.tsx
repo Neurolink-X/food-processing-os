@@ -1,3 +1,4 @@
+import {SiteFooter} from "../../components/site-footer";
 import {servicesCopy} from "../../locales/industry-services";
 import {publicBusinessMode} from "../../server/modules/platform/mode-read";
 import {modeCopy} from "../../locales/business-modes";
@@ -9,7 +10,7 @@ import type { Metadata, Viewport } from "next";
 import { MobileExperience } from "../../components/mobile-experience";
 import { siteOrigin } from "../../lib/site-origin";
 export const viewport: Viewport = { themeColor: "#214d32" };
-import Link from "next/link";
+import {SiteNavigation} from "../../components/site-navigation";
 import { notFound } from "next/navigation";
 import { identityCopy } from "../../locales/identity";
 import { isLocale, locales, messages } from "../../locales/messages";
@@ -48,26 +49,17 @@ export default async function LocaleLayout({
     <html lang={locale}>
       <body>
         <MobileExperience locale={locale}/>
-        <header className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-6">
-          <Link className="font-bold tracking-tight" href={`/${locale}`}>{messages[locale].brand}</Link>
-          {allows("agriculture","trade")&&<Link className="underline" href={`/${locale}/harvest`}>{harvestCopy[locale].harvest}</Link>}
-          {allows("ingredient_rfq")&&<Link className="underline" href={`/${locale}/ingredients`}>{catalogCopy[locale].ingredients}</Link>}
-          {allows("ingredient_rfq")&&<Link className="underline" href={`/${locale}/catalog`}>{masterCopy[locale].title}</Link>}
-          {allows("contract","private_label")&&<Link className="underline" href={`/${locale}/manufacturers`}>{manufacturingCopy[locale].directory}</Link>}
-          {allows("laboratory")&&<Link className="underline" href={`/${locale}/services?kind=laboratory`}>{servicesCopy[locale].lab}</Link>}
-          {allows("packaging")&&<Link className="underline" href={`/${locale}/services?kind=packaging`}>{servicesCopy[locale].packaging}</Link>}
-          <Link className="underline" href={`/${locale}/account`}>{identityCopy[locale].account}</Link>
-          <nav aria-label={messages[locale].languages} className="flex flex-wrap gap-2">
-            <Link className="language-link" href="/en" lang="en" hrefLang="en" aria-current={locale === "en" ? "page" : undefined}>
-              English
-            </Link>
-            <Link className="language-link" href="/hi" lang="hi" hrefLang="hi" aria-current={locale === "hi" ? "page" : undefined}>
-              हिन्दी
-            </Link>
-          </nav>
-        </header>
+        <SiteNavigation locale={locale} brand={messages[locale].brand} account={identityCopy[locale].account} language={messages[locale].languages} entries={[
+          ...(allows("agriculture","trade")?[{href:`/${locale}/harvest`,label:harvestCopy[locale].harvest}]:[]),
+          ...(allows("ingredient_rfq")?[{href:`/${locale}/ingredients`,label:catalogCopy[locale].ingredients},{href:`/${locale}/catalog`,label:masterCopy[locale].title}]:[]),
+          ...(allows("contract","private_label")?[{href:`/${locale}/manufacturers`,label:manufacturingCopy[locale].directory}]:[]),
+          ...(allows("laboratory")?[{href:`/${locale}/services?kind=laboratory`,label:servicesCopy[locale].lab}]:[]),
+          ...(allows("packaging")?[{href:`/${locale}/services?kind=packaging`,label:servicesCopy[locale].packaging}]:[]),
+          {href:`/${locale}/learn`,label:locale==="hi"?"ज्ञान केंद्र":"Knowledge"}
+        ]}/>
         {mode&&<div className="mx-auto max-w-5xl px-6 text-xs text-[var(--muted)]">{modeCopy[locale].active}: {modeCopy[locale].names[mode.mode]}</div>}
         {children}
+        <SiteFooter locale={locale}/>
       </body>
     </html>
   );

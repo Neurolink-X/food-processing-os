@@ -39,3 +39,16 @@ test("offline navigation cannot claim transaction success",async({page,context})
   await expect(page.getByRole("main")).toContainText("not confirmed offline");
  } finally {await context.setOffline(false);}
 });
+
+test("footer install prompt hides after confirmed installation and allows a new prompt",async({page})=>{
+ await page.goto("/en");
+ const footer=page.getByRole("contentinfo");
+ await expect(footer).toBeVisible();
+ await page.evaluate(()=>{const event=new Event("beforeinstallprompt",{cancelable:true});Object.defineProperties(event,{prompt:{value:async()=>{}},userChoice:{value:Promise.resolve({outcome:"accepted",platform:"web"})}});window.dispatchEvent(event);});
+ await expect(footer.getByRole("button",{name:"Install app",exact:true})).toBeVisible();
+ await footer.getByRole("button",{name:"Install app",exact:true}).click();
+ await page.evaluate(()=>window.dispatchEvent(new Event("appinstalled")));
+ await expect(footer.getByRole("region",{name:"App installation"})).toHaveCount(0);
+ await page.evaluate(()=>{const event=new Event("beforeinstallprompt",{cancelable:true});Object.defineProperties(event,{prompt:{value:async()=>{}},userChoice:{value:Promise.resolve({outcome:"dismissed",platform:"web"})}});window.dispatchEvent(event);});
+ await expect(footer.getByRole("button",{name:"Install app",exact:true})).toBeVisible();
+});

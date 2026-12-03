@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("account requires identity configuration and offers a localized sign-in route", async ({ page }) => {
   await page.goto("/hi");
-  await page.getByRole("link", { name: "खाता" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "खाता", exact:true }).click();
   await expect(page).toHaveURL(/\/hi\/auth\/login(?:\?status=unavailable)?$/);
   await expect(page.getByRole("heading", { name: "साइन इन करें" })).toBeVisible();
 });

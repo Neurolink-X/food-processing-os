@@ -21,7 +21,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <p className="mt-5 max-w-xl text-lg leading-relaxed">{copy.description}</p>
       <p className="mt-8 text-sm font-medium text-[var(--muted)]">{copy.status}</p>
     <Link href={"/"+locale+"/learn"} className="mt-6 inline-block underline">{locale==="hi"?"खाद्य प्रसंस्करण मार्गदर्शिका":"Food processing guide"}</Link>
-      <p className="mt-5 text-sm">{locale==="hi"?"ऐप इंस्टॉल करने के लिए ब्राउज़र का Install विकल्प या iOS Safari में Share → Add to Home Screen चुनें।":"To install, use your browser’s Install option, or on iOS Safari choose Share → Add to Home Screen."}</p>
+
     </main>
   );
 }
