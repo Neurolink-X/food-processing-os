@@ -520,3 +520,5 @@ body:not(:has(.workspace-shell)) .directory-masthead h1{font-family:Georgia,"Tim
 .project-facts strong{font-weight:700;overflow-wrap:anywhere}
 @media(min-width:75rem){.commercial-panel{position:sticky;top:9rem}}
 .site-content :where(section,aside)[id]{scroll-margin-top:12rem}
+
+.harvest-card{align-content:start}.harvest-card .language-link{margin-top:auto}.dashboard-metrics .metric-card{display:grid;align-content:start;gap:.35rem}
