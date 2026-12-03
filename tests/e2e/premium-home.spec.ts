@@ -20,12 +20,12 @@ test("premium homepage uses a compact header, scrollable solutions and one proce
  await expect(menu).toBeFocused();
  await expect(page.locator("#site-content")).not.toHaveAttribute("inert","");
  await page.getByRole("navigation",{name:"Contact and quotes"}).getByRole("link",{name:"Get quote"}).click();
- await expect(page).toHaveURL(/#bulk-inquiry$/);
- await expect(page.locator("#bulk-inquiry")).toBeVisible();
+ await expect(page).toHaveURL(/\/en\/quote$/);
+ await expect(page.locator("#quote-type")).toBeVisible();
 });
 test("commercial login redirects retain only valid selected listing or maker",async({request})=>{
  const id="a04f003e-70ea-4cad-ab67-27413a342111";
- for(const path of ["/en/account/rfqs?listing="+id,"/hi/account/manufacturing?maker="+id]){
+ for(const path of ["/en/account/rfqs?listing="+id,"/hi/account/manufacturing?maker="+id,"/en/account/services?offer="+id,"/hi/account/sourcing?offer="+id]){
   const res=await request.get(path,{maxRedirects:0});expect(res.status()).toBe(307);
   const location=new URL(res.headers().location,"http://localhost");
   expect(location.searchParams.get("next")).toBe(path);
