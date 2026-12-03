@@ -19,3 +19,6 @@ Do not classify a module as verified complete solely on isolated CI. Production 
 
 ## Fulfilment and device continuation
 Split claims now select an actual shipment and apply an additional conservative pro-rata refund limit on top of confirmed credit. Shared header redesigned for phone, tablet and desktop, with accessible compact navigation, language selection and always-visible account entry. Shared footer remains install-aware; removed the unconditional installation notice on the homepage. Responsive browser regression covers ten representative public/auth routes at five widths. Full signed-in device coverage and actual Safari/Android installation remain outstanding.
+
+## Search acceptance — PR 15
+Reviewer-curated synonyms, bilingual name/substring matching, approximate name ranking, eligible-only category and offer filters, price range, MOQ, package mass, category-specific numeric specifications, sorting and pagination. SQL regression covers expiry, alias, typo and combined filters. Production-size latency/relevance benchmarking remains a separate release gate. No semantic embeddings or automatic synonym extraction.
