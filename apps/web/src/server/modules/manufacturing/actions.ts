@@ -1,0 +1,21 @@
+"use server";
+import {redirect} from "next/navigation";
+import {isLocale} from "../../../locales/messages";
+import {identityClient} from "../identity/client";
+const uuid=/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
+export async function updateManufacturing(locale:string,command:"request"|"quote"|"select"|"close",body:FormData){
+ const root=isLocale(locale)?`/${locale}`:"/en",base=root+"/account/manufacturing";
+ const client=await identityClient(true);const session=await client?.auth.getUser();
+ if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
+ const field=(key:string)=>{const value=body.get(key);return typeof value==="string"?value.trim():""};
+ const project=field("project");
+ if(!uuid.test(project))redirect(base+"?status=error");
+ let result;
+ switch(command){
+ case "request":result=await client.rpc("request_manufacturing",{project_key:project,buyer:field("buyer"),maker:field("maker"),project_kind:field("kind"),product_name:field("product"),qty:field("quantity"),pack:field("pack"),details:field("details"),needed:field("needed")});break;
+ case "quote":result=await client.rpc("quote_manufacturing",{target:project,expected_revision:field("revision"),production:field("production"),setup:field("setup"),pack:field("packaging"),freight:field("freight"),tax:field("tax"),days:field("days"),validity:field("validity"),quote_terms:field("terms")});break;
+ case "select":case "close":result=await client.rpc("decide_manufacturing",{target:project,chosen:command==="select"?field("revision"):null});break;
+ default:redirect(base+"?status=error");
+ }
+ redirect(base+"?project="+project+"&status="+(result.error?"error":"saved"));
+}

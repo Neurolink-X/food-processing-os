@@ -48,3 +48,6 @@ Reviewer-created bilingual categories and identities, owner-only exact-name link
 
 ### Canonical RFQ matching
 Linked offers now match by immutable master ingredient ID across English and Hindi names. Legacy matching remains for two unlinked offers only. Atomic fan-out, existing group retries and supplier isolation are preserved. Hosted regression not verified.
+
+### Contract manufacturing and private-label RFQ (requirements 13–14)
+Eligible manufacturer directory, bilingual targeted requests, packaging/branding requirements, immutable quote revisions with database-computed cost totals, buyer-owner selection and closure, independent-party permission checks and RLS. Hosted migration applied. This is a commercial-intent workflow, not a manufacturing agreement, payment, formula repository, capacity reservation or production release. Full private-label branding/label compliance, NDA, pilot testing, BOM, production scheduling and authenticated browser verification remain pending. Latest CI and lifecycle regression pending.
