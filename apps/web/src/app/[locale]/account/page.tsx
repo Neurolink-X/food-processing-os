@@ -1,3 +1,4 @@
+import {modeCopy} from "../../../locales/business-modes";
 import {manufacturingCopy} from "../../../locales/manufacturing";
 import { masterCopy } from "../../../locales/master-catalog";
 import { warehouseCopy } from "../../../locales/warehouses";
@@ -34,7 +35,7 @@ export default async function AccountPage({
   if (!data.user) redirect(`${root}/auth/login`);
   if (!data.user.email_confirmed_at) redirect(`${root}/auth/login?status=unverified`);
 
-  const [membershipResult, invitationResult, reviewAccess] = await Promise.all([
+  const [membershipResult, invitationResult, reviewAccess, modeAccess] = await Promise.all([
     client.from("organisation_memberships")
       .select("organisation_id, role, organisations(name)")
       .eq("user_id", data.user.id)
@@ -46,6 +47,7 @@ export default async function AccountPage({
       .gt("expires_at", new Date().toISOString())
       .order("created_at"),
     client.rpc("can_review_business_profiles"),
+    client.rpc("can_manage_business_mode"),
   ]);
 
   const { data: memberships, error } = membershipResult;
@@ -62,6 +64,7 @@ export default async function AccountPage({
     <main className="mx-auto max-w-3xl px-6 py-12">
       <h1 className="text-3xl font-semibold">{copy.account}</h1>
       <p className="mt-2 break-all">{data.user.email}</p>
+      {modeAccess.data&&<Link className="mt-4 block w-fit underline" href={`${root}/account/platform`}>{modeCopy[locale].title}</Link>}
       {reviewAccess.data && <Link className="mt-4 inline-block underline" href={`${root}/account/reviews`}>{businessCopy[locale].review}</Link>}
       {reviewAccess.data && <Link className="mt-4 block w-fit underline" href={`${root}/account/evidence`}>{catalogCopy[locale].reviews}</Link>}
       {reviewAccess.data && <Link className="mt-4 block w-fit underline" href={`${root}/account/master-catalog`}>{masterCopy[locale].admin}</Link>}

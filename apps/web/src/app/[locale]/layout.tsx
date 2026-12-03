@@ -1,3 +1,5 @@
+import {publicBusinessMode} from "../../server/modules/platform/mode-read";
+import {modeCopy} from "../../locales/business-modes";
 import {manufacturingCopy} from "../../locales/manufacturing";
 import { masterCopy } from "../../locales/master-catalog";
 import { harvestCopy } from "../../locales/harvest";
@@ -32,15 +34,17 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
+  const mode=await publicBusinessMode();
+  const allows=(...keys:string[])=>mode!==null&&keys.some(key=>mode.capabilities.includes(key));
   return (
     <html lang={locale}>
       <body>
         <header className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-6">
           <Link className="font-bold tracking-tight" href={`/${locale}`}>{messages[locale].brand}</Link>
-          <Link className="underline" href={`/${locale}/harvest`}>{harvestCopy[locale].harvest}</Link>
-          <Link className="underline" href={`/${locale}/ingredients`}>{catalogCopy[locale].ingredients}</Link>
-          <Link className="underline" href={`/${locale}/catalog`}>{masterCopy[locale].title}</Link>
-          <Link className="underline" href={`/${locale}/manufacturers`}>{manufacturingCopy[locale].directory}</Link>
+          {allows("agriculture","trade")&&<Link className="underline" href={`/${locale}/harvest`}>{harvestCopy[locale].harvest}</Link>}
+          {allows("ingredient_rfq")&&<Link className="underline" href={`/${locale}/ingredients`}>{catalogCopy[locale].ingredients}</Link>}
+          {allows("ingredient_rfq")&&<Link className="underline" href={`/${locale}/catalog`}>{masterCopy[locale].title}</Link>}
+          {allows("contract","private_label")&&<Link className="underline" href={`/${locale}/manufacturers`}>{manufacturingCopy[locale].directory}</Link>}
           <Link className="underline" href={`/${locale}/account`}>{identityCopy[locale].account}</Link>
           <nav aria-label={messages[locale].languages} className="flex flex-wrap gap-2">
             <Link className="language-link" href="/en" lang="en" hrefLang="en" aria-current={locale === "en" ? "page" : undefined}>
@@ -51,6 +55,7 @@ export default async function LocaleLayout({
             </Link>
           </nav>
         </header>
+        {mode&&<div className="mx-auto max-w-5xl px-6 text-xs text-[var(--muted)]">{modeCopy[locale].active}: {modeCopy[locale].names[mode.mode]}</div>}
         {children}
       </body>
     </html>
