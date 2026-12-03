@@ -1,0 +1,138 @@
+begin;
+
+insert into auth.users (id,aud,role,email,email_confirmed_at)
+select ('c16f003e-70ea-4cad-ab67-27413a34211' || n)::uuid,
+  'authenticated','authenticated','po-test-' || n || '@example.invalid', now()
+from generate_series(1,5) as n;
+insert into food_identity.business_reviewers values ('c16f003e-70ea-4cad-ab67-27413a342114');
+
+set local role authenticated;
+do $$
+declare
+  supplier_number integer;
+  org_id uuid;
+  offer_id uuid;
+  review_id uuid;
+  evidence_id uuid;
+begin
+  for supplier_number in 2..3 loop
+    perform set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a34211' || supplier_number,true);
+    org_id := public.create_organisation('PO Supplier ' || supplier_number);
+    perform public.save_business_profile(org_id,0,'PO Supplier ' || supplier_number,case when supplier_number = 2 then 'farmer_fpo' else 'supplier' end,'Kanpur','Uttar Pradesh');
+    review_id := public.submit_business_review(org_id,1);
+    perform set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342114',true);
+    perform public.decide_business_review(review_id,'approved','Synthetic profile checked');
+    perform set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a34211' || supplier_number,true);
+    evidence_id := public.submit_supplier_evidence(org_id,'Synthetic issuer','PO-TEST-' || supplier_number,current_date+20);
+    offer_id := public.create_ingredient_listing(org_id,'PO Test Ingredient','Synthetic listing fixture',5,30);
+    perform set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342114',true);
+    perform public.decide_supplier_evidence(evidence_id,'approved','Synthetic evidence checked');
+    perform set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a34211' || supplier_number,true);
+    perform public.set_ingredient_published(offer_id,true);
+    perform set_config('harvest.evidence' || supplier_number,evidence_id::text,true);
+    perform set_config('po.offer' || supplier_number,offer_id::text,true);
+    perform set_config('po.supplier' || supplier_number,org_id::text,true);
+  end loop;
+end $$;
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select set_config('po.buyer',public.create_organisation('PO Buyer')::text,true);
+
+select set_config('test.today',(now() at time zone 'Asia/Kolkata')::date::text,true);
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+select set_config('test.offer',public.publish_harvest(gen_random_uuid(),current_setting('po.supplier2')::uuid,
+  'Synthetic pickup crop','Grade A','Kanpur',current_setting('test.today')::date,current_setting('test.today')::date+10,500,45)::text,true);
+select set_config('test.centre',gen_random_uuid()::text,true);
+select public.save_harvest_centre(current_setting('po.supplier2')::uuid,current_setting('test.centre')::uuid,
+  'Synthetic collection centre','Test collection site, Kanpur',false);
+select public.save_harvest_centre(current_setting('po.supplier2')::uuid,current_setting('test.centre')::uuid,
+  'Synthetic collection centre','Test collection site, Kanpur',false);
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select set_config('po.buyer',public.create_organisation('Collection buyer')::text,true);
+select set_config('test.first',public.request_harvest_enquiry(gen_random_uuid(),current_setting('test.offer')::uuid,
+  current_setting('po.buyer')::uuid,200,'IN','Kanpur',current_setting('test.today')::date+2,'First collection test')::text,true);
+select set_config('test.second',public.request_harvest_enquiry(gen_random_uuid(),current_setting('test.offer')::uuid,
+  current_setting('po.buyer')::uuid,350,'IN','Kanpur',current_setting('test.today')::date+2,'Capacity test booking')::text,true);
+select set_config('test.export',public.request_harvest_enquiry(gen_random_uuid(),current_setting('test.offer')::uuid,
+  current_setting('po.buyer')::uuid,100,'AE','Jebel Ali',current_setting('test.today')::date+2,'Export collection guard')::text,true);
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+select public.update_harvest_enquiry(current_setting('test.first')::uuid,'reply','Collection is available.');
+select public.update_harvest_enquiry(current_setting('test.second')::uuid,'reply','Collection is available.');
+select public.update_harvest_enquiry(current_setting('test.export')::uuid,'reply','Export request received.');
+do $$
+begin
+  begin
+    perform public.propose_harvest_pickup(current_setting('test.export')::uuid,gen_random_uuid(),
+      current_setting('test.centre')::uuid,current_setting('test.today')::date);
+    raise exception 'Export enquiry entered domestic pickup flow';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+end $$;
+select set_config('test.pick1',public.propose_harvest_pickup(current_setting('test.first')::uuid,gen_random_uuid(),
+  current_setting('test.centre')::uuid,current_setting('test.today')::date)::text,true);
+select set_config('test.pick2',public.propose_harvest_pickup(current_setting('test.second')::uuid,gen_random_uuid(),
+  current_setting('test.centre')::uuid,current_setting('test.today')::date)::text,true);
+select public.propose_harvest_pickup(current_setting('test.first')::uuid,current_setting('test.pick1')::uuid,
+  current_setting('test.centre')::uuid,current_setting('test.today')::date);
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select public.advance_harvest_pickup(current_setting('test.pick1')::uuid,'confirmed',null,null,null);
+select public.advance_harvest_pickup(current_setting('test.pick1')::uuid,'confirmed',null,null,null);
+do $$
+begin
+  if exists (select 1 from public.harvest_collection_centres where id=current_setting('test.centre')::uuid)
+    or not exists (select 1 from public.harvest_pickups where id=current_setting('test.pick1')::uuid
+      and centre_address='Test collection site, Kanpur') then
+    raise exception 'Collection centre privacy or buyer snapshot failed'; end if;
+  begin
+    perform public.advance_harvest_pickup(current_setting('test.pick2')::uuid,'confirmed',null,null,null);
+    raise exception 'Pickup capacity overbooked';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+  begin
+    perform public.update_harvest_enquiry(current_setting('test.first')::uuid,'close',null);
+    raise exception 'Enquiry closed with an active pickup';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+  begin
+    perform public.advance_harvest_pickup(current_setting('test.pick1')::uuid,'weighed',225,25,'BAD-ACTOR');
+    raise exception 'Buyer recorded supplier weighment';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+do $$
+begin
+  begin
+    perform public.advance_harvest_pickup(current_setting('test.pick1')::uuid,'weighed',25,25,'BAD-WEIGHT');
+    raise exception 'Invalid tare accepted';
+  exception when invalid_parameter_value then null;
+  end;
+end $$;
+select public.advance_harvest_pickup(current_setting('test.pick1')::uuid,'weighed',225.125,25.125,'WEIGH-2026-01');
+select public.advance_harvest_pickup(current_setting('test.pick2')::uuid,'cancelled',null,null,'Pickup could not fit capacity');
+select public.save_harvest_centre(current_setting('po.supplier2')::uuid,current_setting('test.centre')::uuid,null,null,true);
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select public.advance_harvest_pickup(current_setting('test.pick1')::uuid,'accepted',null,null,'Received as weighed.');
+select public.update_harvest_enquiry(current_setting('test.first')::uuid,'close',null);
+do $$
+begin
+  if not exists (select 1 from public.harvest_pickups where id=current_setting('test.pick1')::uuid
+    and status='accepted' and net_kg=200 and weighment_reference='WEIGH-2026-01')
+    or not exists (select 1 from public.harvest_pickups where id=current_setting('test.pick2')::uuid and status='cancelled')
+    then raise exception 'Weighment, cancellation or receipt failed'; end if;
+end $$;
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342115',true);
+do $$
+begin
+  if exists (select 1 from public.harvest_pickups where id=current_setting('test.pick1')::uuid)
+    then raise exception 'Pickup information leaked'; end if;
+end $$;
+reset role;
+select 'FPO collection and pickup assertions passed' as result;
+rollback;

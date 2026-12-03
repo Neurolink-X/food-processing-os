@@ -1,3 +1,6 @@
+import { HarvestPickup, type Centre, type Pickup } from "../../../../components/harvest-pickup";
+import { collectionCopy } from "../../../../locales/collections";
+import { updateCollection } from "../../../../server/modules/sourcing/collection-actions";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -14,10 +17,10 @@ type Membership = { organisation_id: string; role: string; organisations: { name
 type Offer = { id: string; crop: string; estimated_kg: number; available_from: string; available_through?: string; supplier_name: string };
 type OwnOffer = { id: string; organisation_id: string; crop: string; available_through: string; closed_at: string | null };
 type Enquiry = { id: string; buyer_id: string; supplier_id: string; crop: string; requested_kg: number; destination_country: string;
-  delivery_place: string; required_by: string; requirements: string; response: string | null; closed_at: string | null };
+  delivery_place: string; required_by: string; requirements: string; response: string | null; closed_at: string | null; harvest_pickups: Pickup[] };
 
 export default async function Sourcing({ params, searchParams }: {
-  params: Promise<{ locale: string }>; searchParams: Promise<{ offer?: string; status?: string }>;
+  params: Promise<{ locale: string }>; searchParams: Promise<{ offer?: string; status?: string; collection?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -25,15 +28,16 @@ export default async function Sourcing({ params, searchParams }: {
   const client = await identityClient();
   const session = await client?.auth.getUser();
   if (!client || !session?.data.user?.email_confirmed_at) redirect(`${root}/auth/login`);
-  const { offer, status } = await searchParams;
+  const { offer, status, collection } = await searchParams;
   const offerId = typeof offer === "string" && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(offer) ? offer : "";
-  const [memberships, profiles, owned, requests, selection] = await Promise.all([
+  const [memberships, profiles, owned, requests, selection, centreResult] = await Promise.all([
     client.from("organisation_memberships").select("organisation_id,role,organisations(name)").eq("user_id", session.data.user.id),
     client.from("organisation_business_profiles").select("organisation_id").eq("business_type", "farmer_fpo"),
     client.from("harvest_offers").select("id,organisation_id,crop,available_through,closed_at").order("created_at", { ascending: false }).limit(50),
-    client.from("harvest_enquiries").select("id,buyer_id,supplier_id,crop,requested_kg,destination_country,delivery_place,required_by,requirements,response,closed_at")
+    client.from("harvest_enquiries").select("id,buyer_id,supplier_id,crop,requested_kg,destination_country,delivery_place,required_by,requirements,response,closed_at,harvest_pickups(id,enquiry_id,status,centre_name,centre_address,pickup_on,planned_kg,gross_kg,tare_kg,net_kg,weighment_reference,receipt_note,cancellation_note)")
       .order("created_at", { ascending: false }).limit(50),
     offerId ? client.rpc("discover_harvest", { crop_query: "", target_offer: offerId }) : null,
+    client.from("harvest_collection_centres").select("id,organisation_id,name,address,closed_at").order("name"),
   ]);
   const memberRows: Membership[] = memberships.data ?? [];
   const roles = new Map(memberRows.map((item) => [item.organisation_id, item.role]));
@@ -44,7 +48,10 @@ export default async function Sourcing({ params, searchParams }: {
   const chosen: Offer | undefined = selection?.data?.[0];
   const enquiries: Enquiry[] = requests.data ?? [];
   const own: OwnOffer[] = owned.data ?? [];
+  const centres: Centre[] = centreResult.data ?? [];
   const copy = harvestCopy[locale];
+  const pickupCopy = collectionCopy[locale];
+  const collectionAction = updateCollection.bind(null, locale);
   const action = updateHarvest.bind(null, locale);
   const displayNames = new Intl.DisplayNames([locale], { type: "region" });
   const countries = countryCodes.map((code) => ({ code, label: displayNames.of(code) ?? code }))
@@ -62,7 +69,9 @@ export default async function Sourcing({ params, searchParams }: {
       <h1 className="text-3xl font-semibold">{copy.workspace}</h1>
       {status === "saved" && <p role="status">{copy.saved}</p>}
       {status === "error" && <p role="alert">{copy.failed}</p>}
-      {(memberships.error || profiles.error || owned.error || requests.error || selection?.error) && <p role="alert">{copy.unavailable}</p>}
+      {collection === "saved" && <p role="status">{pickupCopy.saved}</p>}
+      {collection === "error" && <p role="alert">{pickupCopy.error}</p>}
+      {(memberships.error || profiles.error || owned.error || requests.error || selection?.error || centreResult.error) && <p role="alert">{copy.unavailable}</p>}
       {chosen ? (
         <section className="grid gap-4 rounded-lg border border-[var(--border)] p-4">
           <h2 className="text-xl font-semibold">{copy.send}</h2>
@@ -105,6 +114,29 @@ export default async function Sourcing({ params, searchParams }: {
             </form>}
           </li>)}</ul></>}
       </section>
+      {(farmEditors.length > 0 || centres.length > 0) && (
+        <section className="grid gap-4 rounded-lg border border-[var(--border)] p-4">
+          <h2 className="text-xl font-semibold">{pickupCopy.centres}</h2>
+          {farmEditors.length > 0 && <form className="grid gap-3" action={collectionAction.bind(null, "add")}>
+            <input type="hidden" name="centre" value={randomUUID()} />
+            <label>{copy.organisation}<select className="account-input" name="org" required>{orgOptions(farmEditors)}</select></label>
+            <label>{pickupCopy.name}<input className="account-input" name="name" minLength={2} maxLength={120} required /></label>
+            <label>{pickupCopy.address}<textarea className="account-input p-3" name="address" minLength={10} maxLength={500} required /></label>
+            <SubmitButton label={pickupCopy.add} waiting={pickupCopy.waiting} />
+          </form>}
+          {centres.length > 0 && <ul className="grid gap-3">{centres.map((centre) => (
+            <li key={centre.id} className="grid gap-2 border-t border-[var(--border)] pt-3">
+              <p className="font-semibold">{centre.name}{centre.closed_at && ` · ${copy.closed}`}</p>
+              <p className="whitespace-pre-line break-words">{centre.address}</p>
+              {!centre.closed_at && canEdit(centre.organisation_id) && <form action={collectionAction.bind(null, "close")}>
+                <input type="hidden" name="org" value={centre.organisation_id} />
+                <input type="hidden" name="centre" value={centre.id} />
+                <SubmitButton label={pickupCopy.close} waiting={pickupCopy.waiting} />
+              </form>}
+            </li>
+          ))}</ul>}
+        </section>
+      )}
       <section className="grid gap-4">
         <h2 className="text-xl font-semibold">{copy.enquiries}</h2>
         {enquiries.length ? <ul className="grid gap-3">{enquiries.map((item) => (
@@ -119,10 +151,16 @@ export default async function Sourcing({ params, searchParams }: {
                 <label>{copy.response}<textarea className="account-input p-3" name="response" minLength={5} maxLength={1000} required /></label>
                 <SubmitButton label={copy.reply} waiting={copy.waiting} />
               </form>}
-              {canEdit(item.buyer_id) && <form action={action.bind(null, "end")}>
+              {canEdit(item.buyer_id) && !item.harvest_pickups.some(({ status }) => ["proposed", "confirmed", "weighed"].includes(status)) && <form action={action.bind(null, "end")}>
                 <input type="hidden" name="enquiry" value={item.id} /><SubmitButton label={copy.close} waiting={copy.waiting} />
               </form>}
             </>}
+            {item.destination_country === "IN" && (
+              <HarvestPickup locale={locale} enquiry={item.id} pickups={item.harvest_pickups}
+                centres={centres.filter((centre) => centre.organisation_id === item.supplier_id && !centre.closed_at)}
+                supplierEditor={canEdit(item.supplier_id)} buyerEditor={canEdit(item.buyer_id)}
+                canPropose={!item.closed_at && Boolean(item.response) && canEdit(item.supplier_id)} today={today} deadline={item.required_by} />
+            )}
           </li>
         ))}</ul> : !requests.error && <p>{copy.noEnquiries}</p>}
       </section>
