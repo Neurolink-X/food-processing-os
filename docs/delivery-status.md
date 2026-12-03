@@ -42,3 +42,6 @@ Added raw requirement, packaging, labour/energy, channel pricing, export pricing
 
 ### Warehouse pending list and pricing rounding
 Separate receipt existence lookup from capped history; suppress pending results if the existence check fails; disclose list bounds. Channel pricing now rounds each stage up before calculating the next stage, preserving minimum gross margins on actual billed amounts. Added rounding regression. Latest combined CI and authenticated warehouse UI remain verification gates.
+
+### Canonical ingredient catalogue (P0, requirements 4, 7, 8)
+Reviewer-created bilingual categories and identities, owner-only exact-name linking, public discovery and eligible offer comparison by price. Existing offers and RFQs preserved. Hosted migration applied; hosted rollback regression passed. Regulatory classification, typed attributes, variants, price tiers, checkout/invoicing and signed-in browser verification remain pending. Latest CI not yet verified.

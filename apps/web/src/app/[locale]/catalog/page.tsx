@@ -1,0 +1,22 @@
+import Link from "next/link";
+import {notFound} from "next/navigation";
+import {createClient} from "@supabase/supabase-js";
+import {isLocale} from "../../../locales/messages";
+import {masterCopy} from "../../../locales/master-catalog";
+import {procurementCopy} from "../../../locales/procurement";
+export const dynamic="force-dynamic";
+type Product={id:string;name_en:string;name_hi:string;category_en:string;category_hi:string;specification:string;offer_count:number};
+type Offer={id:string;name:string;description:string;minimum_kg:number;price_inr_per_kg:number;supplier_name:string};
+export default async function MasterCatalogue({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{q?:string;product?:string;page?:string}>}){
+ const {locale}=await params;if(!isLocale(locale))notFound();const c=masterCopy[locale],root=`/${locale}`;
+ const query=await searchParams,q=typeof query.q==="string"?query.q.trim().slice(0,120):"",product=typeof query.product==="string"&&/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(query.product)?query.product:"";
+ const n=Number(query.page),page=Number.isSafeInteger(n)?Math.min(1000,Math.max(1,n)):1;
+ const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+ const client=url&&key?createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}}):null;
+ const result=client?product?await client.rpc("master_catalog_offers",{target_master:product,page_number:page}):await client.rpc("master_catalog",{term:q,page_number:page}):null;
+ const rows=result?.data??[],link=(p:number)=>"?"+new URLSearchParams({q,product,page:String(p)}),money=new Intl.NumberFormat(locale==="hi"?"hi-IN":"en-IN",{style:"currency",currency:"INR"});
+ return <main className="mx-auto grid max-w-5xl gap-5 px-6 py-12"><h1 className="text-3xl font-semibold">{product?c.offers:c.title}</h1><p>{c.note}</p>
+ {product?<Link href={root+"/catalog?q="+encodeURIComponent(q)} className="underline">{c.title}</Link>:<form method="get" className="flex flex-wrap gap-3 items-end"><label className="grid flex-1 gap-2">{c.search}<input className="account-input" name="q" type="search" maxLength={120} defaultValue={q}/></label><button type="submit" className="language-link">{c.find}</button></form>}
+ {!result||result.error?<p role="alert">{c.error}</p>:rows.length===0?<p>{c.empty}</p>:<ul className="grid gap-4 sm:grid-cols-2">{product?(rows as Offer[]).slice(0,20).map(item=><li key={item.id} className="grid gap-2 rounded-lg border border-[var(--border)] p-4"><h2 className="font-semibold">{item.name} · {item.supplier_name}</h2><p className="break-words">{item.description}</p><p>{c.price}: {money.format(item.price_inr_per_kg)} · {c.min}: {item.minimum_kg}</p><Link className="underline" href={root+"/account/rfqs?listing="+item.id}>{procurementCopy[locale].request}</Link></li>):(rows as Product[]).slice(0,20).map(item=><li key={item.id} className="grid gap-2 rounded-lg border border-[var(--border)] p-4"><h2 className="font-semibold">{locale==="hi"?item.name_hi:item.name_en}</h2><p>{locale==="hi"?item.category_hi:item.category_en}</p><p className="break-words">{item.specification}</p><p>{c.offers}: {item.offer_count}</p><Link className="underline" href={"?"+new URLSearchParams({q,product:item.id})}>{c.compare}</Link></li>)}</ul>}
+ <nav className="flex gap-3">{page>1&&<Link className="language-link" href={link(page-1)}>{c.previous}</Link>}{rows.length>20&&page<1000&&<Link className="language-link" href={link(page+1)}>{c.next}</Link>}</nav></main>;
+}

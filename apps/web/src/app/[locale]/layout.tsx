@@ -1,3 +1,4 @@
+import { masterCopy } from "../../locales/master-catalog";
 import { harvestCopy } from "../../locales/harvest";
 import { catalogCopy } from "../../locales/catalog";
 import type { Metadata } from "next";
@@ -37,6 +38,7 @@ export default async function LocaleLayout({
           <Link className="font-bold tracking-tight" href={`/${locale}`}>{messages[locale].brand}</Link>
           <Link className="underline" href={`/${locale}/harvest`}>{harvestCopy[locale].harvest}</Link>
           <Link className="underline" href={`/${locale}/ingredients`}>{catalogCopy[locale].ingredients}</Link>
+          <Link className="underline" href={`/${locale}/catalog`}>{masterCopy[locale].title}</Link>
           <Link className="underline" href={`/${locale}/account`}>{identityCopy[locale].account}</Link>
           <nav aria-label={messages[locale].languages} className="flex flex-wrap gap-2">
             <Link className="language-link" href="/en" lang="en" hrefLang="en" aria-current={locale === "en" ? "page" : undefined}>

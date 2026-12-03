@@ -1,3 +1,4 @@
+import { masterCopy } from "../../../locales/master-catalog";
 import { warehouseCopy } from "../../../locales/warehouses";
 import { harvestCopy } from "../../../locales/harvest";
 import { procurementCopy } from "../../../locales/procurement";
@@ -62,6 +63,7 @@ export default async function AccountPage({
       <p className="mt-2 break-all">{data.user.email}</p>
       {reviewAccess.data && <Link className="mt-4 inline-block underline" href={`${root}/account/reviews`}>{businessCopy[locale].review}</Link>}
       {reviewAccess.data && <Link className="mt-4 block w-fit underline" href={`${root}/account/evidence`}>{catalogCopy[locale].reviews}</Link>}
+      {reviewAccess.data && <Link className="mt-4 block w-fit underline" href={`${root}/account/master-catalog`}>{masterCopy[locale].admin}</Link>}
       <Link className="mt-4 block w-fit underline" href={`${root}/account/rfqs`}>{procurementCopy[locale].requests}</Link>
       <Link className="mt-4 block w-fit underline" href={`${root}/account/sourcing`}>{harvestCopy[locale].workspace}</Link>
       <Link className="mt-4 block w-fit underline" href={`${root}/account/warehouses`}>{warehouseCopy[locale].title}</Link>
