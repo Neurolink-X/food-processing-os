@@ -174,3 +174,6 @@ Part-specific buyer claims link to actual dispatched shipment. Damage and short-
 
 ### Advanced catalog continuation
 Category reviewers define bilingual typed attributes. Supplier editors set category-matched values, packaging SKU/mass/material/active state, and monotonic quantity price tiers. Exact gram conversion, tenant isolation and public eligible-only detail projection enforced. Public prices are indicative; negotiated RFQs remain authoritative. No variant-specific stock, automatic tier price locking, laboratory validation, B2C checkout or hosted migration claimed.
+
+### Manufacturing equipment capacity
+Manufacturer owners register coded machines with daily planned output capacity. Owner/manager records maintenance, calibration, sanitation, completion evidence and assigns/reschedules existing project schedules against their pinned BOM output. Organisation locks serialize bookings; maintenance overlap and overcapacity rejected. Assigned runs require planned production date; legacy unassigned schedules retain previous behavior. No telemetry, multi-machine routing, machine marketplace, multi-batch planning or actual downtime tracking claimed. Hosted migration and authenticated staging pending.
