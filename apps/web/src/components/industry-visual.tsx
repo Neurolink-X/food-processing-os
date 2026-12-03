@@ -14,6 +14,6 @@ export function IndustryVisual({name,locale,hero=false}:{name:IndustryVisualName
  const p=photos[name];
  const src="https://images.pexels.com/photos/"+p.id+"/pexels-photo-"+p.id+".jpeg?auto=compress&cs=tinysrgb&w="+(hero?1280:900);
  return <figure className={hero?"hero-visual editorial-visual":"section-visual"}>
-  <IndustryPhoto src={src} hero={hero} alt={(locale==="hi"?"सांकेतिक दृश्य: ":"Illustrative scene: ")+(locale==="hi"?p.hi:p.en)}/>
+  <IndustryPhoto key={src} src={src} hero={hero} alt={(locale==="hi"?"सांकेतिक दृश्य: ":"Illustrative scene: ")+(locale==="hi"?p.hi:p.en)}/>
  </figure>;
 }
