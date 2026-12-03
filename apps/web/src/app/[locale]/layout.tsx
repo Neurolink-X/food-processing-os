@@ -1,3 +1,4 @@
+import {SiteFooter} from "../../components/site-footer";
 import {servicesCopy} from "../../locales/industry-services";
 import {publicBusinessMode} from "../../server/modules/platform/mode-read";
 import {modeCopy} from "../../locales/business-modes";
@@ -68,6 +69,7 @@ export default async function LocaleLayout({
         </header>
         {mode&&<div className="mx-auto max-w-5xl px-6 text-xs text-[var(--muted)]">{modeCopy[locale].active}: {modeCopy[locale].names[mode.mode]}</div>}
         {children}
+        <SiteFooter locale={locale}/>
       </body>
     </html>
   );

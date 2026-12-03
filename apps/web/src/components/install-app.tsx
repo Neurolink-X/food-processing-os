@@ -1,0 +1,50 @@
+"use client";
+import {useEffect,useState} from "react";
+interface InstallEvent extends Event {
+ prompt():Promise<void>;
+ userChoice:Promise<{outcome:"accepted"|"dismissed";platform:string}>;
+}
+type AppleNavigator=Navigator&{standalone?:boolean};
+export function InstallApp({locale}:{locale:"en"|"hi"}){
+ const [event,setEvent]=useState<InstallEvent|null>(null);
+ const [installed,setInstalled]=useState(false);
+ const [apple,setApple]=useState(false);
+ const [ready,setReady]=useState(false);
+ const [busy,setBusy]=useState(false);
+ const [showHelp,setShowHelp]=useState(false);
+ const t=(en:string,hi:string)=>locale==="hi"?hi:en;
+ useEffect(()=>{
+  const mode=window.matchMedia("(display-mode: standalone)");
+  const full=window.matchMedia("(display-mode: fullscreen)");
+  const minimal=window.matchMedia("(display-mode: minimal-ui)");
+  const nav=navigator as AppleNavigator;
+  const check=()=>{const active=mode.matches||full.matches||minimal.matches||nav.standalone===true;setInstalled(active);if(active){setEvent(null);setShowHelp(false);}};
+  const before=(raw:Event)=>{raw.preventDefault();setEvent(raw as InstallEvent);setInstalled(false);};
+  const done=()=>{setInstalled(true);setEvent(null);setShowHelp(false);setBusy(false);};
+  window.addEventListener("beforeinstallprompt",before);
+  window.addEventListener("appinstalled",done);
+  [mode,full,minimal].forEach(m=>m.addEventListener("change",check));
+  check();
+  setApple(/iPhone|iPad|iPod/.test(nav.userAgent)||(nav.platform==="MacIntel"&&nav.maxTouchPoints>1));
+  setReady(true);
+  return()=>{window.removeEventListener("beforeinstallprompt",before);window.removeEventListener("appinstalled",done);[mode,full,minimal].forEach(m=>m.removeEventListener("change",check));};
+ },[]);
+ async function install(){
+  if(!event||busy)return;
+  setBusy(true);
+  try{
+   await event.prompt();
+   const choice=await event.userChoice;
+   // Acceptance is not itself installation confirmation; appinstalled is authoritative.
+   if(choice.outcome==="dismissed")setShowHelp(false);
+  }catch{setShowHelp(true);}
+  finally{setEvent(null);setBusy(false);}
+ }
+ if(!ready||installed||(!event&&!apple&&!showHelp))return null;
+ return <section aria-label={t("App installation","ऐप इंस्टॉलेशन")} className="grid gap-2 border-t border-[var(--border)] pt-4">
+  <h2 className="font-semibold">{t("Install Food OS","Food OS इंस्टॉल करें")}</h2>
+  <p className="text-sm text-[var(--muted)]">{t("Quick access from your home screen. No app store required.","होम स्क्रीन से सीधे खोलें। ऐप स्टोर आवश्यक नहीं।")}</p>
+  {event?<button type="button" className="language-link w-fit font-semibold" disabled={busy} onClick={()=>void install()}>{busy?t("Opening…","खोल रहे हैं…"):t("Install app","ऐप इंस्टॉल करें")}</button>:apple?<button type="button" className="language-link w-fit" aria-expanded={showHelp} onClick={()=>setShowHelp(v=>!v)}>{t("Add to Home Screen","होम स्क्रीन पर जोड़ें")}</button>:null}
+  {showHelp&&<p className="text-sm">{apple?t("In Safari, tap Share, then Add to Home Screen. Installed app windows hide this section.","Safari में Share, फिर Add to Home Screen चुनें। इंस्टॉल ऐप में यह सेक्शन नहीं दिखेगा।"):t("Open your browser menu and look for Install app, if supported.","ब्राउज़र मेनू में Install app विकल्प देखें, यदि उपलब्ध हो।")}</p>}
+ </section>;
+}
