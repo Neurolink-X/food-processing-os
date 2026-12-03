@@ -1,3 +1,10 @@
+import {settlementCopy} from "../../../locales/export-settlement";
+import {auditCopy} from "../../../locales/audit";
+import {servicesCopy} from "../../../locales/industry-services";
+import {modeCopy} from "../../../locales/business-modes";
+import {manufacturingCopy} from "../../../locales/manufacturing";
+import { masterCopy } from "../../../locales/master-catalog";
+import { warehouseCopy } from "../../../locales/warehouses";
 import { harvestCopy } from "../../../locales/harvest";
 import { procurementCopy } from "../../../locales/procurement";
 import { catalogCopy } from "../../../locales/catalog";
@@ -31,7 +38,7 @@ export default async function AccountPage({
   if (!data.user) redirect(`${root}/auth/login`);
   if (!data.user.email_confirmed_at) redirect(`${root}/auth/login?status=unverified`);
 
-  const [membershipResult, invitationResult, reviewAccess] = await Promise.all([
+  const [membershipResult, invitationResult, reviewAccess, modeAccess, exportReviewAccess] = await Promise.all([
     client.from("organisation_memberships")
       .select("organisation_id, role, organisations(name)")
       .eq("user_id", data.user.id)
@@ -43,6 +50,8 @@ export default async function AccountPage({
       .gt("expires_at", new Date().toISOString())
       .order("created_at"),
     client.rpc("can_review_business_profiles"),
+    client.rpc("can_manage_business_mode"),
+    client.rpc("can_review_export_documents"),
   ]);
 
   const { data: memberships, error } = membershipResult;
@@ -59,10 +68,16 @@ export default async function AccountPage({
     <main className="mx-auto max-w-3xl px-6 py-12">
       <h1 className="text-3xl font-semibold">{copy.account}</h1>
       <p className="mt-2 break-all">{data.user.email}</p>
+      {exportReviewAccess.data&&<Link className="mt-4 block w-fit underline" href={`${root}/account/export-review`}>{settlementCopy[locale].reviewTitle}</Link>}
+      {modeAccess.data&&<Link className="mt-4 block w-fit underline" href={`${root}/account/platform`}>{modeCopy[locale].title}</Link>}
       {reviewAccess.data && <Link className="mt-4 inline-block underline" href={`${root}/account/reviews`}>{businessCopy[locale].review}</Link>}
       {reviewAccess.data && <Link className="mt-4 block w-fit underline" href={`${root}/account/evidence`}>{catalogCopy[locale].reviews}</Link>}
+      {reviewAccess.data && <Link className="mt-4 block w-fit underline" href={`${root}/account/master-catalog`}>{masterCopy[locale].admin}</Link>}
       <Link className="mt-4 block w-fit underline" href={`${root}/account/rfqs`}>{procurementCopy[locale].requests}</Link>
       <Link className="mt-4 block w-fit underline" href={`${root}/account/sourcing`}>{harvestCopy[locale].workspace}</Link>
+      <Link className="mt-4 block w-fit underline" href={`${root}/account/warehouses`}>{warehouseCopy[locale].title}</Link>
+      <Link className="mt-4 block w-fit underline" href={`${root}/account/manufacturing`}>{manufacturingCopy[locale].title}</Link>
+      <Link className="mt-4 block w-fit underline" href={`${root}/account/services`}>{servicesCopy[locale].title}</Link>
       {statusText && <p className="mt-4" role="status">{statusText}</p>}
       {invitationResult.error && <p className="mt-4" role="alert">{team.loadError}</p>}
       {inbox.length > 0 && (
@@ -97,6 +112,7 @@ export default async function AccountPage({
                   <Link className="mt-2 block w-fit underline" href={`${root}/account/supplier/${organisation_id}`}>{catalogCopy[locale].supplier}</Link>
                   {role === "owner" && (
                     <>
+                      <Link className="mt-2 block w-fit underline" href={`${root}/account/audit/${organisation_id}`}>{auditCopy[locale].title}</Link>
                       <form className="mt-4 grid gap-3" action={inviteMember.bind(null, locale, organisation_id)}>
                         <label className="grid gap-2">
                           {team.email}

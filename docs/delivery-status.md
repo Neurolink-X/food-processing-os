@@ -18,8 +18,83 @@
 | B2B procurement and essential quality | Phase 1 | Pending | Pending | Pending | Pending | Pending | Pending first test run | Foundation, supplier evidence and commercial model | Pending |
 | Manufacturing and quality | Phase 2 | Partially implemented | Traceable single-output processing, lot consumption and multi-generation recall | Migration applied | Hosted traceability lifecycle | Genealogy, release gate and batch quarantine verified | Signed-in workflow pending | Contract manufacturing, private label, planning, laboratory and packaging workflows | Pending |
 | Farm and supply chain | Phase 3 | Partially implemented | Farm intake, FPO harvest offers, private sourcing enquiries and domestic collection/weighment | Migration applied | Hosted sourcing, collection and traceability lifecycle | Intake, offer eligibility, pickup capacity, weighment and shipment trace | Signed-in staging pending | Independent farmer/FPO field onboarding, buyer-side intake, multi-warehouse logistics and cold chain | Pending |
+| Buyer warehouse receiving | Phase 3 | Partially implemented | Localized warehouse management and accepted pickup receiving | Migration applied to Food Processing OS, RLS and receipt/lot RPCs | Hosted rollback SQL suite passed; signed-in browser pending | Net weight, held lot, duplicate prevention and supplier isolation | Unlinked receipts can be linked to a held lot; intact held-batch moves and count observations supported; no quantity adjustment; exact crop name match | Quality staffing, master material IDs, individual farm origin evidence, transfer/cycle counting and signed-in staging | Pending |
 | Intelligence and product development | Phase 4 | Partially implemented | Processing yield, entered costs and contribution estimates | N/A for calculator | Desktop and mobile browser tests | Exact calculation with user-entered assumptions | Live data workflows pending | Research ingestion, forecasts, innovation studio and role-based AI | Pending |
 | International trade | Phase 5 | Partially implemented | Cross-border harvest enquiries and private supplier replies | Migration applied | Hosted sourcing lifecycle and browser smoke tests | ISO destination validation and scoped enquiry lifecycle | Signed-in staging pending | Classification, multi-currency quotes, export documents, freight and destination compliance | Pending |
 | Enterprise optimization | Phase 6 | Pending | Pending | Pending | Pending | Pending | Pending first test run | Operational usage and recovery testing | Pending |
 
 Use these workflow states during implementation: verified complete, implemented but unverified, partially implemented, pending and blocked. Record concrete evidence before marking an application workflow verified complete.
+
+### Warehouse continuation
+Added late linking of a whole receipt to an owned matching ingredient listing, original receipt replay preservation, whole held-batch completed transfer with private movement history and location guards. No second stock balance. This deliberately does not support split quantities, adjustments, damaged stock disposal, transfer-in-transit or closure of original receipt warehouses. Hosted rollback regression passed for late linking, transfers and count controls; authenticated browser verification required before release. Individual farm origin still requires actual evidence.
+
+### Whole-batch count controls
+Added append-only count observations with measured weight and note. Unresolved discrepancy blocks late linking, relocation and quality release; a genuine matching recount permits the existing workflow. Stock balance is never rewritten. General cycle counts after allocation, actual shortages requiring inventory adjustment, damaged-stock disposal, split receipts, and signed-in staging remain pending.
+
+### Business planning calculators (requirement 26)
+Added six local, bilingual calculators: drying mass balance, landed cost, contribution/break-even, monthly capacity, simple cash payback and operating working capital. Exact decimal inputs, integer arithmetic, invalid input guards and stale-result clearing. Added calculation and browser regression tests; CI must verify. No external rates, guaranteed profit or database writes. Remaining: full calculator suite, saved comparative scenarios, verified source data, and authenticated production verification.
+
+### Buyer recall acknowledgement (requirements 16, 17, 39)
+Hosted migration applied to Food Processing OS. Buyer owner/manager can acknowledge an affected order notice once; exact retries return the original time, supplier sees the acknowledgement, and recall hold stays in place. Bilingual UI and SQL regression added. Signed-in browser, outbound recall delivery, recall remediation and resolution still pending. Hosted rollback traceability regression passed, including buyer-only acknowledgement, exact retries, changed-note rejection, unaffected-order rejection, tenant isolation and persistent recall hold. CI and signed-in browser verification remain release gates.
+
+### Calculator expansion and regression repair (requirement 26)
+Added raw requirement, packaging, labour/energy, channel pricing, export pricing and annual ROI; three explicit comparison scenarios in page memory. Fixed original calculator stale result and scoped its desktop/mobile regression to the correct main region after duplicate field labels caused CI failure. Corrected landed-cost intermediate rounding. CI passed lint, typecheck, build and all 46 desktop/mobile tests on commit 61d4ef119621622ff9211d2ff37a3c3328fed223. Scenario persistence, live source integrations and independent commercial validation remain pending.
+
+### Warehouse pending list and pricing rounding
+Separate receipt existence lookup from capped history; suppress pending results if the existence check fails; disclose list bounds. Channel pricing now rounds each stage up before calculating the next stage, preserving minimum gross margins on actual billed amounts. Added rounding regression. Latest combined CI and authenticated warehouse UI remain verification gates.
+
+### Canonical ingredient catalogue (P0, requirements 4, 7, 8)
+Reviewer-created bilingual categories and identities, owner-only exact-name linking, public discovery and eligible offer comparison by price. Existing offers and RFQs preserved. Hosted migration applied; hosted rollback regression passed. Regulatory classification, typed attributes, variants, price tiers, checkout/invoicing and signed-in browser verification remain pending. Latest CI not yet verified.
+
+### Canonical RFQ matching
+Linked offers now match by immutable master ingredient ID across English and Hindi names. Legacy matching remains for two unlinked offers only. Atomic fan-out, existing group retries and supplier isolation are preserved. Hosted regression not verified.
+
+### Contract manufacturing and private-label RFQ (requirements 13–14)
+Eligible manufacturer directory, bilingual targeted requests, packaging/branding requirements, immutable quote revisions with database-computed cost totals, buyer-owner selection and closure, independent-party permission checks and RLS. Hosted migration applied. This is a commercial-intent workflow, not a manufacturing agreement, payment, formula repository, capacity reservation or production release. Full private-label branding/label compliance, NDA, pilot testing, BOM, production scheduling and authenticated browser verification remain pending. Latest CI and lifecycle regression pending.
+
+### Manufacturing material planning (BOM)
+Selected manufacturer owners/managers can record internal versioned material plans using owned ingredient listings. Server validates weight, unique materials, output balance and decimal costs; records are not visible to unrelated tenants or ordinary buyer members. No stock reservation, actual material consumption or safety approval is implied. Hosted migration applied. CI and full signed-in lifecycle not yet verified. Previous manufacturing request commit 19cbcbfd6ec57684b3f753a5cf75f0fa711110ae passed CI.
+
+### Platform business mode (P0 requirements 03, 30, 34)
+All twelve modes registered; eight currently backed by existing commercial entry capabilities. B2C, D2C, packaging and machinery cannot be activated until their workflows exist. Distinct platform-admin allowlist (no automatic administrator grants), revision-checked global updates, immutable audit history, localized admin form and public header filtering. Database triggers enforce new ingredient RFQ, domestic/export harvest enquiry and contract/private-label request inserts. Existing transactions, records and account workflows remain accessible. Default multipurpose unchanged. Direct public discovery remains read-only; broader onboarding, search and checkout behavior remains pending. Hosted migration applied; tests and signed-in verification are separate release gates.
+
+### Laboratory and packaging service procurement (18–19)
+Provider scope and evidence submission, independent review, eligible discovery, targeted requests, immutable quotation, buyer acceptance, provider intake reference, report/dispatch reference, and buyer acknowledgement. New requests obey active mode and reviewed profile revision; existing commitments remain visible. Packaging becomes the ninth operational mode. Hosted migrations applied. Actual accreditation verification, secure evidence files, sample custody detail, lab result data/quality release, packaging variants/artwork, payment and exception/refund workflows remain pending. CI and authenticated lifecycle not yet verified.
+
+### Manufacturing agreement and scheduled actual run (P0 13–17)
+Buyer owner records external reviewed agreement reference/terms; independent manufacturer owner confirms exact revision. Selected manufacturer schedules one whole-output run against a pinned BOM version and an owned output listing matching project product. Actual run validates material quantities against the BOM, checks expiry, invokes the existing atomic traceable lot consumption engine, and creates held output. Exact retries return the same output lot. UI is bilingual; schedule and internal stock detail remain maker-only. Hosted migration applied. No e-signature, stock reservation, multi-run allocation, rescheduling, cancellation, capacity guarantee or quality release is implied. Latest CI and authenticated workflow verification remain pending.
+
+### Mode and manufacturing execution regression
+Hosted transaction-rollback lifecycle passed: role-scoped switch, blocked new request, agreement confirmation, pinned BOM, exact input validation, atomic stock consumption and held output, replay and tenant isolation.
+
+### External invoice recording (P0 09, 27, 31)
+Supplier owner can register an actual externally issued tax/commercial invoice against a PO. Amounts come from the immutable order and entered tax components must sum exactly to order tax. Seller/buyer GSTIN structural checks, HSN, billing addresses, place of supply, reference and fiscal-year duplicate prevention; buyer receipt acknowledgement, tenant isolation and exact retry protection. This is a reference/amount-matching workflow, not GST registration validation, tax rate determination, statutory issuance/e-invoicing, credit-note correction or multi-seller checkout. Hosted migration applied; latest tests pending.
+
+### Invoice regression
+Hosted rollback fixture passed PO-linked exact amount and tax validation, duplicate retry, buyer-only acknowledgement and outsider isolation in addition to the manufacturing/mode lifecycle.
+
+### Phase 5 structured export quote and document references (22, 27, 31)
+Versioned cross-border harvest quotations in INR/USD/EUR/GBP/AED, decimal amount calculation, proposed HS and named Incoterms place, current buyer-owner selection, supplier reference records and tenant isolation. Hosted migration applied; localized workspace integrated. Selection closes the enquiry but does not reserve inventory, issue a contract, certify documents, clear customs or settle payments. Actual export readiness verification, secure document uploads, exchange rates, destination duties, freight and shipment milestones remain pending. Latest CI and lifecycle test result to be checked.
+
+Hosted cross-border quotation regression passed (revision replay, decimal total, stale quote rejection, unrelated supplier isolation, selected quote and document replay).
+
+### Phase 6 owner audit history (30, 34, 43)
+Added owner-only localized audit workspace, UTC date/event filters, bounded pagination, verified-user RLS and composite index. No direct audit writes allowed. Hosted migration applied; CI and actual signed-in owner/member browser tests pending.
+
+### Phase 7 release verification (additional working label, original phases unchanged)
+Added reusable structural DB exposure gate and release evidence checklist. Hosted structural gate passed. This is not a production clearance: authenticated browser journeys, external compliance, restore/load and production release remain pending.
+
+### Export review and manual reconciliation (22,27,31)
+Independent reviewer allowlist, versioned evidence decisions and withdrawal, external payment reporting in selected quote currency, serialized overpayment protection, supplier-owner matching and tenant isolation. Localized forms and review history. No reviewer was provisioned. Actual bank integration, refunds, FX settlement, secure uploads, official verification and authenticated browser verification remain pending. Audit dashboard TypeScript narrowing fixed; exact fix CI passed.
+
+### Export settlement balance and review completeness
+Added localized selected-quote, manually matched, reported and remaining balance display, conservative cent arithmetic, input maximum and fail-closed behavior on capped payment/quote data or unsafe numeric precision. Suppresses independent review decisions when the fetched history is incomplete. The database remains authoritative; no bank integration or FX settlement implied. CI and signed-in verification pending.
+
+### Export settlement lint compatibility
+The previous CI failed in jsx-ast-utils while evaluating BigInt arithmetic inside JSX attributes. Precompute the positive balance and exact decimal input maximum outside JSX, retaining the same integer-cent calculation and database guards. No lint rule disabled. New CI, signed-in settlement and production verification remain pending until independently confirmed.
+
+### Processing unit economics and volumetric freight (21, 26)
+Added bilingual processing batch cost, cost per saleable kg, target gross-margin selling price, carton volume, volumetric and chargeable weights, and freight cost estimates. Exact integer arithmetic uses unrounded yield and conservative chargeable weight and quote rounding. Carrier divisor and price are entered by the user; no live rates or bookings implied. Added regression cases; CI remains unverified. No backend or database change. Actual logistics booking and settlement remain pending.
+
+### Private-label front-panel concept editor (P0 14, 19)
+Added lightweight bilingual browser-only design studio with three pack silhouettes, three colour palettes, editable brand/product/description/net-quantity text, live SVG preview, reset and local draft SVG export. The manufacturer directory links to it when private-label mode is enabled. The direct page is an informational planning tool, not a commercial transaction. User text is rendered as text, not HTML; no uploads, persistent storage, or network submissions. Permanent concept-only watermark and review disclaimer. Added browser tests for editing, escaping, export and reset; CI not yet verified. Project-linked versioning, back-panel declarations, artwork upload, die-lines, regulatory verification, manufacturer approval and print-ready output remain pending.

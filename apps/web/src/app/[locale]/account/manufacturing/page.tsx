@@ -1,0 +1,69 @@
+import {ManufacturingExecution,type Agreement,type Schedule,type InputLot} from "../../../../components/manufacturing-execution";
+import {ManufacturingBom,type BomVersion} from "../../../../components/manufacturing-bom";
+import {randomUUID} from "node:crypto";
+import Link from "next/link";
+import {notFound,redirect} from "next/navigation";
+import {isLocale} from "../../../../locales/messages";
+import {manufacturingCopy} from "../../../../locales/manufacturing";
+import {identityClient} from "../../../../server/modules/identity/client";
+import {updateManufacturing} from "../../../../server/modules/manufacturing/actions";
+import {SubmitButton} from "../../../../components/submit-button";
+export const dynamic="force-dynamic";
+type Project={id:string;buyer_id:string;manufacturer_id:string;kind:"contract"|"private_label";product:string;quantity_kg:number;packaging:string;requirements:string;needed_by:string;status:"open"|"selected"|"closed";selected_revision:number|null};
+type Quote={revision:number;production_cost:number;setup_cost:number;packaging_cost:number;freight_cost:number;tax_cost:number;total:number;lead_days:number;valid_until:string;terms:string};
+const uuid=/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
+export default async function Manufacturing({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{project?:string;status?:string;maker?:string}>}){
+ const {locale}=await params;if(!isLocale(locale))notFound();const c=manufacturingCopy[locale],root=`/${locale}`;
+ const client=await identityClient();const session=await client?.auth.getUser();
+ if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
+ const search=await searchParams,selected=typeof search.project==="string"&&uuid.test(search.project)?search.project:"";
+ const [members,directory,projects,detail,quotes]=await Promise.all([
+ client.from("organisation_memberships").select("organisation_id,role,organisations(name)").eq("user_id",session.data.user.id),
+ client.rpc("manufacturer_directory"),
+ client.from("manufacturing_projects").select("id,product,kind,status").order("created_at",{ascending:false}).limit(50),
+ selected?client.from("manufacturing_projects").select("*").eq("id",selected).maybeSingle():null,
+ selected?client.from("manufacturing_quotes").select("revision,production_cost,setup_cost,packaging_cost,freight_cost,tax_cost,total,lead_days,valid_until,terms").eq("project_id",selected).order("revision",{ascending:false}).limit(50):null
+ ]);
+ const memberships=members.data??[],roles=new Map(memberships.map(m=>[m.organisation_id,m.role])),editors=memberships.filter(m=>["owner","manager"].includes(m.role));
+ const makers: {id:string;name:string;city:string;region:string}[]=(directory.data??[]).filter((m:{id:string})=>!roles.has(m.id));
+ const p:Project|null=detail?.data??null,history:Quote[]=quotes?.data??[],latest=history[0];
+ const buyerOwner=Boolean(p&&roles.get(p.buyer_id)==="owner"&&!roles.has(p.manufacturer_id)),makerEditor=Boolean(p&&["owner","manager"].includes(roles.get(p.manufacturer_id)??"")&&!roles.has(p.buyer_id));
+ const [bom,materials]=p&&makerEditor&&p.status==="selected"?await Promise.all([client.from("manufacturing_bom_versions").select("revision,expected_output_kg,input_kg,planned_material_cost,materials,note").eq("project_id",p.id).order("revision",{ascending:false}).limit(20),client.from("ingredient_listings").select("id,name").eq("organisation_id",p.manufacturer_id).order("name").limit(1000)]):[null,null];
+ const [agreement,schedule]=p&&p.status==="selected"?await Promise.all([client.from("manufacturing_agreements").select("revision,reference,terms,buyer_confirmed_at,maker_confirmed_at").eq("project_id",p.id).maybeSingle(),makerEditor?client.from("manufacturing_schedules").select("bom_revision,output_listing,planned_date,output_lot_id,actual_output_kg,actual_batch,completed_at").eq("project_id",p.id).maybeSingle():null]):[null,null];
+ const failed=Boolean(members.error||directory.error||projects.error||detail?.error||quotes?.error);
+ const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const inputLots=schedule?.data&&!schedule.data.output_lot_id&&materials?.data?.length?await client.from("ingredient_stock_lots").select("id,listing_id,batch_reference,quantity_kg,best_before").in("listing_id",materials.data.map(item=>item.id)).eq("status","available").gte("best_before",today).order("best_before").limit(100):null;
+ const money=new Intl.NumberFormat(locale==="hi"?"hi-IN":"en-IN",{style:"currency",currency:"INR"});
+ const makerName=(id:string)=>makers.find(m=>m.id===id)?.name??id;
+ const orgName=(id:string)=>{const row=memberships.find(m=>m.organisation_id===id)?.organisations;return (Array.isArray(row)?row[0]:row)?.name??id};
+ const action=updateManufacturing.bind(null,locale);
+ return <main className="mx-auto grid max-w-5xl gap-6 px-6 py-12">
+ <Link href={root+"/account"} className="underline">{c.back}</Link><h1 className="text-3xl font-semibold">{c.title}</h1><p>{c.warning}</p><p className="text-sm">{c.limit}</p>
+ {search.status==="saved"&&<p role="status">{c.saved}</p>}{search.status==="error"&&<p role="alert">{c.error}</p>}{failed&&<p role="alert">{c.load}</p>}
+ <section className="grid gap-3 rounded-lg border border-[var(--border)] p-4"><h2 className="text-xl font-semibold">{c.request}</h2><p>{c.eligibility}</p>
+ {!failed&&editors.length&&makers.length?<form action={action.bind(null,"request")} className="grid gap-3 sm:grid-cols-2">
+ <input type="hidden" name="project" value={randomUUID()}/>
+ <label>{c.buyer}<select className="account-input" name="buyer" required>{editors.map(m=><option key={m.organisation_id} value={m.organisation_id}>{orgName(m.organisation_id)}</option>)}</select></label>
+ <label>{c.manufacturer}<select className="account-input" name="maker" defaultValue={makers.some(m=>m.id===search.maker)?search.maker:undefined} required>{makers.map(m=><option key={m.id} value={m.id}>{m.name} · {m.city}, {m.region}</option>)}</select></label>
+ <label>{c.kind}<select className="account-input" name="kind"><option value="contract">{c.contract}</option><option value="private_label">{c.private_label}</option></select></label>
+ <label>{c.product}<input className="account-input" name="product" minLength={2} maxLength={120} required/></label>
+ <label>{c.quantity}<input className="account-input" name="quantity" type="number" min="0.001" max="999999999.999" step="0.001" required/></label>
+ <label>{c.needed}<input className="account-input" type="date" name="needed" min={today} required/></label>
+ <label className="sm:col-span-2">{c.pack}<textarea className="account-input p-3" name="pack" minLength={3} maxLength={500} required/></label>
+ <label className="sm:col-span-2">{c.details}<textarea className="account-input p-3" name="details" minLength={5} maxLength={2000} required/></label>
+ <SubmitButton label={c.request} waiting={c.waiting}/></form>:!failed&&<p>{editors.length?c.empty:c.noBuyer}</p>}
+ </section>
+ <section className="grid gap-3"><h2 className="text-xl font-semibold">{c.workspace}</h2>
+ {(projects.data??[]).map(item=><Link key={item.id} href={"?project="+item.id} aria-current={selected===item.id?"page":undefined} className="language-link">{item.product} · {c[item.kind as Project["kind"]]} · {c[item.status as Project["status"]]}</Link>)}{!projects.error&&!projects.data?.length&&<p>{c.empty}</p>}</section>
+ {selected&&!p&&!detail?.error&&<p>{c.empty}</p>}
+ {p&&<section className="grid gap-4 rounded-lg border border-[var(--border)] p-4"><h2 className="text-xl font-semibold">{p.product} · {c[p.kind]}</h2><p>{orgName(p.buyer_id)} → {roles.has(p.manufacturer_id)?orgName(p.manufacturer_id):makerName(p.manufacturer_id)}</p><p>{p.quantity_kg} kg · {p.needed_by} · {c[p.status]}</p><p className="break-words">{p.packaging}</p><p className="break-words">{p.requirements}</p>
+ {history.map(q=><article key={q.revision} className="grid gap-2 border-t border-[var(--border)] pt-3"><h3 className="font-semibold">{c.revision} {q.revision} {p.selected_revision===q.revision?"· "+c.selected:""}</h3><dl className="grid gap-2 sm:grid-cols-2">{([["production",q.production_cost],["setup",q.setup_cost],["packaging",q.packaging_cost],["freight",q.freight_cost],["tax",q.tax_cost],["total",q.total]] as const).map(([key,value])=><div key={key}><dt>{c[key]}</dt><dd>{money.format(value)}</dd></div>)}</dl><p>{c.days}: {q.lead_days} · {c.validity}: {q.valid_until}</p><p className="break-words">{q.terms}</p></article>)}
+ {!failed&&p.status==="open"&&makerEditor&&<form className="grid gap-3 sm:grid-cols-2" action={action.bind(null,"quote")}><input type="hidden" name="project" value={p.id}/><input type="hidden" name="revision" value={latest?.revision??0}/>
+ {(["production","setup","packaging","freight","tax"] as const).map(key=><label key={key}>{c[key]}<input className="account-input" name={key} type="number" step="0.01" min={key==="production"?"0.01":"0"} max="999999999999.99" required/></label>)}
+ <label>{c.days}<input className="account-input" type="number" name="days" min="1" max="730" step="1" required/></label><label>{c.validity}<input className="account-input" type="date" name="validity" min={today} required/></label><label className="sm:col-span-2">{c.terms}<textarea className="account-input p-3" name="terms" minLength={5} maxLength={2000} required/></label><SubmitButton label={c.quote} waiting={c.waiting}/></form>}
+ {!failed&&p.status==="open"&&buyerOwner&&<div className="flex flex-wrap gap-3">{latest&&latest.valid_until>=today&&p.needed_by>=today&&<form action={action.bind(null,"select")}><input type="hidden" name="project" value={p.id}/><input type="hidden" name="revision" value={latest.revision}/><SubmitButton label={c.select} waiting={c.waiting}/></form>}<form action={action.bind(null,"close")}><input type="hidden" name="project" value={p.id}/><SubmitButton label={c.close} waiting={c.waiting}/></form></div>}
+ </section>}
+ {p&&makerEditor&&p.status==="selected"&&<ManufacturingBom locale={locale} project={p.id} quantity={p.quantity_kg} versions={(bom?.data??[]) as BomVersion[]} materials={materials?.data??[]} failed={Boolean(bom?.error||materials?.error)}/>}
+ {p&&p.status==="selected"&&<ManufacturingExecution locale={locale} project={p.id} product={p.product} quantity={p.quantity_kg} today={today} needed={p.needed_by} buyerOwner={buyerOwner} makerOwner={makerEditor&&roles.get(p.manufacturer_id)==="owner"} makerEditor={makerEditor} agreement={(agreement?.data??null) as Agreement|null} schedule={(schedule?.data??null) as Schedule|null} bomRevision={bom?.data?.[0]?.revision} listings={materials?.data??[]} lots={(inputLots?.data??[]) as InputLot[]} failed={Boolean(agreement?.error||schedule?.error||bom?.error||materials?.error||inputLots?.error)}/>}
+ </main>;
+}

@@ -47,6 +47,18 @@ end $$;
 select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342112',true);
 select public.decide_supplier_evidence(current_setting('test.evidence')::uuid,'approved','Synthetic evidence checked.');
 select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342111',true);
+
+select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342112',true);
+select set_config('test.category',public.create_ingredient_category('Synthetic fruit category','परीक्षण श्रेणी')::text,true);
+select set_config('test.master',public.create_master_ingredient(current_setting('test.category')::uuid,'Synthetic fruit powder','परीक्षण फल चूर्ण','Synthetic identity specification')::text,true);
+select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342113',true);
+do $$ begin
+ begin perform public.create_ingredient_category('Forbidden','निषिद्ध'); raise exception 'Outsider created category'; exception when insufficient_privilege then null; end;
+ begin perform public.link_master_ingredient(current_setting('test.listing')::uuid,current_setting('test.master')::uuid); raise exception 'Outsider linked offer'; exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342111',true);
+select public.link_master_ingredient(current_setting('test.listing')::uuid,current_setting('test.master')::uuid);
+select public.link_master_ingredient(current_setting('test.listing')::uuid,current_setting('test.master')::uuid);
 select public.set_ingredient_published(current_setting('test.listing')::uuid,true);
 reset role;
 set local role anon;
@@ -55,6 +67,7 @@ begin
   if not exists (select 1 from public.public_ingredients()
     where id = current_setting('test.listing')::uuid and minimum_kg = 1.125 and price_inr_per_kg = 54.23)
     then raise exception 'Eligible listing missing'; end if;
+  if not exists(select 1 from public.master_catalog('परीक्षण',1) where id=current_setting('test.master')::uuid and offer_count=1) or not exists(select 1 from public.master_catalog_offers(current_setting('test.master')::uuid,1) where id=current_setting('test.listing')::uuid and price_inr_per_kg=54.23) then raise exception 'Canonical offer missing'; end if;
   begin
     perform 1 from public.supplier_evidence limit 1;
     raise exception 'Private evidence visible to anon';
@@ -69,6 +82,7 @@ do $$
 begin
   if exists (select 1 from public.public_ingredients() where id = current_setting('test.listing')::uuid)
     then raise exception 'Listing survived evidence expiry'; end if;
+  if exists(select 1 from public.master_catalog_offers(current_setting('test.master')::uuid,1)) or exists(select 1 from public.master_catalog('',1) where id=current_setting('test.master')::uuid) then raise exception 'Expired offer exposed through master catalog'; end if;
 end $$;
 reset role;
 update public.supplier_evidence set valid_through = current_date + 10 where id = current_setting('test.evidence')::uuid;

@@ -127,6 +127,28 @@ begin
   end;
 end $$;
 
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342114',true);
+select set_config('po.category',public.create_ingredient_category('PO canonical test','परीक्षण श्रेणी')::text,true);
+select set_config('po.master',public.create_master_ingredient(current_setting('po.category')::uuid,'PO Test Ingredient','परीक्षण सामग्री','Canonical fixture only')::text,true);
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+select public.link_master_ingredient(current_setting('po.offer2')::uuid,current_setting('po.master')::uuid);
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342113',true);
+select set_config('po.hindi',public.create_ingredient_listing(current_setting('po.supplier3')::uuid,'परीक्षण सामग्री','Hindi canonical fixture',5,31)::text,true);
+select public.link_master_ingredient(current_setting('po.hindi')::uuid,current_setting('po.master')::uuid);
+select public.set_ingredient_published(current_setting('po.hindi')::uuid,true);
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+do $$ begin
+ if not exists(select 1 from public.alternative_ingredient_suppliers(current_setting('po.offer2')::uuid) where id=current_setting('po.hindi')::uuid) or exists(select 1 from public.alternative_ingredient_suppliers(current_setting('po.offer2')::uuid) where id=current_setting('po.offer3')::uuid) then raise exception 'Canonical alternative mismatch'; end if;
+ begin
+ perform public.request_ingredient_quotes(gen_random_uuid(),current_setting('po.buyer')::uuid,array[current_setting('po.offer2')::uuid,current_setting('po.offer3')::uuid],10,'Kanpur',current_date+10,'Mismatched canonical status');
+ raise exception 'Unlinked offer accepted with canonical offer';
+ exception when invalid_parameter_value then null; end;
+end $$;
+select set_config('po.canonicalgroup',gen_random_uuid()::text,true);
+select public.request_ingredient_quotes(current_setting('po.canonicalgroup')::uuid,current_setting('po.buyer')::uuid,array[current_setting('po.offer2')::uuid,current_setting('po.hindi')::uuid],10,'Kanpur',current_date+10,'Canonical bilingual comparison');
+do $$ begin
+ if (select count(*) from public.ingredient_rfqs where group_id=current_setting('po.canonicalgroup')::uuid)<>2 then raise exception 'Canonical fanout failed'; end if;
+end $$;
 reset role;
 select 'multi-supplier order assertions passed' as result;
 rollback;

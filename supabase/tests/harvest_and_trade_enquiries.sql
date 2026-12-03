@@ -111,6 +111,83 @@ begin
 end $$;
 
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+select public.quote_export(current_setting('harvest.export')::uuid,0,'USD',2.1234,15,5,3,'FCA','Kanpur warehouse','080450','Advance after independent verification',current_date+8);
+select public.quote_export(current_setting('harvest.export')::uuid,0,'USD',2.1234,15,5,3,'FCA','Kanpur warehouse','080450','Advance after independent verification',current_date+8);
+select public.quote_export(current_setting('harvest.export')::uuid,1,'USD',2.1,15,5,3,'FCA','Kanpur warehouse','080450','Revised payment terms',current_date+8);
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342113',true);
+do $$ begin
+ if exists(select 1 from public.export_quote_versions where enquiry_id=current_setting('harvest.export')::uuid) then raise exception 'Foreign export data visible'; end if;
+end $$;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+do $$ begin
+ if (select count(*) from public.export_quote_versions where enquiry_id=current_setting('harvest.export')::uuid)<>2 or not exists(select 1 from public.export_quote_versions where enquiry_id=current_setting('harvest.export')::uuid and revision=1 and total=235.34) then raise exception 'Quote totals or replay invalid'; end if;
+ begin perform public.select_export_quote(current_setting('harvest.export')::uuid,1);raise exception 'Stale quote selected';exception when object_not_in_prerequisite_state then null;end;
+end $$;
+select public.select_export_quote(current_setting('harvest.export')::uuid,2);
+select public.select_export_quote(current_setting('harvest.export')::uuid,2);
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+select set_config('harvest.doc',gen_random_uuid()::text,true);
+select public.record_export_reference(current_setting('harvest.doc')::uuid,current_setting('harvest.export')::uuid,'packing_list','TEST-REF','Synthetic issuer',current_date);
+select public.record_export_reference(current_setting('harvest.doc')::uuid,current_setting('harvest.export')::uuid,'packing_list','TEST-REF','Synthetic issuer',current_date);
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+do $$ begin
+ if (select count(*) from public.export_document_references where enquiry_id=current_setting('harvest.export')::uuid)<>1 then raise exception 'Document replay invalid';end if;
+end $$;
+
+reset role;
+insert into food_identity.export_reviewers(user_id) values('c16f003e-70ea-4cad-ab67-27413a342114');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342114',true);
+select public.review_export_document(current_setting('harvest.doc')::uuid,0,'accepted','Synthetic reference checked independently');
+select public.review_export_document(current_setting('harvest.doc')::uuid,0,'accepted','Synthetic reference checked independently');
+select public.review_export_document(current_setting('harvest.doc')::uuid,1,'withdrawn','Synthetic review withdrawal note');
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select set_config('harvest.payment',gen_random_uuid()::text,true);
+select public.report_export_payment(current_setting('harvest.payment')::uuid,current_setting('harvest.export')::uuid,100,'SYNTH-TEST-REF',current_date);
+select public.report_export_payment(current_setting('harvest.payment')::uuid,current_setting('harvest.export')::uuid,100,'SYNTH-TEST-REF',current_date);
+do $$ begin
+ begin perform public.report_export_payment(gen_random_uuid(),current_setting('harvest.export')::uuid,200,'SYNTH-OVERPAY',current_date);raise exception 'Overpayment accepted';exception when invalid_parameter_value then null;end;
+ if (select count(*) from public.export_document_reviews where document_id=current_setting('harvest.doc')::uuid)<>2 then raise exception 'Review history missing';end if;
+end $$;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+select public.reconcile_export_payment(current_setting('harvest.payment')::uuid,'matched','Synthetic external bank record matched');
+select public.reconcile_export_payment(current_setting('harvest.payment')::uuid,'matched','Synthetic external bank record matched');
+do $ begin
+ begin
+   perform public.reconcile_export_payment(current_setting('harvest.payment')::uuid,'rejected','Synthetic conflicting decision');
+   raise exception 'Matched payment was reversed';
+ exception when object_not_in_prerequisite_state then null; end;
+end $;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select set_config('harvest.rejected_payment',gen_random_uuid()::text,true);
+select public.report_export_payment(current_setting('harvest.rejected_payment')::uuid,current_setting('harvest.export')::uuid,133,'SYNTH-REJECTED-REF',current_date);
+do $ begin
+ begin
+   perform public.report_export_payment(gen_random_uuid(),current_setting('harvest.export')::uuid,0.01,'SYNTH-FULL-BALANCE',current_date);
+   raise exception 'Reported payments did not reserve the remaining balance';
+ exception when invalid_parameter_value then null;end;
+ begin
+   perform public.reconcile_export_payment(current_setting('harvest.rejected_payment')::uuid,'matched','Synthetic unauthorized buyer decision');
+   raise exception 'Buyer could reconcile own payment';
+ exception when insufficient_privilege then null; end;
+end $;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+select public.reconcile_export_payment(current_setting('harvest.rejected_payment')::uuid,'rejected','Synthetic bank record not found');
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+select public.report_export_payment(gen_random_uuid(),current_setting('harvest.export')::uuid,133,'SYNTH-REPLACEMENT-REF',current_date);
+do $ begin
+ if (select sum(amount) from public.export_payment_records where enquiry_id=current_setting('harvest.export')::uuid and status in('matched','reported'))<>233 then
+   raise exception 'Rejected payment did not free the exact remaining balance';
+ end if;
+end $;
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342113',true);
+do $$ begin
+ if exists(select 1 from public.export_payment_records where id=current_setting('harvest.payment')::uuid) or exists(select 1 from public.export_document_reviews where document_id=current_setting('harvest.doc')::uuid) then raise exception 'Unrelated tenant saw private export records';end if;
+end $$;
+
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
 select public.update_harvest_enquiry(current_setting('harvest.export')::uuid,'close',null);
 do $$
 begin

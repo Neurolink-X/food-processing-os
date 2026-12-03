@@ -12,6 +12,7 @@ export const traceCopy = {
     notice: "Batch recall notice", error: "Update failed. Check batch, quantity and permissions.",
     loadError: "Traceability data could not be loaded.", saved: "Update recorded.", wait: "Please wait…",
     open: "Open batch",
+    ack:"Acknowledge recall notice",ackNote:"Acknowledgement note (visible to supplier)",ackConfirm:"I received this notice and understand that acknowledgement does not clear the affected batch.",ackPending:"Buyer acknowledgement pending",ackRecorded:"Buyer acknowledgement recorded",ackSaved:"Recall acknowledgement recorded.",ackError:"Acknowledgement failed. Check permissions and current notice state.",ackWarning:"Do not use or distribute affected batches. Acknowledgement is not recall resolution or safety clearance." ,
   },
   hi: {
     title: "बैच का स्रोत और रिकॉर्ड", back: "बैच स्टॉक पर वापस जाएँ", lot: "बैच", origin: "खेत या एफपीओ से प्राप्ति",
@@ -26,5 +27,6 @@ export const traceCopy = {
     notice: "बैच वापस मँगाने की सूचना", error: "बदलाव दर्ज नहीं हुआ। बैच, मात्रा और अनुमति जाँचें।",
     loadError: "बैच रिकॉर्ड लोड नहीं हुए।", saved: "बदलाव दर्ज हुआ।", wait: "कृपया प्रतीक्षा करें…",
     open: "बैच देखें",
+    ack:"वापस मँगाने की सूचना की प्राप्ति दर्ज करें",ackNote:"प्राप्ति की टिप्पणी (आपूर्तिकर्ता देख सकता है)",ackConfirm:"मुझे सूचना मिली है और मैं समझता हूँ कि इससे प्रभावित बैच को स्वीकृति नहीं मिलती।",ackPending:"खरीदार की पुष्टि बाकी है",ackRecorded:"खरीदार की पुष्टि दर्ज है",ackSaved:"सूचना प्राप्ति दर्ज हुई।",ackError:"पुष्टि दर्ज नहीं हुई। अनुमति और सूचना की स्थिति जाँचें।",ackWarning:"प्रभावित बैच का इस्तेमाल या वितरण न करें। पुष्टि से वापसी कार्रवाई समाप्त या सुरक्षा स्वीकृति नहीं होती।",
   },
 };

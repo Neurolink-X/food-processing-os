@@ -1,3 +1,5 @@
+import { masterCopy } from "../../../../../locales/master-catalog";
+import { changeMaster } from "../../../../../server/modules/catalog/master-actions";
 import { stockCopy } from "../../../../../locales/stock";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -18,17 +20,18 @@ export default async function SupplierWorkspace({ params, searchParams }: {
   const client = await identityClient();
   const session = await client?.auth.getUser();
   if (!client || !session?.data.user?.email_confirmed_at) redirect(`/${locale}/auth/login`);
-  const [membership, evidence, listings, profile] = await Promise.all([
+  const [membership, evidence, listings, profile, masters] = await Promise.all([
     client.from("organisation_memberships").select("role").eq("organisation_id", org).eq("user_id", session.data.user.id).maybeSingle(),
     client.from("supplier_evidence").select("id,issuer,reference,valid_through,status,decision_note").eq("organisation_id", org).order("created_at", { ascending: false }),
-    client.from("ingredient_listings").select("id,name,published").eq("organisation_id", org).order("created_at", { ascending: false }),
+    client.from("ingredient_listings").select("id,name,published,master_ingredient_id").eq("organisation_id", org).order("created_at", { ascending: false }),
     client.from("organisation_business_profiles").select("business_type,revision").eq("organisation_id", org).maybeSingle(),
+    client.from("master_ingredients").select("id,name_en,name_hi").order("name_en").limit(1000),
   ]);
   if (!membership.data) notFound();
   const supplierProfile = profile.data && ["supplier", "manufacturer", "farmer_fpo"].includes(profile.data.business_type);
   const approval = supplierProfile ? await client.from("organisation_business_reviews").select("status")
     .eq("organisation_id", org).eq("revision", profile.data?.revision).maybeSingle() : null;
-  const copy = catalogCopy[locale];
+  const copy = catalogCopy[locale], master=masterCopy[locale];
   const { status } = await searchParams;
   const owner = membership.data.role === "owner";
   const editor = owner || membership.data.role === "manager";
@@ -60,7 +63,7 @@ export default async function SupplierWorkspace({ params, searchParams }: {
       </section>
       <section className="grid gap-3">
         <h2 className="text-xl font-semibold">{copy.listings}</h2>
-        <p>{copy.publishHelp}</p>
+        <p>{copy.publishHelp}</p><p>{master.linkHelp}</p>{masters.error&&<p role="alert">{master.error}</p>}
         {editor && supplierProfile && (
           <form className="grid gap-3" action={changeCatalog.bind(null, locale, org, "draft")}>
             <label>{copy.name}<input className="account-input" name="name" minLength={2} maxLength={120} required /></label>
@@ -74,6 +77,7 @@ export default async function SupplierWorkspace({ params, searchParams }: {
           <ul className="grid gap-3">{listings.data.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] p-3">
               <span>{item.name} · {item.published ? copy.published : copy.unpublished}</span>
+              {item.master_ingredient_id ? <span>{master.linked}</span> : owner && (()=>{const matches=(masters.data??[]).filter(m=>[m.name_en,m.name_hi].some(name=>name.trim().toLowerCase()===item.name.trim().toLowerCase()));return matches.length?<form className="grid gap-2" action={changeMaster.bind(null,locale,"link",org)}><input type="hidden" name="listing" value={item.id}/><label>{master.title}<select className="account-input" name="master" required>{matches.map(m=><option key={m.id} value={m.id}>{m.name_en} · {m.name_hi}</option>)}</select></label><SubmitButton label={master.link} waiting={master.wait}/></form>:<p>{master.noMatch}</p>})()}
               {owner && <form action={changeCatalog.bind(null, locale, org, "publish")}>
                 <input type="hidden" name="listing" value={item.id} />
                 <input type="hidden" name="publish" value={item.published ? "no" : "yes"} />

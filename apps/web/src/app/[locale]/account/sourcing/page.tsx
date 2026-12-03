@@ -1,3 +1,6 @@
+import {ExportSettlement,ExportReviewStatus,type ExportPayment,type ExportReview} from "../../../../components/export-settlement";
+import {ExportWorkspace,type ExportQuote,type ExportSelection,type ExportDocument} from "../../../../components/export-workspace";
+import { warehouseCopy } from "../../../../locales/warehouses";
 import { HarvestPickup, type Centre, type Pickup } from "../../../../components/harvest-pickup";
 import { collectionCopy } from "../../../../locales/collections";
 import { updateCollection } from "../../../../server/modules/sourcing/collection-actions";
@@ -47,6 +50,10 @@ export default async function Sourcing({ params, searchParams }: {
   const farmEditors = editors.filter((item) => farms.has(item.organisation_id));
   const chosen: Offer | undefined = selection?.data?.[0];
   const enquiries: Enquiry[] = requests.data ?? [];
+  const exportIds=enquiries.filter(item=>item.destination_country!=="IN").map(item=>item.id);
+  const [exportQuotes,exportSelections,exportDocuments]=exportIds.length?await Promise.all([client.from("export_quote_versions").select("*").in("enquiry_id",exportIds).order("revision",{ascending:false}).limit(1000),client.from("export_quote_selections").select("enquiry_id,revision").in("enquiry_id",exportIds),client.from("export_document_references").select("id,enquiry_id,document_kind,reference,issuer,issued_on").in("enquiry_id",exportIds).order("recorded_at",{ascending:false}).limit(1000)]):[null,null,null];
+  const documentIds=(exportDocuments?.data??[]).map(d=>d.id);
+  const [exportPayments,exportReviews]=await Promise.all([exportIds.length?client.from("export_payment_records").select("id,enquiry_id,currency,amount,bank_reference,received_on,status,decision_note").in("enquiry_id",exportIds).order("recorded_at",{ascending:false}).limit(1000):null,documentIds.length?client.from("export_document_reviews").select("document_id,revision,decision,evidence_note,reviewed_at").in("document_id",documentIds).order("revision",{ascending:false}).limit(1000):null]);
   const own: OwnOffer[] = owned.data ?? [];
   const centres: Centre[] = centreResult.data ?? [];
   const copy = harvestCopy[locale];
@@ -65,7 +72,7 @@ export default async function Sourcing({ params, searchParams }: {
   return (
     <main className="mx-auto grid max-w-4xl gap-6 px-6 py-12">
       <nav className="flex flex-wrap gap-4"><Link className="underline" href={`${root}/account`}>{copy.account}</Link>
-        <Link className="underline" href={`${root}/harvest`}>{copy.browse}</Link></nav>
+        <Link className="underline" href={`${root}/harvest`}>{copy.browse}</Link><Link className="underline" href={`${root}/account/warehouses`}>{warehouseCopy[locale].title}</Link></nav>
       <h1 className="text-3xl font-semibold">{copy.workspace}</h1>
       {status === "saved" && <p role="status">{copy.saved}</p>}
       {status === "error" && <p role="alert">{copy.failed}</p>}
@@ -155,6 +162,8 @@ export default async function Sourcing({ params, searchParams }: {
                 <input type="hidden" name="enquiry" value={item.id} /><SubmitButton label={copy.close} waiting={copy.waiting} />
               </form>}
             </>}
+            {item.destination_country!=="IN"&&<ExportWorkspace locale={locale} enquiry={item.id} quotes={((exportQuotes?.data??[]) as ExportQuote[]).filter(q=>q.enquiry_id===item.id)} selection={((exportSelections?.data??[]) as ExportSelection[]).find(q=>q.enquiry_id===item.id)} documents={((exportDocuments?.data??[]) as ExportDocument[]).filter(d=>d.enquiry_id===item.id)} supplierEditor={canEdit(item.supplier_id)&&!roles.has(item.buyer_id)} buyerOwner={roles.get(item.buyer_id)==="owner"&&!roles.has(item.supplier_id)} closed={Boolean(item.closed_at)} today={today} deadline={item.required_by} failed={Boolean(exportQuotes?.error||exportSelections?.error||exportDocuments?.error)}/>}
+            {item.destination_country!=="IN"&&exportSelections?.data?.some(s=>s.enquiry_id===item.id)&&<><ExportSettlement locale={locale} enquiry={item.id} currency={(exportQuotes?.data??[]).find(q=>q.enquiry_id===item.id&&q.revision===exportSelections?.data?.find(s=>s.enquiry_id===item.id)?.revision)?.currency??""} quoteTotal={(exportQuotes?.data??[]).find(q=>q.enquiry_id===item.id&&q.revision===exportSelections?.data?.find(s=>s.enquiry_id===item.id)?.revision)?.total} payments={((exportPayments?.data??[]) as ExportPayment[]).filter(p=>p.enquiry_id===item.id)} buyerEditor={canEdit(item.buyer_id)&&!roles.has(item.supplier_id)} supplierOwner={roles.get(item.supplier_id)==="owner"&&!roles.has(item.buyer_id)} today={today} failed={Boolean(exportPayments?.error||exportQuotes?.error||(exportPayments?.data?.length??0)>=1000||(exportQuotes?.data?.length??0)>=1000)}/>{!exportReviews?.error&&(exportReviews?.data?.length??0)<1000&&(exportDocuments?.data??[]).filter(d=>d.enquiry_id===item.id).map(d=><div key={d.id}><p className="break-words text-sm">{d.reference}</p><ExportReviewStatus locale={locale} reviews={((exportReviews?.data??[]) as ExportReview[]).filter(r=>r.document_id===d.id)}/></div>)}</>}
             {item.destination_country === "IN" && (
               <HarvestPickup locale={locale} enquiry={item.id} pickups={item.harvest_pickups}
                 centres={centres.filter((centre) => centre.organisation_id === item.supplier_id && !centre.closed_at)}
