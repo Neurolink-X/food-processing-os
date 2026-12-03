@@ -145,6 +145,10 @@ begin
   end;
 end $$;
 select public.review_ingredient_bank_transfer(current_setting('transfer.report')::uuid,'confirmed',135,'Bank ledger reconciled');
+select public.review_ingredient_bank_transfer(current_setting('transfer.report')::uuid,'confirmed',135,'Bank ledger reconciled');
+do $$begin
+ if (select count(*) from public.ingredient_bank_transfer_reports where order_id=current_setting('stock.order1')::uuid and status='confirmed')<>1 then raise exception 'Confirmation replay created duplicate credit';end if;
+end$$;
 do $$begin
  if not exists(select 1 from public.ingredient_order_commissions where order_id=current_setting('stock.order1')::uuid and goods_inr=110 and commission_inr=5.50 and accrued_at is not null and transfer_id=current_setting('transfer.report')::uuid) then raise exception 'Commission accrual mismatch';end if;
 end$$;

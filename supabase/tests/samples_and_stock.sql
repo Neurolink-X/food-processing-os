@@ -41,11 +41,25 @@ select set_config('stock.request1',public.request_ingredient_quote(current_setti
 select set_config('stock.request2',public.request_ingredient_quote(current_setting('po.buyer')::uuid,current_setting('po.offer2')::uuid,
   10,'Kanpur',current_date+10,'Second order no sample requested')::text,true);
 select public.advance_ingredient_sample(current_setting('stock.request1')::uuid,'requested',null);
+select set_config('stock.rejected',public.request_ingredient_quote(current_setting('po.buyer')::uuid,current_setting('po.offer2')::uuid,10,'Kanpur',current_date+10,'Rejected sample fixture')::text,true);
+select public.advance_ingredient_sample(current_setting('stock.rejected')::uuid,'requested',null);
 
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
 select public.quote_ingredient_request(current_setting('stock.request1')::uuid,11,20,5,current_date+5,'Delivery terms recorded');
 select public.quote_ingredient_request(current_setting('stock.request2')::uuid,11,20,5,current_date+5,'Delivery terms recorded');
 select public.advance_ingredient_sample(current_setting('stock.request1')::uuid,'dispatched','SAMPLE-A');
+select public.quote_ingredient_request(current_setting('stock.rejected')::uuid,11,20,5,current_date+5,'Rejected sample terms');
+select public.advance_ingredient_sample(current_setting('stock.rejected')::uuid,'dispatched','SAMPLE-REJECTED');
+do $$begin
+ begin
+  perform public.record_ingredient_lot(current_setting('po.offer2')::uuid,'EXPIRED',10,current_date-2);
+  raise exception 'Expired lot creation succeeded';
+ exception when invalid_parameter_value then null;end;
+ begin
+  perform public.record_ingredient_lot(current_setting('po.offer2')::uuid,'INVALID-QTY',0,current_date+20);
+  raise exception 'Zero quantity lot accepted';
+ exception when invalid_parameter_value then null;end;
+end$$;
 select public.set_ingredient_quality_reviewer(current_setting('po.supplier2')::uuid,
   'c16f003e-70ea-4cad-ab67-27413a342112',true);
 select set_config('stock.first',public.record_ingredient_lot(current_setting('po.offer2')::uuid,'EARLY',6,current_date+11)::text,true);
@@ -62,6 +76,14 @@ begin
   exception when object_not_in_prerequisite_state then null;
   end;
 end $$;
+select public.advance_ingredient_sample(current_setting('stock.rejected')::uuid,'rejected','Synthetic quality rejection');
+do $$begin
+ begin
+  perform public.finish_ingredient_request(current_setting('stock.rejected')::uuid,1);
+  raise exception 'Rejected sample permitted purchase';
+ exception when object_not_in_prerequisite_state then null;end;
+ if exists(select 1 from public.ingredient_purchase_orders where rfq_id=current_setting('stock.rejected')::uuid) then raise exception 'Rejected sample left order';end if;
+end$$;
 select public.advance_ingredient_sample(current_setting('stock.request1')::uuid,'approved','Sample matched the requested specification.');
 select public.finish_ingredient_request(current_setting('stock.request1')::uuid,1);
 select public.finish_ingredient_request(current_setting('stock.request2')::uuid,1);

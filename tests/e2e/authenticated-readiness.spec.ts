@@ -14,6 +14,8 @@ test.describe("isolated authenticated browser checks",()=>{
  }
  test("owner can open account analytics and sign out",async({page})=>{
   await login(page,"OWNER");
+  await page.goto("/en/account/dashboard/"+ownerOrg);
+  await expect(page.getByRole("heading",{name:"This month · India time"})).toBeVisible();
   await page.goto("/en/account/analytics?org="+ownerOrg);
   await expect(page.getByRole("heading",{name:"Enterprise commerce analytics"})).toBeVisible();
   await expect(page.locator('select[name="org"]')).toHaveValue(ownerOrg);
