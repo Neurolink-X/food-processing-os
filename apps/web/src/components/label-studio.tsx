@@ -14,7 +14,11 @@ const initial={brand:"",product:"",tagline:"",weight:"",pack:"pouch" as Pack,pal
 // Keep the draft in memory only; no supplier data, files or claims are submitted.
 export function LabelStudio({locale}:{locale:Locale}){
  const c=labelStudioCopy[locale];
- const [draft,setDraft]=useState(initial);
+ const [history,setHistory]=useState({past:[] as (typeof initial)[],present:initial,future:[] as (typeof initial)[]});
+ const draft=history.present,t=(en:string,hi:string)=>locale==="hi"?hi:en;
+ function setDraft(update:typeof initial|((previous:typeof initial)=>typeof initial)){setHistory(h=>{const next=typeof update==="function"?update(h.present):update;return {...h,past:[...h.past.slice(-49),h.present],present:next,future:[]};});}
+ function undo(){setHistory(h=>h.past.length?{past:h.past.slice(0,-1),present:h.past[h.past.length-1],future:[h.present,...h.future]}:h);}
+ function redo(){setHistory(h=>h.future.length?{past:[...h.past,h.present],present:h.future[0],future:h.future.slice(1)}:h);}
  const svg=useRef<SVGSVGElement>(null);
  const colours=palettes[draft.palette];
  const fields=["brand","product","tagline","weight"] as const;
@@ -39,14 +43,13 @@ export function LabelStudio({locale}:{locale:Locale}){
   return <text x="180" y={y} textAnchor="middle" fontSize={size} fill={colour}
    textLength={Array.from(display).length*size*0.62>210?210:undefined} lengthAdjust="spacingAndGlyphs">{display}</text>;
  }
- return <section className="grid gap-6 md:grid-cols-2">
-  <div className="grid content-start gap-4 rounded-lg border border-[var(--border)] p-4">
+ return <section className="studio-shell"><div className="studio-toolbar"><div><strong>{t("Packaging concept","पैकेजिंग अवधारणा")}</strong><span>{t("Local draft · not saved","स्थानीय ड्राफ्ट · सहेजा नहीं गया")}</span></div><div className="flex flex-wrap gap-2"><button className="language-link" type="button" disabled={!history.past.length} onClick={undo}>{t("Undo","पूर्ववत")}</button><button className="language-link" type="button" disabled={!history.future.length} onClick={redo}>{t("Redo","फिर करें")}</button><button className="language-link" type="button" onClick={()=>setDraft(initial)}>{c.reset}</button><button className="language-link home-primary" type="button" onClick={download}>{c.download}</button></div></div><div className="studio-layout">
+  <div className="studio-panel studio-controls"><h2>{t("Artwork content","आर्टवर्क सामग्री")}</h2>
    {fields.map(field=><label className="grid gap-1" key={field}>{c[field]}<input className="account-input" value={draft[field]} maxLength={limits[field]} onChange={e=>setDraft(previous=>({...previous,[field]:e.target.value}))}/></label>)}
-   <label className="grid gap-1">{c.style}<select className="account-input" value={draft.pack} onChange={e=>{const pack=e.target.value as Pack;setDraft(previous=>({...previous,pack}));}}>{(["pouch","box","jar"] as const).map(pack=><option key={pack} value={pack}>{c[pack]}</option>)}</select></label>
+  </div><div className="studio-panel studio-properties"><h2>{t("Packaging properties","पैकेजिंग गुण")}</h2><label className="grid gap-1">{c.style}<select className="account-input" value={draft.pack} onChange={e=>{const pack=e.target.value as Pack;setDraft(previous=>({...previous,pack}));}}>{(["pouch","box","jar"] as const).map(pack=><option key={pack} value={pack}>{c[pack]}</option>)}</select></label>
    <label className="grid gap-1">{c.palette}<select className="account-input" value={draft.palette} onChange={e=>{const palette=e.target.value as Palette;setDraft(previous=>({...previous,palette}));}}>{(["green","navy","amber"] as const).map(palette=><option key={palette} value={palette}>{c[palette]}</option>)}</select></label>
-   <div className="flex flex-wrap gap-3"><button className="language-link" type="button" onClick={download}>{c.download}</button><button className="language-link" type="button" onClick={()=>setDraft(initial)}>{c.reset}</button></div>
-  </div>
-  <div className="grid content-start gap-2 rounded-lg border border-[var(--border)] p-4">
+  <p className="text-xs text-[var(--muted)]">{t("Format and palette are conceptual, not verified dielines.","पैक और रंग केवल अवधारणा हैं, सत्यापित डाइलाइन नहीं।")}</p></div>
+  <div className="studio-canvas"><h2 className="sr-only">{t("Design canvas","डिज़ाइन कैनवास")}</h2>
    <h2 className="text-xl font-semibold">{c.preview}</h2>
    <svg ref={svg} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" width="360" height="440" role="img" aria-label={c.preview} className="mx-auto h-auto w-full max-w-sm" fontFamily="Arial, sans-serif">
     <title>{c.preview}</title>
@@ -61,7 +64,5 @@ export function LabelStudio({locale}:{locale:Locale}){
     <rect x="74" y="322" width="212" height="35" rx="4" fill={colours.ink}/>
     {line(c.draft,"",344,12,"#ffffff")}
    </svg>
-   <p className="text-sm">{c.warning}</p>
-  </div>
- </section>;
+  </div></div><p className="studio-warning">{c.warning}</p></section>;
 }

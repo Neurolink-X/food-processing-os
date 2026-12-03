@@ -1,7 +1,6 @@
 import {SiteFooter} from "../../components/site-footer";
 import {servicesCopy} from "../../locales/industry-services";
 import {publicBusinessMode} from "../../server/modules/platform/mode-read";
-import {modeCopy} from "../../locales/business-modes";
 import {manufacturingCopy} from "../../locales/manufacturing";
 import { masterCopy } from "../../locales/master-catalog";
 import { harvestCopy } from "../../locales/harvest";
@@ -9,7 +8,7 @@ import { catalogCopy } from "../../locales/catalog";
 import type { Metadata, Viewport } from "next";
 import { MobileExperience } from "../../components/mobile-experience";
 import { siteOrigin } from "../../lib/site-origin";
-export const viewport: Viewport = { themeColor: "#214d32" };
+export const viewport: Viewport = { themeColor: "#174A35" };
 import {SiteNavigation} from "../../components/site-navigation";
 import { notFound } from "next/navigation";
 import { identityCopy } from "../../locales/identity";
@@ -48,19 +47,20 @@ export default async function LocaleLayout({
   return (
     <html lang={locale}>
       <body>
+        <a href="#site-content" className="skip-link">{locale==="hi"?"मुख्य सामग्री पर जाएँ":"Skip to content"}</a>
         <MobileExperience locale={locale}/>
         <SiteNavigation locale={locale} brand={messages[locale].brand} account={identityCopy[locale].account} language={messages[locale].languages} entries={[
           ...(allows("b2c","d2c")?[{href:`/${locale}/shop`,label:locale==="hi"?"खाद्य दुकान":"Food shop"}]:[]),
           ...(allows("agriculture","trade")?[{href:`/${locale}/harvest`,label:harvestCopy[locale].harvest}]:[]),
           ...(allows("ingredient_rfq")?[{href:`/${locale}/ingredients`,label:catalogCopy[locale].ingredients},{href:`/${locale}/catalog`,label:masterCopy[locale].title}]:[]),
           ...(allows("contract","private_label")?[{href:`/${locale}/manufacturers`,label:manufacturingCopy[locale].directory}]:[]),
+          ...(allows("private_label")?[{href:`/${locale}/label-studio`,label:locale==="hi"?"निजी ब्रांड स्टूडियो":"Private-label studio"}]:[]),
           ...(allows("laboratory")?[{href:`/${locale}/services?kind=laboratory`,label:servicesCopy[locale].lab}]:[]),
           ...(allows("packaging")?[{href:`/${locale}/services?kind=packaging`,label:servicesCopy[locale].packaging}]:[]),
-          {href:`/${locale}/learn`,label:locale==="hi"?"ज्ञान केंद्र":"Knowledge"}
+          {href:`/${locale}/learn`,label:locale==="hi"?"ज्ञान केंद्र":"Knowledge"},{href:`/${locale}/processing-cost`,label:locale==="hi"?"लागत कैलकुलेटर":"Cost calculators"}
         ]}/>
-        {mode&&<div className="mx-auto max-w-5xl px-6 text-xs text-[var(--muted)]">{modeCopy[locale].active}: {modeCopy[locale].names[mode.mode]}</div>}
-        {children}
-        <SiteFooter locale={locale}/>
+        <div className="site-content" id="site-content">{children}</div>
+        <SiteFooter locale={locale} capabilities={mode?.capabilities??[]}/>
       </body>
     </html>
   );

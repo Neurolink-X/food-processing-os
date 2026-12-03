@@ -1,3 +1,4 @@
+import {DirectoryMasthead} from "../../../components/directory-masthead";
 import { costCopy } from "../../../locales/cost";
 import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
@@ -26,9 +27,8 @@ export default async function Harvest({ params, searchParams }: {
   const currency = new Intl.NumberFormat(locale === "hi" ? "hi-IN" : "en-IN", { style: "currency", currency: "INR" });
 
   return (
-    <main className="mx-auto grid max-w-5xl gap-5 px-6 py-12">
-      <h1 className="text-3xl font-semibold">{copy.harvest}</h1>
-      <p>{copy.intro}</p>
+    <main className="site-shell public-page">
+      <DirectoryMasthead locale={locale} title={copy.harvest} description={copy.intro} eyebrow={locale==="hi"?"कृषि व्यापार":"Agricultural trade"} visual="sourcing"/>
       <Link className="w-fit underline" href={`/${locale}/processing-cost`}>{costCopy[locale].title}</Link>
       <form method="get" className="flex flex-wrap items-end gap-3">
         <label className="grid flex-1 gap-2">{copy.search}
@@ -47,7 +47,7 @@ export default async function Harvest({ params, searchParams }: {
             <Link className="w-fit underline" href={`/${locale}/account/sourcing?offer=${offer.id}`}>{copy.send}</Link>
           </li>
         ))}</ul>
-      ) : <p>{copy.none}</p>}
+      ) : <section className="empty-panel"><h2>{copy.none}</h2><Link className="language-link" href={"/"+locale+"/harvest"}>{locale==="hi"?"सभी फसलें देखें":"Browse all crops"}</Link></section>}
     </main>
   );
 }

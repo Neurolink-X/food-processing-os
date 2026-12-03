@@ -62,21 +62,27 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
     {label:t("Checkout records created","नए चेकआउट रिकॉर्ड"),value:String(metrics.checkouts),detail:""},
     {label:t("Domestic shipment receipts","घरेलू शिपमेंट प्राप्ति"),value:String(metrics.domestic_shipment_receipts),detail:""},
   ] : [];
+  const sections=[
+   {title:t("Commerce & procurement","व्यापार और खरीद"),matches:["/rfqs","/procurement/","/checkout","/supplier/"]},
+   {title:t("Production & supply chain","उत्पादन और आपूर्ति"),matches:["/manufacturing","/warehouses","/sourcing","/services"]},
+   {title:t("Finance & intelligence","वित्त और अनुसंधान"),matches:["/finance/","/analytics","/billing","/research"]},
+   {title:t("Organisation & governance","संगठन और शासन"),matches:["/business/","/audit/"]}
+  ].map(section=>({...section,links:links.filter(link=>section.matches.some(p=>link.path.slice(root.length).startsWith(p)))})).filter(section=>section.links.length);
   return <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
     <Link href={root} className="underline">{t("All organisations","सभी संगठन")}</Link>
-    <h1 className="mt-4 text-3xl font-semibold">{organisation?.name ?? t("Business dashboard","व्यवसाय डैशबोर्ड")}</h1>
-    <p className="mt-2">{kind && labels[kind] ? labels[kind] : t("Business type not configured","व्यवसाय प्रकार सेट नहीं है")} · {roles[role] ?? role}</p>
+    <header className="workspace-heading dashboard-heading mt-3"><p className="journey-kicker">{t("Organisation overview","संगठन अवलोकन")}</p><h1 className="text-3xl font-semibold">{organisation?.name ?? t("Business dashboard","व्यवसाय डैशबोर्ड")}</h1>
+    <p className="mt-2">{kind && labels[kind] ? labels[kind] : t("Business type not configured","व्यवसाय प्रकार सेट नहीं है")} · {roles[role] ?? role}</p></header>
     {profile.error && <p role="alert">{t("Business profile could not be loaded.","व्यवसाय प्रोफ़ाइल लोड नहीं हुई।")}</p>}
     {privileged && <section className="mt-8" aria-labelledby="metrics-heading">
       <h2 id="metrics-heading" className="text-xl font-semibold">{t("This month · India time","इस महीने · भारत समय")}</h2>
       <p className="mt-2 text-sm">{t("Actual database records. Order amounts are quoted commitments, not revenue or settled cash.","वास्तविक डेटाबेस रिकॉर्ड। ऑर्डर राशि कोटेशन प्रतिबद्धता है, राजस्व या प्राप्त धन नहीं।")}</p>
       {result?.error || !metrics ? <p className="mt-3" role="alert">{t("Metrics unavailable; no estimates displayed.","आँकड़े उपलब्ध नहीं हैं; कोई अनुमान नहीं दिखाया गया।")}</p> :
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{cards.map(card=><article key={card.label} className="rounded-xl border border-[var(--border)] p-4"><h3>{card.label}</h3><p className="mt-2 text-2xl font-semibold tabular-nums">{card.value}</p>{card.detail&&<p className="mt-1 break-all text-sm">{card.detail}</p>}</article>)}</div>}
+      <div className="dashboard-metrics">{cards.map(card=><article key={card.label} className="metric-card"><h3>{card.label}</h3><p className="mt-2 text-2xl font-semibold tabular-nums">{card.value}</p>{card.detail&&<p className="mt-1 break-all text-sm">{card.detail}</p>}</article>)}</div>}
     </section>}
     <section className="mt-8" aria-labelledby="workspace-heading">
       <h2 id="workspace-heading" className="text-xl font-semibold">{t("Operational workspaces","परिचालन कार्यक्षेत्र")}</h2>
       <p className="mt-2 text-sm">{t("Each workspace enforces its own permissions. Some open organisation selectors.","हर कार्यक्षेत्र अपने अनुमति नियम लागू करता है। कुछ में संगठन फिर चुनना होगा।")}</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{links.map(link=><Link key={link.path} href={link.path} className="workspace-link rounded-xl border border-[var(--border)] p-4"><span className="block font-semibold">{link.label}</span><span className="mt-1 block text-sm text-[var(--muted)]">{link.detail}</span></Link>)}</div>
+      <div className="dashboard-groups">{sections.map(section=><section key={section.title} className="dashboard-group"><h3>{section.title}</h3><div>{section.links.map(link=><Link key={link.path} href={link.path} className="dashboard-action"><span><strong>{link.label}</strong><small>{link.detail}</small></span><span aria-hidden="true">→</span></Link>)}</div></section>)}</div>
     </section>
   </main>;
 }
