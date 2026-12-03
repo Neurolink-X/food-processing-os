@@ -192,3 +192,8 @@ Organisation owner/manager can inspect issued-order unpaid purchase/sale commitm
 
 ### Administrative dispute review
 Root may delegate/revoke dispute-review capability. An independent reviewer sees active cases and records append-only investigations, recommendations or referrals visible to parties. Review does not override refund, payment or fulfilment status. Account suspension/recovery, global organisation mutations and binding case adjudication remain outstanding.
+
+### Direct consumer commerce and admin controls
+B2C/D2C mode enables seller-authorised fixed-price food packs with city terms and manufacturer-only D2C. Authenticated buyer owner checks out one offer with exact revision/total, creating existing purchase order and full FEFO reservation atomically; existing manual UPI, reconciliation, dispatch, receipt and refund workflows reused. Consumer needs an owned buying organisation; no guest checkout, mixed cart, automatic tax engine, SKU-specific stock or automated unpaid reservation expiry. Admin root restricts/restores app access and renames display name with audit, without changing legal identity, external Auth bans or deleting records. Actual Auth session revocation and broader organisation operations remain outstanding. CI and isolated staging required.
+
+Unpaid direct orders can be cancelled before any active payment report, invoice or shipment; stock is released atomically, further payment/dispatch is blocked, and outstanding finance excludes cancelled orders. No scheduled expiry or automated refund is performed. Historical issued-order analytics remain gross commitments.

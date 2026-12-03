@@ -6,6 +6,7 @@ India-first, bilingual food-industry operating system for commercial ingredient 
 
 | Area | Current repository scope |
 | --- | --- |
+| B2C / D2C | Seller-authorised fixed-price food packs, city-specific terms, single-offer checkout, shared FEFO reservation and manual UPI workflow |
 | B2B procurement | RFQ, quote revisions, multi-supplier checkout, sample approval, buyer budgets/approvals, repeat procurement and recurring RFQ worker |
 | Inventory and fulfilment | Quality-released FEFO lots, atomic stock reservation, approved backorders, split shipments, receipt, traceability, recalls, claims and capped manual refunds |
 | Product management | Canonical categories, bilingual attributes, packaging variants, indicative tiers, synonyms and technical filters |
@@ -13,10 +14,10 @@ India-first, bilingual food-industry operating system for commercial ingredient 
 | Quality and services | Laboratory/packaging requests, sample intake, measured results, CAPA and independent verification |
 | Agriculture and trade | Harvest and sourcing enquiries, collection, warehouse receipts, export records and reviewed evidence |
 | Finance | Manual UPI/bank reconciliation, external invoices, commission terms, subscription periods, credit-note evidence and order commitments |
-| Administration | Platform modes, verified account/organisation directory, scoped capabilities, independent reviewers, dispute review and audit records |
+| Administration | Platform modes, verified account/organisation directory, scoped capabilities, app access restriction/restoration, audited display-name edits, independent reviewers, dispute review and audit records |
 | Experience | English/Hindi, responsive navigation, PWA manifest/install flow, offline fallback, lightweight local illustrations and operational notification inbox |
 
-These are implemented scopes, not claims of complete production acceptance. B2C/D2C/machinery direct commerce, variant-specific stock, automatic commercial price locking, partial funding, full accounting, granular administrative mutation workflows, automated research/RAG, offline catalogue/drafts, QR scanning and external notification delivery need additional work. Track precise gaps in [master priority audit](docs/master-prompt-priority-audit.md) and [delivery status](docs/delivery-status.md).
+These are implemented scopes, not claims of complete production acceptance. Multi-product retail cart, guest checkout, machinery commerce, variant-specific stock, automatic commercial price locking, partial funding, full accounting, Auth-provider session revocation and wider administrative mutation workflows, automated research/RAG, offline catalogue/drafts, QR scanning and external notification delivery need additional work. Track precise gaps in [master priority audit](docs/master-prompt-priority-audit.md) and [delivery status](docs/delivery-status.md).
 
 ## Architecture
 
@@ -67,6 +68,8 @@ Replace `en` with `hi` for Hindi and use actual organisation/project identifiers
 | Route | Purpose |
 | --- | --- |
 | /en | Mode-aware homepage |
+| /en/shop | B2C/D2C eligible fixed-price offers |
+| /en/account/direct | Authenticated direct checkout |
 | /en/catalog and /en/ingredients | Canonical catalogue, offers and filters |
 | /en/harvest | Agriculture and trade |
 | /en/manufacturers and /en/services | Manufacturing and lab/packaging discovery |
@@ -139,3 +142,5 @@ Key runbooks: [procurement](docs/operations/ingredient-procurement.md), [split f
 ## Contribution and release policy
 
 Use focused branches and reviewable pull requests. Preserve existing workflows; validate input on server and database, test permission denial, idempotency, exact monetary arithmetic, concurrency and responsive states. CI success on the exact commit is necessary but insufficient for release: hosted migration, authenticated end-to-end evidence, external compliance, monitored operation and rollback planning are mandatory. Do not mark an unfinished or unverified module as complete. Report real blockers and avoid artificial supplier data or credentials.
+
+Unpaid direct orders can be cancelled before any active payment report, invoice or shipment; stock is released atomically, further payment/dispatch is blocked, and outstanding finance excludes cancelled orders. No scheduled expiry or automated refund is performed. Historical issued-order analytics remain gross commitments.

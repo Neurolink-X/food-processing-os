@@ -50,6 +50,7 @@ export default async function LocaleLayout({
       <body>
         <MobileExperience locale={locale}/>
         <SiteNavigation locale={locale} brand={messages[locale].brand} account={identityCopy[locale].account} language={messages[locale].languages} entries={[
+          ...(allows("b2c","d2c")?[{href:`/${locale}/shop`,label:locale==="hi"?"खाद्य दुकान":"Food shop"}]:[]),
           ...(allows("agriculture","trade")?[{href:`/${locale}/harvest`,label:harvestCopy[locale].harvest}]:[]),
           ...(allows("ingredient_rfq")?[{href:`/${locale}/ingredients`,label:catalogCopy[locale].ingredients},{href:`/${locale}/catalog`,label:masterCopy[locale].title}]:[]),
           ...(allows("contract","private_label")?[{href:`/${locale}/manufacturers`,label:manufacturingCopy[locale].directory}]:[]),

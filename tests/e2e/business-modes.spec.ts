@@ -2,7 +2,7 @@ import {expect,test} from "@playwright/test";
 import {businessModes,operationalModes,defaultMode,isModeState} from "../../apps/web/src/lib/business-modes";
 test("all twelve mode identifiers are unique and unsupported modes fail activation in UI",()=>{
  expect(new Set(businessModes).size).toBe(12);
- expect(operationalModes).toHaveLength(9);
+ expect(operationalModes).toHaveLength(11);
  expect(isModeState(defaultMode)).toBe(true);
  expect(isModeState({...defaultMode,mode:"unknown"})).toBe(false);
 });
