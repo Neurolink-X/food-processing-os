@@ -86,3 +86,6 @@ Added reusable structural DB exposure gate and release evidence checklist. Hoste
 
 ### Export review and manual reconciliation (22,27,31)
 Independent reviewer allowlist, versioned evidence decisions and withdrawal, external payment reporting in selected quote currency, serialized overpayment protection, supplier-owner matching and tenant isolation. Localized forms and review history. No reviewer was provisioned. Actual bank integration, refunds, FX settlement, secure uploads, official verification and authenticated browser verification remain pending. Audit dashboard TypeScript narrowing fixed; exact fix CI passed.
+
+### Export settlement balance and review completeness
+Added localized selected-quote, manually matched, reported and remaining balance display, conservative cent arithmetic, input maximum and fail-closed behavior on capped payment/quote data or unsafe numeric precision. Suppresses independent review decisions when the fetched history is incomplete. The database remains authoritative; no bank integration or FX settlement implied. CI and signed-in verification pending.
