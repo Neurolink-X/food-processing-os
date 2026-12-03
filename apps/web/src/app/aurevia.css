@@ -1,4 +1,4 @@
-/* Aurevia: modern, accessible visual layer. No client-side animation or 3D runtime. */
+/* FoodZeno: modern, accessible visual layer. No client-side animation or 3D runtime. */
 :root{
  --av-ink:#103d30;--av-lime:#d5f4a4;--av-green:#236e4d;--av-paper:#f5f7f1;
  --av-depth:0 2px 5px #153d2910,0 12px 28px -18px #153d2940;
@@ -133,3 +133,75 @@ body:not(:has(.workspace-shell)) .directory-masthead p{font-size:clamp(1rem,1.55
  .market-home .editorial-hero h1{font-size:2.35rem}
 }
 @media(prefers-reduced-motion:reduce){.market-home .hero-artwork::before{transform:none}}
+
+/* FoodZeno brand system: clean navigation, focused enterprise footer. */
+.brand-desktop-nav{display:none}
+.intent-header .site-brand{gap:.65rem;white-space:nowrap}
+.site-brand-copy>span{font-size:1.5rem;font-weight:800;letter-spacing:-.055em;line-height:1.08}
+.site-brand-copy small{font-size:.72rem;letter-spacing:0}
+.intent-header .site-brand .brand-mark{width:2.65rem;height:2.65rem}
+.intent-header .intent-header-row{column-gap:1rem;row-gap:.6rem}
+.brand-language-toggle{min-height:44px;min-width:44px;display:grid;place-items:center;font-size:.82rem;font-weight:750;border-radius:50%;border:1px solid var(--border);color:var(--foreground)}
+.brand-language-toggle:hover,.brand-language-toggle:focus-visible{background:var(--selected)}
+.intent-tools .site-menu-button{gap:.45rem;padding-inline:.85rem}
+.intent-tools .site-menu-button svg{flex:none}
+.intent-tools .site-account{padding-inline:1.1rem;white-space:nowrap}
+.intent-quick{gap:1.35rem}
+.intent-quick a{font-size:.92rem}
+.intent-menu{border-top:1px solid var(--border);padding:1rem 0}
+.intent-groups{gap:1rem}
+.intent-groups section{padding:1rem}
+.intent-groups h2{font-size:.77rem}
+.brand-footer-shell{display:grid;gap:clamp(1.6rem,4vw,3.5rem);padding-block:clamp(2rem,5vw,4.5rem) 1.6rem}
+.brand-footer-cta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.4rem;border:1px solid #ffffff24;border-radius:1.35rem;padding:clamp(1.3rem,3.5vw,2.6rem);background:radial-gradient(ellipse at 95% 0%,#397452,#194c39 70%)}
+.brand-footer-cta>div{display:grid;gap:.6rem;max-width:48rem}
+.brand-footer-eyebrow{font-size:.75rem;letter-spacing:.14em;font-weight:750;color:#dcf9a4}
+.brand-footer-cta h2{font-size:clamp(1.65rem,3.6vw,3.1rem);font-weight:780;line-height:1.13;letter-spacing:-.045em;color:#fff}
+.brand-footer-cta p:not(.brand-footer-eyebrow){color:#d9ebde;font-size:1rem}
+.brand-footer-button{background:#dcf9a4;color:#103d30;border:1px solid #dcf9a4;padding:.8rem 1.2rem;border-radius:999px;display:inline-flex;align-items:center;gap:.9rem;min-height:48px;font-size:.96rem;font-weight:750}
+.brand-footer-button:hover{background:#f0ffcf}
+.brand-footer-grid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:clamp(1.25rem,4vw,3.5rem);align-items:start}
+.brand-footer-about{display:grid;gap:.9rem;max-width:23rem}
+.brand-footer-about .editorial-footer-brand{font-size:1.75rem;color:#fff}
+.brand-footer-about .editorial-footer-brand .brand-mark{width:2.65rem;height:2.65rem}
+.brand-footer-about p,.brand-footer-tag{font-size:.95rem;line-height:1.65;color:#c6ddd0}
+.brand-footer-tag{color:#dcf9a4;font-size:.85rem}
+.brand-footer-grid nav{display:grid;gap:.15rem;min-width:0}
+.brand-footer-grid nav h3{font-size:1.05rem;font-weight:750;margin-bottom:.6rem;color:#fff}
+.brand-footer-grid nav a{display:flex;align-items:center;min-height:44px;color:#c6ddd0;font-size:.94rem;line-height:1.45;text-decoration:none}
+.brand-footer-grid nav a:hover,.brand-footer-grid nav a:focus-visible{color:#dcf9a4;text-decoration:underline;text-underline-offset:4px}
+.brand-footer-install{border-top:1px solid #ffffff24;padding-top:1.2rem}
+.brand-footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid #ffffff24;padding-top:1rem;color:#c6ddd0;font-size:.88rem}
+.brand-footer-languages{display:flex;gap:.5rem;flex-wrap:wrap}
+.brand-footer-languages a{padding:.45rem .75rem;min-height:44px;display:flex;align-items:center;border:1px solid #ffffff30;border-radius:999px}
+.brand-footer-languages a[aria-current=page]{color:#103d30;background:#dcf9a4;border-color:#dcf9a4;font-weight:750}
+.brand-footer-note{font-size:.8rem;line-height:1.55;color:#c6ddd0;max-width:80ch}
+@media(min-width:75rem){
+ .intent-header .intent-header-row{grid-template-columns:auto minmax(0,1fr) auto;column-gap:1.4rem}
+ .brand-desktop-nav{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;gap:clamp(.5rem,1.5vw,1.4rem)}
+ .brand-desktop-nav a{display:flex;align-items:center;min-height:44px;font-size:.9rem;line-height:1.25;font-weight:650;color:var(--foreground);white-space:nowrap}
+ .brand-desktop-nav a[aria-current=page],.brand-desktop-nav a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:5px}
+ .intent-header .intent-search{grid-column:1/-1;grid-row:2;max-width:none;width:min(100%,44rem);justify-self:center}
+ .intent-header .intent-quick{display:none}
+ .intent-header .intent-menu{grid-row:3}
+ .intent-header .intent-tools{grid-column:3;grid-row:1}
+}
+@media(max-width:74.99rem){.brand-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-footer-about{max-width:26rem}}
+@media(max-width:47.99rem){
+ .intent-header .intent-header-row{gap:.55rem .45rem}
+ .intent-header .site-brand .brand-mark{width:2.2rem;height:2.2rem}
+ .site-brand-copy>span{font-size:1.24rem}
+ .site-brand-copy small{font-size:.65rem}
+ .intent-tools{gap:.25rem}
+ .intent-tools .site-account{padding-inline:.65rem}
+ .intent-tools .site-menu-button{min-width:44px;padding-inline:.55rem}
+ .brand-menu-label,.brand-language-toggle{display:none}
+ .intent-quick{gap:1rem}
+ .brand-footer-grid{gap:1.4rem 1rem}
+ .brand-footer-about{grid-column:1/-1}
+ .brand-footer-cta{align-items:flex-start}
+ .brand-footer-cta>div{gap:.45rem}
+ .brand-footer-grid nav a{font-size:.91rem}
+}
+@media(max-width:359px){.site-brand-copy>span{font-size:1.08rem}.intent-header .site-brand .brand-mark{width:1.9rem;height:1.9rem}.intent-header .site-brand{gap:.4rem}.intent-tools .site-account{padding-inline:.5rem}.brand-footer-grid{grid-template-columns:1fr}.brand-footer-about{grid-column:auto}}
+:lang(hi) .brand-footer-cta h2{letter-spacing:0;line-height:1.35}
