@@ -315,3 +315,35 @@ body:not(:has(.workspace-shell)) .directory-masthead p{font-size:clamp(1rem,1.55
 @media(max-width:47.99rem){.buyer-inquiry{scroll-margin-top:9rem}.buyer-value-grid,.buyer-gallery-grid{grid-template-columns:1fr}.market-home .category-rail{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:no-preference){.buyer-value-grid>a,.buyer-inquiry-form button{transition:background-color .16s ease,border-color .16s ease}}
 @media(prefers-reduced-motion:reduce){.buyer-value-grid>a,.buyer-inquiry-form button{transition:none;animation:none}}
+
+/* FoodZeno typography and interaction consistency: no webfont download. */
+:root{--fz-body:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Devanagari",sans-serif;--fz-h1:clamp(2rem,4.5vw,4.1rem);--fz-h2:clamp(1.65rem,3.2vw,2.8rem)}
+body{font-family:var(--fz-body);font-size:1rem;line-height:1.6;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:where(.public-page,.workspace-shell,.brand-footer,.intent-header) :is(h1,h2,h3){font-family:var(--fz-body);text-wrap:balance}
+.public-page .directory-masthead h1{font-size:var(--fz-h1);letter-spacing:-.045em;line-height:1.12}
+.market-home .editorial-hero h1{letter-spacing:-.055em;line-height:1.07}
+.market-home :is(.home-section,.editorial-feature) h2,.page-editorial h2{font-size:var(--fz-h2);letter-spacing:-.035em;line-height:1.18}
+.public-page :is(.directory-masthead,.page-editorial-intro) p{max-width:65ch;font-size:1rem;line-height:1.7}
+.market-home .modern-solutions .home-sector-card p,.purpose-audience-card p,.purpose-step-grid p,.buyer-value-grid p,.purpose-resource-grid p{font-size:1rem;line-height:1.55}
+.public-page :is(.catalog-card,.technical-panel,.knowledge-card) :is(h2,h3){font-size:clamp(1.1rem,1.6vw,1.35rem);line-height:1.35}
+.public-page :is(.catalog-card,.technical-panel,.knowledge-card) p{line-height:1.6}
+.site-content :is(input,select,textarea){font-size:1rem}
+.site-content :is(input,select,button,textarea):focus-visible{outline:2px solid #478c56;outline-offset:3px}
+.site-content .account-input{background:var(--surface);color:var(--foreground);min-height:44px}
+.site-content .account-input::placeholder{color:var(--muted)}
+.hero-visual,.section-visual{margin:0;background:#e2edda;border-radius:1.15rem;overflow:hidden;min-width:0}
+.hero-visual img,.section-visual img{display:block;width:100%;object-fit:cover}
+.hero-visual img{aspect-ratio:16/9}
+.directory-masthead .section-visual img{aspect-ratio:16/9}
+.site-header .brand-mark{display:grid;flex-shrink:0}
+.site-header .site-brand-copy{min-width:0}
+.market-home #explore-title,.market-home #how-it-works,.market-home #bulk-inquiry{scroll-margin-top:clamp(8rem,17vw,12rem)}
+@media(max-width:47.99rem){
+ .public-page .directory-masthead h1{font-size:clamp(1.9rem,7.4vw,2.8rem)}
+ .market-home .editorial-hero h1{font-size:clamp(2.35rem,9vw,3.65rem)}
+ .market-home .modern-solutions .home-sector-card p{font-size:.94rem}
+ .public-page .directory-masthead .section-photo{height:clamp(9rem,40vw,15rem)}
+ .site-header .intent-tools .site-account{font-size:.86rem}
+}
+@media(max-width:359px){.site-header .site-brand-copy>span{font-size:1.05rem}.site-header .site-brand .brand-mark{width:1.9rem;height:1.9rem}.market-home #explore-title,.market-home #how-it-works,.market-home #bulk-inquiry{scroll-margin-top:10rem}}
+:lang(hi) :is(.market-home h1,.market-home h2,.public-page .directory-masthead h1,.page-editorial h2,.brand-footer h2){letter-spacing:0;line-height:1.35}
