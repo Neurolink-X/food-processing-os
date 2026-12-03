@@ -10,7 +10,9 @@ test("premium homepage uses a compact header, scrollable solutions and one proce
  const carousel=page.locator(".fz-solution-grid");
  await expect(carousel).toHaveCSS("scroll-snap-type","x mandatory");
  expect(await carousel.evaluate(el=>el.scrollWidth>el.clientWidth)).toBeTruthy();
- await expect(page.getByRole("navigation",{name:"Contact and quotes"}).getByRole("link",{name:"Get quote"})).toBeVisible();
+ await expect(page.locator(".fz-mobile-actions")).toHaveCount(0);
+ await expect(page.locator(".fz-next-hero")).toBeVisible();
+ await expect(page.locator(".fz-next-hero").getByRole("link",{name:/Get.*quote/i})).toHaveCount(0);
  const menu=page.getByRole("button",{name:"Menu",exact:true});
  await menu.click();
  await expect(page.getByRole("navigation",{name:"Primary navigation"})).toBeVisible();
@@ -19,7 +21,7 @@ test("premium homepage uses a compact header, scrollable solutions and one proce
  await expect(menu).toHaveAttribute("aria-expanded","false");
  await expect(menu).toBeFocused();
  await expect(page.locator("#site-content")).not.toHaveAttribute("inert","");
- await page.getByRole("navigation",{name:"Contact and quotes"}).getByRole("link",{name:"Get quote"}).click();
+ await page.locator("#bulk-inquiry").getByRole("link",{name:"Explore all quote options"}).click();
  await expect(page).toHaveURL(/\/en\/quote$/);
  await expect(page.locator("#quote-type")).toBeVisible();
 });
