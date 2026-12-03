@@ -14,6 +14,7 @@ import { notFound } from "next/navigation";
 import { identityCopy } from "../../locales/identity";
 import { isLocale, locales, messages } from "../../locales/messages";
 import "../globals.css";
+import "../aurevia.css";
 
 type LocaleParams = { params: Promise<{ locale: string }> };
 
