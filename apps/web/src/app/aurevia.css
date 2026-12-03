@@ -259,3 +259,17 @@ body:not(:has(.workspace-shell)) .directory-masthead p{font-size:clamp(1rem,1.55
  .purpose-steps{scroll-margin-top:9rem}
 }
 @media(max-width:359px){.market-home .editorial-services .modern-solutions{grid-template-columns:1fr}.purpose-secondary{padding-inline:.85rem}}
+
+.purpose-page-help{gap:1rem}
+.purpose-help-details{background:var(--surface);border:1px solid var(--border);border-radius:1rem;overflow:hidden;box-shadow:var(--av-depth)}
+.purpose-help-details>summary{cursor:pointer;padding:1rem 1.25rem;min-height:48px;font-weight:700;color:var(--foreground)}
+.purpose-help-details[open]>summary{border-bottom:1px solid var(--border)}
+.purpose-help-details>.page-editorial-steps{padding:1rem;gap:.8rem}
+.purpose-help-details>p{padding:1rem 1.25rem;color:var(--muted);line-height:1.7}
+.purpose-page-help>.editorial-secondary{justify-self:start}
+.market-home .modern-solutions .home-sector-card{isolation:isolate;overflow:hidden}
+.solution-art{height:5.4rem;display:block;width:100%;max-width:11rem;align-self:end;margin-top:-.3rem;color:#103d30}
+.solution-art svg{width:100%;height:100%;display:block}
+@media(min-width:48rem){.market-home .modern-solutions .home-sector-card:has(.solution-art){min-height:16rem}}
+@media(max-width:47.99rem){.solution-art{height:4.2rem}}
+@media(prefers-reduced-motion:reduce){.market-home .hero-artwork::before{transform:none}}
