@@ -113,3 +113,29 @@ Manual append-only shipment milestones, exception and temperature observations w
 
 ### Project-linked front/back packaging review and artwork preview (14,19)
 Improved saved project revision display with separate front and back declarations and local PNG/JPEG artwork preview for the current buyer draft. Size and file signature checked; malformed images rejected by browser; object URLs released. No storage upload or server-side artwork persistence: actual confidential artwork sharing, print layout and independent regulatory approval remain separate pending workflows. Added file validation regression; CI and signed-in UI verification pending.
+
+### PR 5 Phase 5 international freight (21,22)
+Versioned external carrier booking reference, mode and route, planned dates, evidence-backed reported shipment events and chronological/terminal state checks. Bilingual participant workspace. No live carrier API, customs clearance, or physical freight booking. Hosted schema applied; regression and current CI pending.
+
+### PR 5 international freight and analytics regression (21,22,28,29)
+Fixed existing rollback test SQL delimiters. Export freight sequence, replay and isolation regression passed. Added role-scoped period analytics aggregating exact order commitments, checkouts, manufacturing and shipment receipts, plus matched cross-border payment records by direction and original currency. No revenue, margin, live bank verification or currency conversion claims. Analytics regression unverified. Current CI pending.
+
+Analytics invoker role guard fixed without granting access to privileged helper; hosted export, freight and analytics rollback regression passed.
+
+### PR 5 Phase 6 fee and subscription record management (38)
+Admin-only immutable effective-dated fee terms and non-overlapping external subscription periods. Owner-scoped read access, bilingual workspace and retry guards. No automatic charging, commission calculation or deduction, invoice, payment collection, renewal or entitlement activation. Hosted rollback regression passed. Latest CI pending.
+
+### PR 5 Phase 7–8 executable readiness checks (34,35,40)
+Structural DB gate passed on hosted environment after fee and metrics migrations. Added opt-in isolated signed-in owner/outsider browser scenarios, bounded local concurrent HTTP smoke and recovery drill procedure. No authenticated staging run, measured restore, production load or monitoring/automatic recovery verification claimed. Current CI pending.
+
+### PR 5 manual payment scope (27,38)
+Gateway intentionally inactive. Domestic INR purchase orders can display an independently reviewed, order-specific UPI ID and payee name; no default/fake destination. Seller owner proposes, independent platform administrator records external verification, buyer sees approved destination only. Existing transfer report, exact-credit reconciliation and dispatch checks remain unchanged. No automatic payment confirmation, international UPI promise, bank API or settlement/deduction. External payee verification and signed-in UI execution remain pending.
+
+### PR 5 agreed order commission accrual (38)
+Admin assigns immutable effective order-date commission terms with external agreement reference; supplier owner explicitly accepts; exact goods-only commission accrues when existing bank transfer becomes confirmed. Hosted rollback regression passed. No automatic debit, deduction, refund correction or tax invoice. Latest CI pending.
+
+### PR 5 manual renewal and premium CSV entitlement (38)
+Existing owner renews same plan and previous duration at server-calculated effective price; independent admin confirms exact external credit and creates non-overlapping period. Duplicate confirmed references blocked. New enterprise CSV report requires active enterprise_analytics subscription in database, basic analytics unchanged. No automatic renewal, debit or platform UPI destination provisioned. Hosted rollback regression passed. Latest CI pending.
+
+### PR 5 monitoring primitives (35,40)
+Added separate dependency readiness endpoint, bounded/cached public RPC probe, health contract test and monitor check command with machine-readable results and nonzero unhealthy/slow exit status. Structural DB gate passed after UPI, commission and subscription migrations. Existing local load CI passed before latest changes. External scheduler/alerts, actual production recovery and restore drill remain pending.

@@ -1,3 +1,5 @@
+import {billingCopy} from "../../../locales/billing";
+import {analyticsCopy} from "../../../locales/analytics";
 import {researchCopy} from "../../../locales/research";
 import {settlementCopy} from "../../../locales/export-settlement";
 import {auditCopy} from "../../../locales/audit";
@@ -80,6 +82,8 @@ export default async function AccountPage({
       <Link className="mt-4 block w-fit underline" href={`${root}/account/manufacturing`}>{manufacturingCopy[locale].title}</Link>
       <Link className="mt-4 block w-fit underline" href={`${root}/account/services`}>{servicesCopy[locale].title}</Link>
       <Link className="mt-4 block w-fit underline" href={`${root}/account/research`}>{researchCopy[locale].title}</Link>
+      <Link className="mt-4 block w-fit underline" href={`${root}/account/analytics`}>{analyticsCopy[locale].title}</Link>
+      <Link className="mt-4 block w-fit underline" href={`${root}/account/billing`}>{billingCopy[locale].title}</Link>
       {statusText && <p className="mt-4" role="status">{statusText}</p>}
       {invitationResult.error && <p className="mt-4" role="alert">{team.loadError}</p>}
       {inbox.length > 0 && (
@@ -115,6 +119,7 @@ export default async function AccountPage({
                   {role === "owner" && (
                     <>
                       <Link className="mt-2 block w-fit underline" href={`${root}/account/audit/${organisation_id}`}>{auditCopy[locale].title}</Link>
+                      <Link className="mt-2 block w-fit underline" href={`${root}/account/analytics?org=${organisation_id}`}>{analyticsCopy[locale].title}</Link>
                       <form className="mt-4 grid gap-3" action={inviteMember.bind(null, locale, organisation_id)}>
                         <label className="grid gap-2">
                           {team.email}

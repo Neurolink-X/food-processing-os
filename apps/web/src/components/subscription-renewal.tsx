@@ -1,0 +1,14 @@
+import {randomUUID} from "node:crypto";
+import type {Locale} from "../locales/messages";
+import {renewalCopy} from "../locales/subscription-renewal";
+import {updateRenewal} from "../server/modules/platform/renewal-actions";
+import {SubmitButton} from "./submit-button";
+export type RenewalOffer={prior_period:string;plan_id:string;code:string;starts_on:string;ends_on:string;amount_inr:string};
+export type RenewalRecord={id:string;organisation_id:string;starts_on:string;ends_on:string;amount_inr:number;transfer_reference:string;status:"pending"|"approved"|"rejected";decision_note:string|null};
+export function RenewalWorkspace({locale,offers,records,admin,failed}:{locale:Locale;offers:{org:string;offer:RenewalOffer}[];records:RenewalRecord[];admin:boolean;failed:boolean}){
+ const c=renewalCopy[locale];
+ return <section className="grid gap-3"><h2 className="text-xl font-semibold">{c.title}</h2><p>{c.notice}</p>{failed?<p role="alert">{c.error}</p>:<>
+ {!offers.length&&!records.length&&<p>{c.none}</p>}{offers.filter(o=>!records.some(r=>r.organisation_id===o.org&&r.status==="pending")).map(({org,offer})=><form key={org} action={updateRenewal.bind(null,locale,"request")} className="grid gap-2 rounded border border-[var(--border)] p-3"><h3 className="font-semibold">{c.offer}: {offer.code}</h3><p className="break-all">{org}</p><p>{c.period}: {offer.starts_on} → {offer.ends_on}</p><p>{c.amount}: ₹{offer.amount_inr}</p><input type="hidden" name="org" value={org}/><input type="hidden" name="key" value={randomUUID()}/><input type="hidden" name="offer" value={JSON.stringify(offer)}/><label>{c.ref}<input className="account-input" name="reference" minLength={6} maxLength={150} required/></label><label className="flex gap-2"><input type="checkbox" name="confirm" value="yes" required/>{c.confirm}</label><SubmitButton label={c.request} waiting={c.wait}/></form>)}
+ <h3 className="font-semibold">{c.queue}</h3>{records.map(r=><article key={r.id} className="grid gap-2 rounded border border-[var(--border)] p-3"><p className="break-all">{r.organisation_id}</p><p>{r.starts_on} → {r.ends_on} · ₹{r.amount_inr} · {c[r.status]}</p><p className="break-all">{r.transfer_reference}</p>{r.decision_note&&<p className="break-words">{r.decision_note}</p>}{admin&&r.status==="pending"&&<form className="grid gap-2" action={updateRenewal.bind(null,locale,"review")}><input type="hidden" name="key" value={r.id}/><label>{c.review}<select className="account-input" name="outcome"><option value="approved">{c.approve}</option><option value="rejected">{c.reject}</option></select></label><label>{c.credit}<input className="account-input" name="credit" type="number" min="0" step="0.01"/></label><label>{c.evidence}<textarea className="account-input p-3" name="evidence" minLength={5} maxLength={1000} required/></label><SubmitButton label={c.review} waiting={c.wait}/></form>}</article>)}</>}
+ </section>;
+}

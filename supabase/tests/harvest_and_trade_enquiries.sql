@@ -153,16 +153,16 @@ end $$;
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
 select public.reconcile_export_payment(current_setting('harvest.payment')::uuid,'matched','Synthetic external bank record matched');
 select public.reconcile_export_payment(current_setting('harvest.payment')::uuid,'matched','Synthetic external bank record matched');
-do $ begin
+do $$ begin
  begin
    perform public.reconcile_export_payment(current_setting('harvest.payment')::uuid,'rejected','Synthetic conflicting decision');
    raise exception 'Matched payment was reversed';
  exception when object_not_in_prerequisite_state then null; end;
-end $;
+end $$;
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
 select set_config('harvest.rejected_payment',gen_random_uuid()::text,true);
 select public.report_export_payment(current_setting('harvest.rejected_payment')::uuid,current_setting('harvest.export')::uuid,133,'SYNTH-REJECTED-REF',current_date);
-do $ begin
+do $$ begin
  begin
    perform public.report_export_payment(gen_random_uuid(),current_setting('harvest.export')::uuid,0.01,'SYNTH-FULL-BALANCE',current_date);
    raise exception 'Reported payments did not reserve the remaining balance';
@@ -171,16 +171,16 @@ do $ begin
    perform public.reconcile_export_payment(current_setting('harvest.rejected_payment')::uuid,'matched','Synthetic unauthorized buyer decision');
    raise exception 'Buyer could reconcile own payment';
  exception when insufficient_privilege then null; end;
-end $;
+end $$;
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
 select public.reconcile_export_payment(current_setting('harvest.rejected_payment')::uuid,'rejected','Synthetic bank record not found');
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
 select public.report_export_payment(gen_random_uuid(),current_setting('harvest.export')::uuid,133,'SYNTH-REPLACEMENT-REF',current_date);
-do $ begin
+do $$ begin
  if (select sum(amount) from public.export_payment_records where enquiry_id=current_setting('harvest.export')::uuid and status in('matched','reported'))<>233 then
    raise exception 'Rejected payment did not free the exact remaining balance';
  end if;
-end $;
+end $$;
 
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342113',true);
 do $$ begin
@@ -196,6 +196,25 @@ begin
     raise exception 'Export enquiry lifecycle failed'; end if;
 end $$;
 
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+select public.save_export_freight(current_setting('harvest.export')::uuid,0,'sea','Synthetic carrier','FIXTURE-BOOK','Kanpur','Dubai',current_date,current_date+5,'Synthetic external booking');
+select public.save_export_freight(current_setting('harvest.export')::uuid,0,'sea','Synthetic carrier','FIXTURE-BOOK','Kanpur','Dubai',current_date,current_date+5,'Synthetic external booking');
+select set_config('freight.event',gen_random_uuid()::text,true);
+do $$begin
+ begin perform public.record_export_freight_event(gen_random_uuid(),current_setting('harvest.export')::uuid,1,'arrived',now(),'Dubai','FIXTURE-ARR','Synthetic arrival');raise exception 'Arrival before departure accepted';exception when object_not_in_prerequisite_state then null;end;
+end$$;
+select public.record_export_freight_event(current_setting('freight.event')::uuid,current_setting('harvest.export')::uuid,1,'departed',now(),'Kanpur','FIXTURE-DEP','Synthetic departure');
+select public.record_export_freight_event(current_setting('freight.event')::uuid,current_setting('harvest.export')::uuid,1,'departed',now(),'Kanpur','FIXTURE-DEP','Synthetic departure');
+do $$begin
+ begin perform public.save_export_freight(current_setting('harvest.export')::uuid,1,'air','Synthetic carrier','FIXTURE-BOOK2','Kanpur','Dubai',current_date,current_date+1,'Synthetic replacement');raise exception 'Departed plan replaced';exception when object_not_in_prerequisite_state then null;end;
+ if (select count(*) from public.export_freight_events where enquiry_id=current_setting('harvest.export')::uuid)<>1 then raise exception 'Event retry duplicated';end if;
+end$$;
+select public.record_export_freight_event(gen_random_uuid(),current_setting('harvest.export')::uuid,1,'arrived',now(),'Dubai','FIXTURE-ARR','Synthetic arrival');
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342113',true);
+do $$begin
+ if exists(select 1 from public.export_freight_plans where enquiry_id=current_setting('harvest.export')::uuid) or exists(select 1 from public.export_freight_events where enquiry_id=current_setting('harvest.export')::uuid) then raise exception 'Freight data leaked';end if;
+end$$;
+
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342114',true);
 select public.decide_supplier_evidence(current_setting('harvest.evidence2')::uuid,'revoked','Synthetic verification withdrawn.');
 reset role;
@@ -205,6 +224,17 @@ begin
   if exists (select 1 from public.discover_harvest('',current_setting('harvest.offer')::uuid)) then
     raise exception 'Offer still public after verification was withdrawn'; end if;
 end $$;
+
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+do $$begin
+ if not exists(select 1 from jsonb_array_elements(public.organisation_commerce_metrics(current_setting('po.buyer')::uuid,current_date-1,current_date)->'export_payments') p where p->>'currency'='USD' and p->>'direction'='outbound' and (p->>'matched_amount')::numeric=100) then raise exception 'Export analytics did not match confirmed payment';end if;
+end$$;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342113',true);
+do $$begin
+ begin perform public.organisation_commerce_metrics(current_setting('po.buyer')::uuid,current_date-1,current_date);raise exception 'Outsider metrics access';exception when insufficient_privilege then null;end;
+end$$;
 
 reset role;
 select 'harvest and trade enquiry assertions passed' as result;
