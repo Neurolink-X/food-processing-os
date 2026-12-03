@@ -30,3 +30,6 @@ Added late linking of a whole receipt to an owned matching ingredient listing, o
 
 ### Whole-batch count controls
 Added append-only count observations with measured weight and note. Unresolved discrepancy blocks late linking, relocation and quality release; a genuine matching recount permits the existing workflow. Stock balance is never rewritten. General cycle counts after allocation, actual shortages requiring inventory adjustment, damaged-stock disposal, split receipts, and signed-in staging remain pending.
+
+### Business planning calculators (requirement 26)
+Added six local, bilingual calculators: drying mass balance, landed cost, contribution/break-even, monthly capacity, simple cash payback and operating working capital. Exact decimal inputs, integer arithmetic, invalid input guards and stale-result clearing. Added calculation and browser regression tests; CI must verify. No external rates, guaranteed profit or database writes. Remaining: full calculator suite, saved comparative scenarios, verified source data, and authenticated production verification.
