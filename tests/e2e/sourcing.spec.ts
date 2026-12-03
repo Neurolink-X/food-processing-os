@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("public harvest discovery is localized and workspace requires authentication", async ({ page, request }) => {
   await page.goto("/hi");
+  const menu=page.getByRole("button",{name:"मेनू",exact:true});
+  if(await menu.isVisible())await menu.click();
   await page.getByRole("link", { name: "फसल की खरीद", exact: true }).click();
   await expect(page).toHaveURL(/\/hi\/harvest$/);
   await expect(page.getByRole("heading", { name: "फसल की खरीद" })).toBeVisible();
