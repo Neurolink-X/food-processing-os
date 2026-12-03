@@ -7,14 +7,14 @@ export function isLocale(value: string): value is Locale {
 
 export const messages = {
   en: {
-    brand: "Aurevia Foods",
+    brand: "FoodZeno",
     title: "From ingredient sourcing to food manufacturing",
     description: "An India-first platform for food procurement, production, quality and trade.",
     status: "The marketplace is being built.",
     languages: "Language",
   },
   hi: {
-    brand: "Aurevia Foods",
+    brand: "FoodZeno",
     title: "खाद्य सामग्री की खरीद से उत्पादन तक",
     description: "खाद्य खरीद, उत्पादन, गुणवत्ता और व्यापार के लिए भारत-केंद्रित मंच।",
     status: "मार्केटप्लेस अभी विकसित किया जा रहा है।",
