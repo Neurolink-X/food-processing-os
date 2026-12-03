@@ -18,7 +18,7 @@ export function SiteFooter({locale,capabilities=[]}:{locale:"en"|"hi";capabiliti
    {path:"/services?kind=laboratory",label:t("Food testing","खाद्य परीक्षण"),show:allows("laboratory")},
    {path:"/services?kind=packaging",label:t("Packaging","पैकेजिंग"),show:allows("packaging")}]},
   {title:t("Resources","संसाधन"),items:[
-   {path:"/quote",label:t("Get a quote","कोटेशन पाएँ"),show:allows("ingredient_rfq","contract","private_label","packaging","laboratory","agriculture","trade")},
+   {path:"/quote",label:t("Find suppliers","सप्लायर खोजें"),show:allows("ingredient_rfq","contract","private_label","packaging","laboratory","agriculture","trade")},
    {path:"/learn",label:t("Knowledge centre","ज्ञान केंद्र"),show:true},
    {path:"/processing-cost",label:t("Cost calculators","लागत कैलकुलेटर"),show:true},
    {path:"/account",label:t("Business workspace","व्यवसाय कार्यक्षेत्र"),show:true},
