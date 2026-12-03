@@ -62,3 +62,15 @@ test("compare and clear two scenarios without stale current output",async({page}
 test("each channel price preserves margin after previous stage rounds to paise",()=>{
  expect(values(calculateBusiness("channelPricing",{unitCost:"0.01",producerMargin:"1",distributorMargin:"1",retailerMargin:"1"}))).toEqual({wholesalePrice:"0.02",distributorPrice:"0.03",retailPrice:"0.04"});
 });
+
+test("processing unit cost accounts for saleable yield and preserves minimum target margin",()=>{
+ expect(values(calculateBusiness("unitEconomics",{raw:"100",unitCost:"20",yield:"40",processingExpense:"500",packaging:"100",other:"200",targetMargin:"20"}))).toEqual({output:"40.00",batchCost:"2800.00",productionPerKg:"70.00",targetPerKg:"87.50"});
+ expect(calculateBusiness("unitEconomics",{raw:"100",unitCost:"20",yield:"0",processingExpense:"500",packaging:"100",other:"200",targetMargin:"20"})).toBeNull();
+});
+test("freight estimate uses higher actual or volumetric weight and validates cartons",()=>{
+ const fields={cartons:"2",lengthCm:"50",widthCm:"40",heightCm:"30",actualWeight:"20",volumetricDivisor:"5000",freightRate:"10",other:"50"};
+ expect(values(calculateBusiness("freightEstimate",fields))).toEqual({shipmentVolume:"0.12",volumetricWeight:"24.00",chargeableWeight:"24.00",freightTotal:"290.00"});
+ expect(values(calculateBusiness("freightEstimate",{...fields,actualWeight:"30"})).freightTotal).toBe("350.00");
+ expect(calculateBusiness("freightEstimate",{...fields,cartons:"1.5"})).toBeNull();
+ expect(calculateBusiness("freightEstimate",{...fields,volumetricDivisor:"0"})).toBeNull();
+});

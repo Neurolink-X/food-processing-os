@@ -1,5 +1,5 @@
 // Decimal input, exact rational arithmetic, rounded only at the display boundary.
-export type Calculator = "drying" | "landed" | "breakEven" | "capacity" | "payback" | "workingCapital" | "rawRequirement" | "packagingCost" | "labourEnergy" | "channelPricing" | "exportPricing" | "roi";
+export type Calculator = "drying" | "landed" | "breakEven" | "capacity" | "payback" | "workingCapital" | "rawRequirement" | "packagingCost" | "labourEnergy" | "channelPricing" | "exportPricing" | "roi" | "unitEconomics" | "freightEstimate";
 export const calculators = {
   drying: ["raw", "initialMoisture", "finalMoisture", "dryLoss"],
   landed: ["quantity", "unitCost", "packaging", "freight", "duty", "other"],
@@ -13,6 +13,8 @@ export const calculators = {
   channelPricing: ["unitCost", "producerMargin", "distributorMargin", "retailerMargin"],
   exportPricing: ["quantity", "unitCost", "packaging", "freight", "duty", "other", "targetMargin", "fxRate"],
   roi: ["investment", "annualRevenue", "annualCosts", "annualTax"],
+  unitEconomics: ["raw", "unitCost", "yield", "processingExpense", "packaging", "other", "targetMargin"],
+  freightEstimate: ["cartons", "lengthCm", "widthCm", "heightCm", "actualWeight", "volumetricDivisor", "freightRate", "other"],
 } as const;
 type Field = typeof calculators[Calculator][number];
 type Values = Partial<Record<Field, string>>;
@@ -30,7 +32,7 @@ function decimal(n: bigint): string {
   const absolute = n < 0n ? -n : n;
   return (n < 0n ? "-" : "") + absolute/scale + "." + (absolute%scale).toString().padStart(2,"0");
 }
-export type Metric = {key:string; value:string | null; unit:"kg"|"money"|"percent"|"units"|"months"|"foreign"};
+export type Metric = {key:string; value:string | null; unit:"kg"|"money"|"percent"|"units"|"months"|"foreign"|"cubicMetres"};
 const metric = (key:string, n:bigint|null, unit:Metric["unit"]):Metric => ({key,value:n===null?null:decimal(n),unit});
 export function calculateBusiness(kind: Calculator, fields: Values): Metric[] | null {
   const values = new Map<Field,bigint>();
@@ -111,6 +113,27 @@ export function calculateBusiness(kind: Calculator, fields: Values): Metric[] | 
       const investment=v("investment"),net=v("annualRevenue")-v("annualCosts")-v("annualTax");
       if(investment<=0n)return null;
       return [metric("annualNet",net,"money"),metric("annualRoi",div(net*pct,investment),"percent")];
+    }
+    case "unitEconomics": {
+      const raw=v("raw"), y=v("yield"), margin=v("targetMargin");
+      if(raw<=0n||y<=0n||y>pct||margin>=pct)return null;
+      const total=raw*v("unitCost")+(v("processingExpense")+v("packaging")+v("other"))*scale;
+      const output=raw*y; // exact output numerator; do not divide rounded displayed output
+      const costNumerator=total*pct;
+      const costDenominator=output;
+      const targetNumerator=costNumerator*pct;
+      const targetDenominator=costDenominator*(pct-margin);
+      return [metric("output",div(output,pct),"kg"),metric("batchCost",div(total,scale),"money"),metric("productionPerKg",div(costNumerator,costDenominator),"money"),metric("targetPerKg",(targetNumerator+targetDenominator-1n)/targetDenominator,"money")];
+    }
+    case "freightEstimate": {
+      const cartons=v("cartons"),l=v("lengthCm"),w=v("widthCm"),h=v("heightCm"),actual=v("actualWeight"),factor=v("volumetricDivisor");
+      if(cartons<=0n||cartons%scale!==0n||l<=0n||w<=0n||h<=0n||actual<=0n||factor<=0n)return null;
+      const volume=cartons*l*w*h;
+      const denominator=scale*scale*factor;
+      const volumetric=(volume+denominator-1n)/denominator; // kg to 0.01, upward
+      const chargeable=actual>volumetric?actual:volumetric;
+      const total=chargeable*v("freightRate");
+      return [metric("shipmentVolume",div(volume,scale*scale*scale*1000000n),"cubicMetres"),metric("volumetricWeight",volumetric,"kg"),metric("chargeableWeight",chargeable,"kg"),metric("freightTotal",(total+scale-1n)/scale+v("other"),"money")];
     }
     case "workingCapital":
       return [metric("workingCapitalResult",v("inventory")+v("receivables")-v("payables"),"money"),metric("fundingEstimate",v("inventory")+v("receivables")-v("payables")+v("cashBuffer"),"money")];

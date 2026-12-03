@@ -92,3 +92,6 @@ Added localized selected-quote, manually matched, reported and remaining balance
 
 ### Export settlement lint compatibility
 The previous CI failed in jsx-ast-utils while evaluating BigInt arithmetic inside JSX attributes. Precompute the positive balance and exact decimal input maximum outside JSX, retaining the same integer-cent calculation and database guards. No lint rule disabled. New CI, signed-in settlement and production verification remain pending until independently confirmed.
+
+### Processing unit economics and volumetric freight (21, 26)
+Added bilingual processing batch cost, cost per saleable kg, target gross-margin selling price, carton volume, volumetric and chargeable weights, and freight cost estimates. Exact integer arithmetic uses unrounded yield and conservative chargeable weight and quote rounding. Carrier divisor and price are entered by the user; no live rates or bookings implied. Added regression cases; CI remains unverified. No backend or database change. Actual logistics booking and settlement remain pending.
