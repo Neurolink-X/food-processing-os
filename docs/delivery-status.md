@@ -69,3 +69,6 @@ Hosted transaction-rollback lifecycle passed: role-scoped switch, blocked new re
 
 ### External invoice recording (P0 09, 27, 31)
 Supplier owner can register an actual externally issued tax/commercial invoice against a PO. Amounts come from the immutable order and entered tax components must sum exactly to order tax. Seller/buyer GSTIN structural checks, HSN, billing addresses, place of supply, reference and fiscal-year duplicate prevention; buyer receipt acknowledgement, tenant isolation and exact retry protection. This is a reference/amount-matching workflow, not GST registration validation, tax rate determination, statutory issuance/e-invoicing, credit-note correction or multi-seller checkout. Hosted migration applied; latest tests pending.
+
+### Invoice regression
+Hosted rollback fixture passed PO-linked exact amount and tax validation, duplicate retry, buyer-only acknowledgement and outsider isolation in addition to the manufacturing/mode lifecycle.

@@ -72,6 +72,40 @@ select set_config('request.jwt.claim.sub','d9060000-0000-4000-8000-000000000004'
 do $$ begin
  if exists(select 1 from public.manufacturing_projects where id=current_setting('test.project')::uuid) or exists(select 1 from public.manufacturing_agreements where project_id=current_setting('test.project')::uuid) then raise exception 'Unrelated tenant accessed project'; end if;
 end $$;
+select set_config('request.jwt.claim.sub','d9060000-0000-4000-8000-000000000002',true);
+select public.set_ingredient_published(current_setting('test.raw')::uuid,true);
+select set_config('request.jwt.claim.sub','d9060000-0000-4000-8000-000000000001',true);
+select set_config('test.invoice_rfq',public.request_ingredient_quote(current_setting('test.buyer')::uuid,current_setting('test.raw')::uuid,2,'Kanpur',current_date+5,'Synthetic invoice order')::text,true);
+select set_config('request.jwt.claim.sub','d9060000-0000-4000-8000-000000000002',true);
+select public.quote_ingredient_request(current_setting('test.invoice_rfq')::uuid,10,5,2,current_date+3,'Synthetic invoice quote');
+select set_config('request.jwt.claim.sub','d9060000-0000-4000-8000-000000000001',true);
+select public.finish_ingredient_request(current_setting('test.invoice_rfq')::uuid,1);
+select set_config('test.invoice_order',(select id::text from public.ingredient_purchase_orders where rfq_id=current_setting('test.invoice_rfq')::uuid),true);
+do $$ begin
+ begin perform public.record_ingredient_invoice(current_setting('test.invoice_order')::uuid,'FIXTURE-1',current_date,'commercial_invoice',null,null,null,'Uttar Pradesh','Synthetic billing address','Synthetic buyer address',0,0,0,2,'Fixture evidence');
+ raise exception 'Buyer registered seller invoice'; exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub','d9060000-0000-4000-8000-000000000002',true);
+do $$ begin
+ begin perform public.record_ingredient_invoice(current_setting('test.invoice_order')::uuid,'FIXTURE-1',current_date,'commercial_invoice',null,null,null,'Uttar Pradesh','Synthetic billing address','Synthetic buyer address',0,0,0,3,'Fixture evidence');
+ raise exception 'Mismatched tax accepted'; exception when invalid_parameter_value then null; end;
+end $$;
+select public.record_ingredient_invoice(current_setting('test.invoice_order')::uuid,'FIXTURE-1',current_date,'commercial_invoice',null,null,null,'Uttar Pradesh','Synthetic billing address','Synthetic buyer address',0,0,0,2,'Fixture evidence');
+select public.record_ingredient_invoice(current_setting('test.invoice_order')::uuid,'FIXTURE-1',current_date,'commercial_invoice',null,null,null,'Uttar Pradesh','Synthetic billing address','Synthetic buyer address',0,0,0,2,'Fixture evidence');
+do $$ begin
+ if not exists(select 1 from public.ingredient_invoice_records where order_id=current_setting('test.invoice_order')::uuid and goods_inr=20 and freight_inr=5 and total_inr=27 and other_tax_inr=2) then raise exception 'Invoice arithmetic incorrect'; end if;
+ begin perform public.acknowledge_ingredient_invoice(current_setting('test.invoice_order')::uuid); raise exception 'Supplier acknowledged own invoice'; exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub','d9060000-0000-4000-8000-000000000001',true);
+select public.acknowledge_ingredient_invoice(current_setting('test.invoice_order')::uuid);
+select public.acknowledge_ingredient_invoice(current_setting('test.invoice_order')::uuid);
+do $$ begin
+ if not exists(select 1 from public.ingredient_invoice_records where order_id=current_setting('test.invoice_order')::uuid and acknowledged_at is not null) then raise exception 'Receipt not recorded'; end if;
+end $$;
+select set_config('request.jwt.claim.sub','d9060000-0000-4000-8000-000000000004',true);
+do $$ begin
+ if exists(select 1 from public.ingredient_invoice_records where order_id=current_setting('test.invoice_order')::uuid) then raise exception 'Invoice leaked to unrelated tenant'; end if;
+end $$;
 reset role;
-select 'manufacturing execution and mode assertions passed' as result;
+select 'manufacturing, mode and invoice assertions passed' as result;
 rollback;
