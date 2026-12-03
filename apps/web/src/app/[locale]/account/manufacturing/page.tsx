@@ -17,8 +17,10 @@ const uuid=/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 export default async function Manufacturing({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{project?:string;status?:string;maker?:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();const c=manufacturingCopy[locale],root=`/${locale}`,t=(en:string,hi:string)=>locale==="hi"?hi:en;
  const client=await identityClient();const session=await client?.auth.getUser();
- if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
- const search=await searchParams,selected=typeof search.project==="string"&&uuid.test(search.project)?search.project:"";
+ const search=await searchParams;
+ const maker=typeof search.maker==="string"&&uuid.test(search.maker)?search.maker:"";
+ if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login"+(maker?"?"+new URLSearchParams({next:root+"/account/manufacturing?maker="+maker}):""));
+ const selected=typeof search.project==="string"&&uuid.test(search.project)?search.project:"";
  const [members,directory,projects,detail,quotes]=await Promise.all([
  client.from("organisation_memberships").select("organisation_id,role,organisations(name)").eq("user_id",session.data.user.id),
  client.rpc("manufacturer_directory"),

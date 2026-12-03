@@ -1,13 +1,16 @@
 import "server-only";
 import {IndustryPhoto} from "./industry-photo";
-export type IndustryVisualName="hero"|"shop"|"sourcing"|"manufacturing"|"laboratory"|"farm";
+export type IndustryVisualName="hero"|"shop"|"sourcing"|"manufacturing"|"laboratory"|"farm"|"packaging"|"label"|"knowledge";
 const photos:Record<IndustryVisualName,{id:number;en:string;hi:string}>={
- hero:{id:5946780,en:"Fresh citrus, juice extraction and a bottled food product",hi:"ताज़े फल, रस निकालना और बोतलबंद खाद्य उत्पाद"},
+ hero:{id:9160996,en:"Hands mixing herbs and food ingredients in a wooden bowl",hi:"लकड़ी के बर्तन में जड़ी-बूटियाँ और खाद्य सामग्री मिलाते हाथ"},
  shop:{id:36798186,en:"Assorted preserved food products in glass jars",hi:"काँच के जार में विभिन्न संरक्षित खाद्य उत्पाद"},
  sourcing:{id:36884865,en:"Assorted grains, lentils and spices in metal bowls",hi:"धातु के बर्तनों में अनाज, दाल और मसाले"},
  manufacturing:{id:32936318,en:"Food production workers operating stainless steel dairy vats",hi:"स्टील के उपकरणों में खाद्य उत्पादन करते कर्मचारी"},
  laboratory:{id:8940462,en:"Gloved laboratory worker examining samples in petri dishes",hi:"प्रयोगशाला में नमूनों की जाँच"},
- farm:{id:9798979,en:"Harvested sweet potatoes being collected into a farm crate",hi:"खेत में शकरकंद की कटाई और संग्रह"}
+ farm:{id:9798979,en:"Harvested sweet potatoes being collected into a farm crate",hi:"खेत में शकरकंद की कटाई और संग्रह"},
+ packaging:{id:2601015,en:"Food wrapped in kraft paper and arranged in wooden crates",hi:"क्राफ्ट पेपर में पैक खाद्य उत्पाद"},
+ label:{id:8490364,en:"Plain paper packaging mockups",hi:"सादे पेपर पैकेजिंग नमूने"},
+ knowledge:{id:3847705,en:"Open cookbook beside jars of spices",hi:"मसालों के जार के पास खुली रेसिपी पुस्तक"}
 };
 export function hasIndustryVisual(name:IndustryVisualName){return Boolean(photos[name]);}
 export function IndustryVisual({name,locale,hero=false}:{name:IndustryVisualName;locale:"en"|"hi";hero?:boolean}){

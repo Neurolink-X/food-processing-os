@@ -4,6 +4,8 @@ import {InstallApp} from "./install-app";
 export function SiteFooter({locale,capabilities=[]}:{locale:"en"|"hi";capabilities?:readonly string[]}){
  const t=(en:string,hi:string)=>locale==="hi"?hi:en,root="/"+locale;
  const allows=(...keys:string[])=>keys.some(k=>capabilities.includes(k));
+ const rawWhatsApp=process.env.FOODZENO_PUBLIC_WHATSAPP?.trim();
+ const whatsapp=rawWhatsApp&&/^[1-9]\d{7,14}$/.test(rawWhatsApp)?rawWhatsApp:undefined;
  const sections=[
   {title:t("Source & sell","सोर्सिंग और बिक्री"),items:[
    {path:"/shop",label:t("Food marketplace","खाद्य बाज़ार"),show:allows("b2c","d2c")},
@@ -22,9 +24,8 @@ export function SiteFooter({locale,capabilities=[]}:{locale:"en"|"hi";capabiliti
    {path:"",label:t("Platform overview","प्लेटफ़ॉर्म परिचय"),show:true}]}
  ].map(s=>({...s,items:s.items.filter(i=>i.show)})).filter(s=>s.items.length);
  return <footer className="site-footer editorial-footer brand-footer"><div className="site-shell brand-footer-shell">
-  <div className="brand-footer-cta"><div><p className="brand-footer-eyebrow">{t("YOUR NEXT MOVE","आपका अगला कदम")}</p><h2>{t("Make more possible with food.","खाद्य व्यवसाय में नई संभावनाएँ बनाएँ।")}</h2><p>{t("Explore opportunities from the first ingredient to the finished product.","पहली सामग्री से तैयार उत्पाद तक अवसर खोजें।")}</p></div><Link href={root+"/account"} className="brand-footer-button">{t("Open business workspace","व्यवसाय कार्यक्षेत्र खोलें")} <span aria-hidden="true">↗</span></Link></div>
   <div className="brand-footer-grid">
-   <div className="brand-footer-about"><Link href={root} className="editorial-footer-brand"><span className="brand-mark"><BrandMark/></span><span>FoodZeno</span></Link><p>{t("One connected platform for food sourcing, manufacturing, product development and commerce.","खाद्य सोर्सिंग, निर्माण, उत्पाद विकास और व्यापार के लिए एक मंच।")}</p><span className="brand-footer-tag">{t("India-first. Built for food businesses.","भारत-केंद्रित खाद्य व्यवसाय मंच।")}</span></div>
+   <div className="brand-footer-about"><Link href={root} className="editorial-footer-brand"><span className="brand-mark"><BrandMark/></span><span>FoodZeno</span></Link><p>{t("One connected platform for food sourcing, manufacturing, product development and commerce.","खाद्य सोर्सिंग, निर्माण, उत्पाद विकास और व्यापार के लिए एक मंच।")}</p>{whatsapp&&<a className="brand-footer-button fz-footer-whatsapp" href={"https://wa.me/"+whatsapp} rel="noreferrer">WhatsApp ↗</a>}</div>
    {sections.map(s=><nav key={s.title} aria-label={s.title}><h3>{s.title}</h3>{s.items.map(i=><Link key={i.path} href={root+i.path}>{i.label}</Link>)}</nav>)}
   </div>
   <div className="brand-footer-install"><InstallApp locale={locale}/></div>

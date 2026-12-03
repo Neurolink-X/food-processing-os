@@ -6,7 +6,7 @@ export function JourneyIcon({name}:{name:Icon}){
  const paths:Record<Icon,string>={source:"M12 21V10m0 5C5 15 3 10 3 5c6 0 9 4 9 10m0-4c0-5 4-8 9-8 0 5-3 8-9 8",factory:"M3 21V10l6 4V9l6 4V4h4l2 17H3m4-4h2m3 0h2m3 0h2",label:"M3 4h9l9 9-8 8-10-10V4zm5 4h.01",quality:"M12 3 3 7v5c0 5 4 8 9 10 5-2 9-5 9-10V7l-9-4zm-4 9 3 3 5-6",shop:"M3 10l2-6h14l2 6M4 10v10h16V10M9 20v-6h6v6M3 10c0 3 5 3 5 0 0 3 4 3 4 0 0 3 4 3 4 0 0 3 5 3 5 0",people:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a8 8 0 0 1 16 0v2",idea:"M9 18h6m-5 3h4M8 14a7 7 0 1 1 8 0l-1 3H9l-1-3",growth:"M3 21h18M5 17v-4m7 4V9m7 8V5M4 10l7-6 5 2 5-3"};
  return <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>;
 }
-export function FoodZenoJourney({locale,capabilities}:{locale:Locale;capabilities:readonly string[]}){
+export function FoodZenoJourney({locale,capabilities,audienceOnly=false}:{locale:Locale;capabilities:readonly string[];audienceOnly?:boolean}){
  const t=(en:string,hi:string)=>locale==="hi"?hi:en,root="/"+locale;
  const has=(...keys:string[])=>keys.some(k=>capabilities.includes(k));
  const audience:{icon:Icon;title:string;desc:string;path:string;show:boolean}[]=[
@@ -24,8 +24,8 @@ export function FoodZenoJourney({locale,capabilities}:{locale:Locale;capabilitie
  return <>
  <section className="home-section purpose-audience" aria-labelledby="audience-title"><div className="purpose-heading"><div><p className="editorial-kicker">{t("BUILT FOR YOU","आपके लिए")}</p><h2 id="audience-title">{t("Who is FoodZeno for?","FoodZeno किसके लिए है?")}</h2></div><p>{t("Find the right starting point for your role in the food industry.","खाद्य उद्योग में अपनी भूमिका के लिए सही शुरुआत चुनें।")}</p></div>
  <div className="purpose-audience-grid">{audience.filter(a=>a.show).map(a=><Link key={a.title} href={root+a.path} className="purpose-audience-card"><span className="purpose-icon"><JourneyIcon name={a.icon}/></span><div><h3>{a.title}</h3><p>{a.desc}</p></div><span aria-hidden="true">↗</span></Link>)}</div></section>
- <section className="home-section purpose-steps" id="how-it-works" aria-labelledby="journey-title"><div className="purpose-heading"><div><p className="editorial-kicker">{t("YOUR BUSINESS JOURNEY","आपकी व्यावसायिक यात्रा")}</p><h2 id="journey-title">{t("From idea to action.","विचार से काम तक।")}</h2></div><p>{t("Three simple steps to get started with FoodZeno.","FoodZeno शुरू करने के तीन सरल कदम।")}</p></div>
- <ol className="purpose-step-grid">{steps.map((s,i)=><li key={s.title}><span className="purpose-step-number">0{i+1}</span><span className="purpose-icon"><JourneyIcon name={s.icon}/></span><h3>{s.title}</h3><p>{s.desc}</p></li>)}</ol><Link href={root+"/account"} className="editorial-primary">{t("Get started","शुरू करें")} ↗</Link></section>
+ {!audienceOnly&&<section className="home-section purpose-steps" id="how-it-works" aria-labelledby="journey-title"><div className="purpose-heading"><div><p className="editorial-kicker">{t("YOUR BUSINESS JOURNEY","आपकी व्यावसायिक यात्रा")}</p><h2 id="journey-title">{t("From idea to action.","विचार से काम तक।")}</h2></div><p>{t("Three simple steps to get started with FoodZeno.","FoodZeno शुरू करने के तीन सरल कदम।")}</p></div>
+ <ol className="purpose-step-grid">{steps.map((s,i)=><li key={s.title}><span className="purpose-step-number">0{i+1}</span><span className="purpose-icon"><JourneyIcon name={s.icon}/></span><h3>{s.title}</h3><p>{s.desc}</p></li>)}</ol><Link href={root+"/account"} className="editorial-primary">{t("Get started","शुरू करें")} ↗</Link></section>}
  </>;
 }
 export function FoodZenoResources({locale}:{locale:Locale}){

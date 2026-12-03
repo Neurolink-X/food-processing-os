@@ -5,6 +5,7 @@ import { identityCopy } from "../../../../locales/identity";
 import { isLocale } from "../../../../locales/messages";
 import { submitIdentity } from "../../../../server/modules/identity/actions";
 import { identityClient } from "../../../../server/modules/identity/client";
+import {safeQuoteReturn} from "../../../../lib/quote-return";
 import { authConfig } from "../../../../server/modules/identity/config";
 
 export default async function AuthPage({
@@ -12,14 +13,15 @@ export default async function AuthPage({
   searchParams,
 }: {
   params: Promise<{ locale: string; flow: string }>;
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; next?: string }>;
 }) {
   const { locale, flow } = await params;
   if (!isLocale(locale) || (flow !== "login" && flow !== "signup" && flow !== "forgot" && flow !== "reset")) notFound();
   const copy = identityCopy[locale];
   const root = `/${locale}`;
   const config = authConfig();
-  const { status } = await searchParams;
+  const { status,next } = await searchParams;
+  const returnTo=flow==="login"?safeQuoteReturn(locale,next):"";
 
   if (config && flow === "reset") {
     const client = await identityClient();
@@ -34,11 +36,12 @@ export default async function AuthPage({
   const notice = !config ? copy.unavailable : status && Object.hasOwn(notices, status) ? notices[status] : undefined;
 
   return (
-    <main className="site-shell auth-experience"><aside className="auth-intro"><p className="journey-kicker">Food Processing OS</p><h2>{locale==="hi"?"आपके खाद्य व्यवसाय का कार्यक्षेत्र":"One workspace for your food business."}</h2><p>{locale==="hi"?"सोर्सिंग, निर्माण और व्यवसाय संचालन प्रबंधित करें।":"Manage sourcing, manufacturing and business operations."}</p><Link href={root} className="editorial-secondary">{locale==="hi"?"होम पर वापस":"Back to home"} →</Link></aside><section className="auth-panel">
+    <main className="site-shell auth-experience"><aside className="auth-intro"><p className="journey-kicker">FoodZeno</p><h2>{locale==="hi"?"आपके खाद्य व्यवसाय का कार्यक्षेत्र":"One workspace for your food business."}</h2><p>{locale==="hi"?"सोर्सिंग, निर्माण और व्यवसाय संचालन प्रबंधित करें।":"Manage sourcing, manufacturing and business operations."}</p><Link href={root} className="editorial-secondary">{locale==="hi"?"होम पर वापस":"Back to home"} →</Link></aside><section className="auth-panel">
       <h1 className="text-3xl font-semibold">{copy[flow]}</h1>
       {notice && <p className="mt-4" role="status">{notice}</p>}
       {config && (
         <form className="mt-6 grid gap-5" action={submitIdentity.bind(null, locale, flow)}>
+          {returnTo&&<input type="hidden" name="next" value={returnTo}/>}
           {flow !== "reset" && (
             <label className="grid gap-2">
               {copy.email}

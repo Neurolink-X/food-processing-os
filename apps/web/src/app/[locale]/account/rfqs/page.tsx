@@ -47,9 +47,9 @@ export default async function QuoteRequests({ params, searchParams }: {
   const root = `/${locale}`;
   const client = await identityClient();
   const session = await client?.auth.getUser();
-  if (!client || !session?.data.user?.email_confirmed_at) redirect(`${root}/auth/login`);
   const { listing, request, status, stock, fulfilment, caseUpdate, recallUpdate, invoice, backorder } = await searchParams;
   const listingId = typeof listing === "string" && uuid.test(listing) ? listing : "";
+  if (!client || !session?.data.user?.email_confirmed_at) redirect(root+"/auth/login"+(listingId?"?"+new URLSearchParams({next:root+"/account/rfqs?listing="+listingId}):""));
   const requestId = typeof request === "string" && uuid.test(request) ? request : "";
   const [memberships, requests, selected, quotes, selection, alternatives, order, sampleResult] = await Promise.all([
     client.from("organisation_memberships").select("organisation_id,role,organisations(name)").eq("user_id", session.data.user.id),
