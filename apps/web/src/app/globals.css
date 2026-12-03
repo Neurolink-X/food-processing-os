@@ -343,3 +343,61 @@ body{font-family:system-ui,"Noto Sans Devanagari",sans-serif;font-size:.95rem;li
 .global-search input{min-width:0;flex:1;background:transparent;border:0;padding:.45rem .5rem;height:40px;color:var(--foreground)}
 .global-search button{min-width:44px;min-height:44px;font-size:1.35rem;color:var(--accent)}
 @media(min-width:64rem){.global-search{grid-column:2;grid-row:1;order:0;width:min(100%,32rem);justify-self:center}}
+
+/* Intent-led navigation, industrial discovery, and separate creative workstation. */
+.intent-header .intent-header-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.55rem .85rem;padding-block:.65rem}
+.intent-header .site-brand{grid-column:1;grid-row:1;min-width:0}
+.intent-header .site-brand-copy{min-width:0}
+.intent-tools{display:flex;align-items:center;gap:.45rem;grid-column:2;grid-row:1}
+.intent-tools .site-menu-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+.intent-tools .site-account{padding-inline:.75rem}
+.intent-search{display:flex;align-items:center;grid-column:1/-1;min-width:0;background:var(--canvas);border:1px solid var(--border);border-radius:.65rem;padding:.12rem .35rem}
+.intent-search input{flex:1;min-width:0;background:transparent;border:0;padding:.5rem .65rem;min-height:40px}
+.intent-search button{display:grid;place-items:center;min-width:44px;min-height:44px;color:var(--accent)}
+.intent-quick{display:flex;grid-column:1/-1;gap:.75rem;flex-wrap:wrap;font-size:.82rem;color:var(--accent);font-weight:650}
+.intent-quick a{min-height:36px;display:flex;align-items:center}
+.intent-menu{grid-column:1/-1;max-height:65dvh;overflow:auto;border-top:1px solid var(--border);padding-top:.9rem}
+.intent-menu[hidden]{display:none}
+.intent-groups{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+.intent-groups section{background:var(--canvas);border:1px solid var(--border);border-radius:.75rem;padding:.65rem}
+.intent-groups h2{font-weight:750;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;padding:.4rem .5rem}
+.intent-groups a{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:.45rem .55rem;border-radius:.45rem;font-size:.9rem;font-weight:600;gap:.5rem}
+.intent-groups a:hover,.intent-groups a[aria-current=page]{background:var(--selected);color:var(--accent)}
+.intent-menu-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;padding:.75rem .2rem .2rem}
+.intent-menu-bottom>a{color:var(--accent);font-weight:650;min-height:44px;display:flex;align-items:center}
+.intent-menu-bottom .site-language a{display:inline-flex;align-items:center;min-height:44px;padding:.45rem .65rem;border-radius:.5rem}
+.intent-menu-bottom .site-language a[aria-current=page]{background:var(--selected)}
+@media(min-width:64rem){.intent-header .intent-header-row{grid-template-columns:auto minmax(0,1fr) auto}.intent-tools{grid-column:3}.intent-search{grid-column:2;grid-row:1;max-width:36rem;width:100%;justify-self:center}.intent-quick{grid-column:2;grid-row:2;justify-content:center}.intent-menu{grid-column:1/-1}}
+@media(max-width:390px){.intent-header .site-brand{font-size:.85rem;gap:.4rem}.intent-header .brand-mark{width:2rem;height:2rem}.intent-tools{gap:.3rem}.intent-tools .site-menu-button,.intent-tools .site-account{font-size:.8rem;padding-inline:.55rem}.intent-header .site-brand-copy small{display:none}}
+.ingredient-layout{display:grid;align-items:start;gap:1rem}
+.ingredient-filters,.ingredient-results{min-width:0;display:grid;gap:.85rem}
+.ingredient-filters{background:var(--surface);border:1px solid var(--border);border-radius:.9rem;padding:1rem}
+.ingredient-filters h2{font-weight:750;font-size:1.15rem}
+.ingredient-filter-fields{display:grid;gap:.65rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ingredient-filter-fields label{font-size:.84rem;font-weight:650;min-width:0}
+.ingredient-filter-fields label:first-of-type{grid-column:1/-1}
+.ingredient-price{font-size:1.4rem;letter-spacing:-.035em;font-weight:800;color:var(--accent)}
+.ingredient-price span{font-size:.85rem;font-weight:550;color:var(--muted)}
+@media(min-width:64rem){.ingredient-layout{grid-template-columns:minmax(15rem,19rem) minmax(0,1fr)}.ingredient-filter-fields{grid-template-columns:1fr}}
+.studio-page .directory-masthead{padding:1rem 1.3rem}
+.studio-page .directory-masthead h1{font-size:clamp(1.6rem,3vw,2.3rem)}
+.studio-shell{display:grid;gap:0;border:1px solid var(--border);border-radius:1rem;background:var(--surface);overflow:hidden}
+.studio-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem;padding:.9rem 1rem;border-bottom:1px solid var(--border)}
+.studio-toolbar>div:first-child{display:grid;gap:.1rem}
+.studio-toolbar strong{font-size:1rem}
+.studio-toolbar span{font-size:.75rem;color:var(--muted)}
+.studio-toolbar button:disabled{opacity:.45}
+.studio-layout{display:grid;grid-template-areas:"controls" "canvas" "properties";min-width:0}
+.studio-panel{display:grid;align-content:start;gap:.8rem;padding:1rem;min-width:0}
+.studio-panel h2{font-size:1rem;font-weight:750}
+.studio-panel label{font-size:.88rem;font-weight:600}
+.studio-controls{grid-area:controls}
+.studio-properties{grid-area:properties}
+.studio-canvas{grid-area:canvas;display:grid;justify-items:center;align-content:center;gap:.6rem;background:var(--canvas);padding:clamp(1rem,3vw,2rem);min-width:0}
+.studio-canvas h2{font-size:.9rem;color:var(--muted)}
+.studio-canvas svg{width:min(100%,360px);filter:drop-shadow(0 8px 20px #00000018)}
+.studio-warning{border-top:1px solid var(--border);padding:1rem;font-size:.82rem;color:var(--muted)}
+@media(min-width:48rem){.studio-layout{grid-template-columns:minmax(13rem,.8fr) minmax(0,1.5fr);grid-template-areas:"controls canvas" "properties canvas"}}
+@media(min-width:75rem){.studio-layout{grid-template-columns:minmax(13rem,.9fr) minmax(0,1.65fr) minmax(12rem,.8fr);grid-template-areas:"controls canvas properties"}.studio-controls{border-inline-end:1px solid var(--border)}.studio-properties{border-inline-start:1px solid var(--border)}}
+.workspace-side-title{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;font-weight:750;color:var(--muted);padding:.4rem .7rem}
+.footer-disclaimer{display:block;margin-top:.4rem;max-width:75ch}

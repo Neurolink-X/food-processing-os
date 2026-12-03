@@ -8,7 +8,7 @@ import { catalogCopy } from "../../locales/catalog";
 import type { Metadata, Viewport } from "next";
 import { MobileExperience } from "../../components/mobile-experience";
 import { siteOrigin } from "../../lib/site-origin";
-export const viewport: Viewport = { themeColor: "#103c31" };
+export const viewport: Viewport = { themeColor: "#174A35" };
 import {SiteNavigation} from "../../components/site-navigation";
 import { notFound } from "next/navigation";
 import { identityCopy } from "../../locales/identity";
@@ -54,9 +54,10 @@ export default async function LocaleLayout({
           ...(allows("agriculture","trade")?[{href:`/${locale}/harvest`,label:harvestCopy[locale].harvest}]:[]),
           ...(allows("ingredient_rfq")?[{href:`/${locale}/ingredients`,label:catalogCopy[locale].ingredients},{href:`/${locale}/catalog`,label:masterCopy[locale].title}]:[]),
           ...(allows("contract","private_label")?[{href:`/${locale}/manufacturers`,label:manufacturingCopy[locale].directory}]:[]),
+          ...(allows("private_label")?[{href:`/${locale}/label-studio`,label:locale==="hi"?"निजी ब्रांड स्टूडियो":"Private-label studio"}]:[]),
           ...(allows("laboratory")?[{href:`/${locale}/services?kind=laboratory`,label:servicesCopy[locale].lab}]:[]),
           ...(allows("packaging")?[{href:`/${locale}/services?kind=packaging`,label:servicesCopy[locale].packaging}]:[]),
-          {href:`/${locale}/learn`,label:locale==="hi"?"ज्ञान केंद्र":"Knowledge"}
+          {href:`/${locale}/learn`,label:locale==="hi"?"ज्ञान केंद्र":"Knowledge"},{href:`/${locale}/processing-cost`,label:locale==="hi"?"लागत कैलकुलेटर":"Cost calculators"}
         ]}/>
         <div className="site-content" id="site-content">{children}</div>
         <SiteFooter locale={locale} capabilities={mode?.capabilities??[]}/>

@@ -61,3 +61,11 @@ Paths relative to /[locale]. References are primary / secondary. Backend column 
 4. For every major route capture real browser screenshots (360/390/768/1024/1440/1920); run role-specific tests, keyboard/contrast checks and verify actual writes/readbacks. Use real p75 telemetry when sufficient samples exist. Do not treat isolated CI, generated pictures or synthetic records as production verification.
 5. Maintain existing manual UPI/bank workflow; no gateway activation. Existing business mode controls, tenant boundaries and database records must be preserved.
 6. Asset files still need actual binary integration, with generated editorial scenes explicitly distinguished from verified supplier/factory images. No merge or deployment until verification of exact commit.
+
+## UI priority audit continuation
+- Previous commit verification: lint/type/build and database regression (including concurrency and synthetic restore) passed; 6 browser tests failed because two search boxes competed on catalogue pages. New design removes redundant global search from routes with local search and removes duplicate homepage search.
+- Navigation is now grouped by customer intent; links remain mode-aware and menu can be dismissed using Escape. No fake cart, payments or supplier counts.
+- Advanced ingredient page separates persistent filters from supplier results on wide screens; mobile stacks them. Existing search RPC and query inputs are retained.
+- The public concept studio uses separate content, canvas and properties panels with bounded in-memory undo/redo. It remains a conceptual front-panel SVG, not production artwork or a saved project.
+- Responsive test suite covers six requested widths, including label studio, and captures real browser screenshots as test attachments. Screenshot inspection, accessibility audit and authenticated workflows remain required.
+- Static inventory includes route/component/migration/test counts and is emitted by a CI browser-suite test. This is not a substitute for individually auditing every route or security review.

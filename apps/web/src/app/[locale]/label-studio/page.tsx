@@ -7,7 +7,7 @@ import {LabelStudio} from "../../../components/label-studio";
 export default async function LabelStudioPage({params}:{params:Promise<{locale:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();
  const c=labelStudioCopy[locale];
- return <main className="site-shell public-page">
+ return <main className="site-shell public-page studio-page">
   <Link className="underline" href={`/${locale}/manufacturers`}>{c.back}</Link>
   <DirectoryMasthead locale={locale} title={c.title} description={c.intro} eyebrow={locale==="hi"?"उत्पाद विकास":"Product development"}/>
   <LabelStudio locale={locale}/>

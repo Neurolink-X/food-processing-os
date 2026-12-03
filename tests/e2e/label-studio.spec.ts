@@ -18,3 +18,11 @@ test("private label concept edits safely and resets",async({page})=>{
  await page.goto("/hi/label-studio");
  await expect(page.getByRole("heading",{name:"निजी ब्रांड डिज़ाइन स्टूडियो"})).toBeVisible();
 });
+
+test("concept studio undo and redo preserve local draft",async({page})=>{
+ await page.goto("/en/label-studio");
+ const brand=page.getByLabel("Brand name",{exact:true});
+ await brand.fill("First");await brand.fill("Second");
+ await page.getByRole("button",{name:"Undo",exact:true}).click();await expect(brand).toHaveValue("First");
+ await page.getByRole("button",{name:"Redo",exact:true}).click();await expect(brand).toHaveValue("Second");
+});
