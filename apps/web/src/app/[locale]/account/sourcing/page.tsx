@@ -31,7 +31,7 @@ export default async function Sourcing({ params, searchParams }: {
   const root = `/${locale}`;
   const client = await identityClient();
   const session = await client?.auth.getUser();
-  if (!client || !session?.data.user?.email_confirmed_at) redirect(`${root}/auth/login`);
+  if (!client || !session?.data.user?.email_confirmed_at) {const raw=(await searchParams).offer,offer=typeof raw==="string"&&/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(raw)?raw:"";redirect(root+"/auth/login"+(offer?"?"+new URLSearchParams({next:root+"/account/sourcing?offer="+offer}):""));}
   const { offer, status, collection } = await searchParams;
   const offerId = typeof offer === "string" && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(offer) ? offer : "";
   const [memberships, profiles, owned, requests, selection, centreResult] = await Promise.all([
