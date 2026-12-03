@@ -38,8 +38,8 @@ test("service menu indicates the selected directory",async({page})=>{
  await page.goto("/en/services?kind=packaging");
  await page.getByRole("button",{name:"Menu",exact:true}).click();
  const links=page.getByRole("navigation",{name:"Primary navigation"});
- await expect(links.locator('a[href="/en/services?kind=packaging"]')).toHaveAttribute("aria-current","page");
- await expect(links.locator('a[href="/en/services?kind=laboratory"]')).not.toHaveAttribute("aria-current","page");
+ await expect(links.locator('a[href="/en/services?kind=packaging"]:not([hreflang])')).toHaveAttribute("aria-current","page");
+ await expect(links.locator('a[href="/en/services?kind=laboratory"]:not([hreflang])')).not.toHaveAttribute("aria-current","page");
 });
 
 test("public health, manifest and app icon endpoints respond",async({request})=>{
