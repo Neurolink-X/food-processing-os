@@ -74,3 +74,5 @@ body:has(.fz-mobile-actions){padding-bottom:calc(64px + env(safe-area-inset-bott
 @media(min-width:1440px){.fz-premium-hero{padding:60px;gap:64px}.fz-hero-main .hero-photo{aspect-ratio:6/5}.fz-hero-farm .section-visual{width:190px}}
 @media(min-width:1024px) and (prefers-reduced-motion:no-preference){.fz-lime-button,.fz-outline-button,.fz-solution-card{transition:transform .18s ease,box-shadow .18s ease}.fz-lime-button:hover,.fz-outline-button:hover,.fz-solution-card:hover{transform:translateY(-3px)}.fz-round-badge>svg{animation:fz-rotate 35s linear infinite}.fz-mini-product{animation:fz-float 8s ease-in-out infinite}@keyframes fz-rotate{to{transform:rotate(360deg)}}@keyframes fz-float{50%{transform:translateY(-7px)}}}
 @media(prefers-reduced-motion:reduce){.fz-premium-home *,.fz-compact-header *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.fz-premium-home .buyer-inquiry h2{color:#fff}.fz-footer-whatsapp{width:fit-content;min-height:48px}.fz-premium-home .purpose-heading h2:lang(hi),.fz-premium-home .home-section h2:lang(hi){font-family:system-ui,"Noto Sans Devanagari",sans-serif;letter-spacing:0}
