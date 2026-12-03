@@ -46,10 +46,12 @@ select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112'
 select public.quote_ingredient_request(current_setting('stock.request1')::uuid,11,20,5,current_date+5,'Delivery terms recorded');
 select public.quote_ingredient_request(current_setting('stock.request2')::uuid,11,20,5,current_date+5,'Delivery terms recorded');
 select public.advance_ingredient_sample(current_setting('stock.request1')::uuid,'dispatched','SAMPLE-A');
+select public.set_ingredient_quality_reviewer(current_setting('po.supplier2')::uuid,
+  'c16f003e-70ea-4cad-ab67-27413a342112',true);
 select set_config('stock.first',public.record_ingredient_lot(current_setting('po.offer2')::uuid,'EARLY',6,current_date+11)::text,true);
 select set_config('stock.second',public.record_ingredient_lot(current_setting('po.offer2')::uuid,'LATE',9,current_date+20)::text,true);
 select set_config('stock.short',public.record_ingredient_lot(current_setting('po.offer2')::uuid,'SHORT-DATED',50,current_date+5)::text,true);
-select public.set_ingredient_lot_state(current_setting('stock.short')::uuid,'available','Synthetic review');
+select public.release_ingredient_lot(current_setting('stock.short')::uuid,'SYNTHETIC-QA','Synthetic review');
 
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
 do $$
@@ -75,8 +77,8 @@ begin
   exception when object_not_in_prerequisite_state then null;
   end;
 end $$;
-select public.set_ingredient_lot_state(current_setting('stock.first')::uuid,'available','Synthetic review');
-select public.set_ingredient_lot_state(current_setting('stock.second')::uuid,'available','Synthetic review');
+select public.release_ingredient_lot(current_setting('stock.first')::uuid,'SYNTHETIC-QA','Synthetic review');
+select public.release_ingredient_lot(current_setting('stock.second')::uuid,'SYNTHETIC-QA','Synthetic review');
 select set_config('stock.key',gen_random_uuid()::text,true);
 select public.reserve_ingredient_stock(current_setting('stock.order1')::uuid,true,current_setting('stock.key')::uuid);
 
@@ -130,7 +132,14 @@ begin
   exception when object_not_in_prerequisite_state then null;
   end;
 end $$;
-select public.set_ingredient_lot_state(current_setting('stock.first')::uuid,'available','Synthetic hold cleared');
+do $$
+begin
+  if not exists (
+    select 1 from public.ingredient_lot_releases where lot_id=current_setting('stock.first')::uuid
+      and withdrawn_at is not null and withdrawal_note='Do not dispatch this lot'
+  ) then raise exception 'Hold failed to withdraw previous quality release'; end if;
+end $$;
+select public.release_ingredient_lot(current_setting('stock.first')::uuid,'SYNTHETIC-QA-R2','Synthetic hold cleared');
 reset role;
 update public.ingredient_stock_lots set best_before=current_date-1 where id=current_setting('stock.first')::uuid;
 set local role authenticated;

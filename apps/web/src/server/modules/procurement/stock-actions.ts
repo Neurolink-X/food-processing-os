@@ -6,10 +6,10 @@ import { identityClient } from "../identity/client";
 
 const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
-export async function changeStock(locale: string, context: string, command: "sample" | "lot" | "state" | "reserve" | "release", body: FormData) {
+export async function changeStock(locale: string, context: string, command: "sample" | "lot" | "state" | "reserve" | "release" | "quality" | "reviewer", body: FormData) {
   const root = isLocale(locale) ? `/${locale}` : "/en";
   if (!uuid.test(context)) redirect(`${root}/account`);
-  const workspace = command === "lot" || command === "state";
+  const workspace = ["lot", "state", "quality", "reviewer"].includes(command);
   const url = workspace ? `${root}/account/supplier/${context}/stock?` : `${root}/account/rfqs?request=${context}&`;
   const client = await identityClient(true);
   const session = await client?.auth.getUser();
@@ -29,6 +29,12 @@ export async function changeStock(locale: string, context: string, command: "sam
       break;
     case "state":
       result = await client.rpc("set_ingredient_lot_state", { target_lot: field("lot"), state: field("state"), note: field("note") });
+      break;
+    case "quality":
+      result = await client.rpc("release_ingredient_lot", { target_lot: field("lot"), evidence: field("evidence"), note: field("note") });
+      break;
+    case "reviewer":
+      result = await client.rpc("set_ingredient_quality_reviewer", { target_org: context, reviewer: field("reviewer"), enabled: field("enabled") === "yes" });
       break;
     case "reserve":
     case "release":

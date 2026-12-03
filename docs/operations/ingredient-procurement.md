@@ -16,9 +16,9 @@ Run `supabase/tests/multi_supplier_orders.sql` to verify grouped requests, retry
 
 A buyer owner may request a sample on an open supplier RFQ. The supplier records dispatch with a batch reference. The buyer owner then approves or rejects the sample with a note. If requested, the sample must be approved before issuing that supplier's purchase order. RFQs with no sample request retain their existing flow. This covers one sample per supplier request. Paid variants, lab integrations and replacing a rejected sample on the same request are pending.
 
-Supplier owners and profile managers record batches against a listing. New stock starts on hold. The supplier owner records an internal availability decision. Reserve only uses available lots that are valid through the order's delivery date. It allocates earliest-expiring eligible stock first, and the transaction rolls back if the full quantity cannot be allocated. Supplier staff can release a reservation. The buyer and selected supplier can see the allocated batch references; full lot inventory is supplier-scoped.
+Supplier owners and profile managers record batches against a listing. New stock starts on hold. An owner assigns a verified member as a quality reviewer. The assigned reviewer records an inspection or test report reference and decision note before the lot can be reserved. Reserve only uses available lots that are valid through the order's delivery date. It allocates earliest-expiring eligible stock first, and the transaction rolls back if the full quantity cannot be allocated. Supplier staff can release a reservation. The buyer and selected supplier can see the allocated batch references; full lot inventory is supplier-scoped.
 
-A stock availability decision is an internal warehouse control. Formal quality release remains pending. The database rechecks reservation eligibility at dispatch. A later lot hold does not erase existing reservations. The supplier can release the reservation and reserve replacement lots. Dispatch blocks while any allocated lot is on hold or fails the shipment date checks.
+Placing the lot back on hold withdraws its current release and retains the reviewer, timestamps and decision notes. Making it available again requires a fresh release record. The database rechecks lot eligibility at dispatch. A later lot hold does not erase existing reservations. The supplier can release the reservation and reserve replacement lots. Dispatch blocks while any allocated lot is on hold or fails the shipment date checks.
 
 Run `supabase/tests/samples_and_stock.sql` to verify sample gating, earliest-expiry selection, insufficient stock rollback, retry behavior and participant privacy.
 
@@ -34,4 +34,8 @@ Run `supabase/tests/bank_reconciliation_dispatch.sql` after applying migrations.
 
 - Run a signed-in staging scenario with separate buyer and supplier teams and actual operational reconciliation, dispatch and receipt procedures.
 - Verify a contention test at the expected order volume, recovery from interrupted workflows, backup restoration, and alerts for stalled orders.
-- Complete formal quality release, invoicing, refund and fulfilment exception workflows for the launch operating model. If automated payment verification or carrier tracking is selected, verify the provider in sandbox and staging.
+- Onboard qualified reviewers, validate evidence handling, and finish invoicing, refunds and fulfilment exceptions for the launch operating model. If automated payment verification or carrier tracking is selected, verify the provider in sandbox and staging.
+
+## Deployment policy
+
+GitHub Actions runs checks without deploying. With Vercel project root set to `apps/web`, `apps/web/vercel.json` disables Git-triggered deployments on all branches, including previews and automatic production releases. Use an explicitly approved release process for a production deployment.
