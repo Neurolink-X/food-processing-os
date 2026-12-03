@@ -1,3 +1,5 @@
+import {OrderInvoice,type InvoiceRecord} from "../../../../components/order-invoice";
+import {invoiceCopy} from "../../../../locales/invoices";
 import { OrderCases, type OrderCase } from "../../../../components/order-cases";
 import { orderCaseCopy } from "../../../../locales/order-cases";
 import { acknowledgeRecall } from "../../../../server/modules/procurement/recall-actions";
@@ -30,7 +32,7 @@ type Membership = { organisation_id: string; role: string; organisations: { name
 
 export default async function QuoteRequests({ params, searchParams }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ listing?: string; request?: string; status?: string; stock?: string; fulfilment?: string; caseUpdate?: string; recallUpdate?: string }>;
+  searchParams: Promise<{ listing?: string; request?: string; status?: string; stock?: string; fulfilment?: string; caseUpdate?: string; recallUpdate?: string; invoice?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -38,7 +40,7 @@ export default async function QuoteRequests({ params, searchParams }: {
   const client = await identityClient();
   const session = await client?.auth.getUser();
   if (!client || !session?.data.user?.email_confirmed_at) redirect(`${root}/auth/login`);
-  const { listing, request, status, stock, fulfilment, caseUpdate, recallUpdate } = await searchParams;
+  const { listing, request, status, stock, fulfilment, caseUpdate, recallUpdate, invoice } = await searchParams;
   const listingId = typeof listing === "string" && uuid.test(listing) ? listing : "";
   const requestId = typeof request === "string" && uuid.test(request) ? request : "";
   const [memberships, requests, selected, quotes, selection, alternatives, order, sampleResult] = await Promise.all([
@@ -74,7 +76,7 @@ export default async function QuoteRequests({ params, searchParams }: {
   }
   const purchaseOrder = order?.data;
   const sample: Sample | null = sampleResult?.data ?? null;
-  const [reservationResult, transferResult, shipmentResult, recallsResult, casesResult] = purchaseOrder ? await Promise.all([
+  const [reservationResult, transferResult, shipmentResult, recallsResult, casesResult, invoiceResult] = purchaseOrder ? await Promise.all([
     client.from("ingredient_stock_reservations")
       .select("id,released_at,ingredient_stock_allocations(lot_id,batch_reference,best_before,quantity_kg)")
       .eq("order_id", purchaseOrder.id).is("released_at", null).maybeSingle(),
@@ -86,7 +88,8 @@ export default async function QuoteRequests({ params, searchParams }: {
       .eq("order_id", purchaseOrder.id).order("created_at", { ascending: false }),
     client.from("ingredient_order_cases").select("id,category,description,status,decision_note,refund_amount_inr,refund_reference,receipt_note")
       .eq("order_id", purchaseOrder.id).order("opened_at", { ascending: false }).order("id"),
-  ]) : [null, null, null, null, null];
+    client.from("ingredient_invoice_records").select("invoice_number,invoice_date,document_kind,seller_gstin,buyer_gstin,hsn,place_of_supply,seller_address,buyer_address,goods_inr,freight_inr,cgst_inr,sgst_inr,igst_inr,other_tax_inr,total_inr,evidence_reference,acknowledged_at").eq("order_id",purchaseOrder.id).maybeSingle(),
+  ]) : [null, null, null, null, null, null];
   const transfer: Transfer | null = transferResult?.data ?? null;
   const shipment: Shipment | null = shipmentResult?.data ?? null;
   const fulfilmentText = fulfilmentCopy[locale];
@@ -109,6 +112,7 @@ export default async function QuoteRequests({ params, searchParams }: {
       <Link className="w-fit underline" href={`${root}/ingredients`}>{copy.catalog}</Link>
       <h1 className="text-3xl font-semibold">{copy.requests}</h1>
       {status === "saved" && <p role="status">{copy.saved}</p>}
+      {invoice==="saved"&&<p role="status">{invoiceCopy[locale].saved}</p>}{invoice==="error"&&<p role="alert">{invoiceCopy[locale].error}</p>}
       {recallUpdate === "saved" && <p role="status">{traceCopy[locale].ackSaved}</p>}
       {recallUpdate === "error" && <p role="alert">{traceCopy[locale].ackError}</p>}
       {caseUpdate === "saved" && <p role="status">{orderCaseCopy[locale].saved}</p>}
@@ -240,6 +244,7 @@ export default async function QuoteRequests({ params, searchParams }: {
               buyerOwner={buyerOwner} supplierOwner={roles.get(chosen.supplier_id) === "owner"}
               supplierEditor={supplierEditor} hasReservation={Boolean(reservation)} />
           )}
+          {chosen&&<OrderInvoice locale={locale} request={chosen.id} order={purchaseOrder.id} record={(invoiceResult?.data??null) as InvoiceRecord|null} failed={Boolean(invoiceResult?.error)} supplierOwner={roles.get(chosen.supplier_id)==="owner"&&!roles.has(chosen.buyer_id)} buyerEditor={["owner","manager"].includes(roles.get(chosen.buyer_id)??"")&&!roles.has(chosen.supplier_id)} today={today} tax={purchaseOrder.tax_inr} total={purchaseOrder.landed_total_inr}/>}
           {chosen && !casesResult?.error && (
             <OrderCases locale={locale} request={chosen.id} order={purchaseOrder.id} cases={(casesResult?.data ?? []) as OrderCase[]}
               buyerOwner={buyerOwner} supplierOwner={roles.get(chosen.supplier_id) === "owner"}

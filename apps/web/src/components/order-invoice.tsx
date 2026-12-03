@@ -1,0 +1,19 @@
+import {invoiceCopy} from "../locales/invoices";
+import type {Locale} from "../locales/messages";
+import {updateInvoice} from "../server/modules/finance/invoice-actions";
+import {SubmitButton} from "./submit-button";
+export type InvoiceRecord={invoice_number:string;invoice_date:string;document_kind:"tax_invoice"|"commercial_invoice";seller_gstin:string|null;buyer_gstin:string|null;hsn:string|null;place_of_supply:string;seller_address:string;buyer_address:string;goods_inr:number;freight_inr:number;cgst_inr:number;sgst_inr:number;igst_inr:number;other_tax_inr:number;total_inr:number;evidence_reference:string;acknowledged_at:string|null};
+export function OrderInvoice({locale,request,order,record,failed,supplierOwner,buyerEditor,today,tax,total}:{locale:Locale;request:string;order:string;record:InvoiceRecord|null;failed:boolean;supplierOwner:boolean;buyerEditor:boolean;today:string;tax:number;total:number}){
+ const c=invoiceCopy[locale],money=new Intl.NumberFormat(locale==="hi"?"hi-IN":"en-IN",{style:"currency",currency:"INR"});
+ const textField=(key:"number"|"seller"|"buyer"|"hsn"|"place"|"sellerAddress"|"buyerAddress"|"reference",required:boolean,maxLength:number)=><label>{c[key]}<input className="account-input" name={key} required={required} maxLength={maxLength}/></label>;
+ return <section className="grid gap-3 rounded-lg border border-[var(--border)] p-4"><h3 className="font-semibold">{c.title}</h3><p>{c.help}</p>{failed?<p role="alert">{c.error}</p>:record?<><p>{c[record.document_kind]} · {record.invoice_number} · {record.invoice_date}</p><dl className="grid gap-2 sm:grid-cols-2">
+ {([["seller",record.seller_gstin],["buyer",record.buyer_gstin],["hsn",record.hsn],["place",record.place_of_supply],["sellerAddress",record.seller_address],["buyerAddress",record.buyer_address],["reference",record.evidence_reference]] as const).map(([key,value])=><div key={key}><dt>{c[key]}</dt><dd className="break-words">{value??"—"}</dd></div>)}
+ {([["goods",record.goods_inr],["freight",record.freight_inr],["cgst",record.cgst_inr],["sgst",record.sgst_inr],["igst",record.igst_inr],["other",record.other_tax_inr],["total",record.total_inr]] as const).map(([key,value])=><div key={key}><dt>{c[key]}</dt><dd>{money.format(value)}</dd></div>)}</dl><p>{record.acknowledged_at?c.received:c.pending}</p><p>{c.ackHelp}</p>
+ {buyerEditor&&!record.acknowledged_at&&<form action={updateInvoice.bind(null,locale,request,order,"ack")} className="grid gap-2"><label><input type="checkbox" name="confirm" value="yes" required/> {c.ack}</label><SubmitButton label={c.ack} waiting={c.wait}/></form>}</>:<><p>{c.empty}</p>
+ {supplierOwner&&<form action={updateInvoice.bind(null,locale,request,order,"record")} className="grid gap-3 sm:grid-cols-2"><p className="sm:col-span-2">{c.tax}: {money.format(tax)} · {c.total}: {money.format(total)}</p>
+ <label>{c.kind}<select className="account-input" name="kind" required><option value="tax_invoice">{c.tax_invoice}</option><option value="commercial_invoice">{c.commercial_invoice}</option></select></label>
+ {textField("number",true,80)}<label>{c.date}<input className="account-input" name="date" type="date" max={today} required/></label>{textField("seller",false,15)}{textField("buyer",false,15)}{textField("hsn",false,8)}{textField("place",true,120)}{textField("sellerAddress",true,500)}{textField("buyerAddress",true,500)}
+ {(["cgst","sgst","igst","other"] as const).map(key=><label key={key}>{c[key]}<input className="account-input" type="number" name={key} step="0.01" min="0" max="9999999999.99" defaultValue="0" required/></label>)}
+ {textField("reference",true,200)}<label className="sm:col-span-2"><input type="checkbox" name="confirm" value="yes" required/> {c.confirm}</label><SubmitButton label={c.save} waiting={c.wait}/></form>}</>}
+ </section>;
+}
