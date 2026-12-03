@@ -104,3 +104,6 @@ Project-linked bilingual brand/weight/material/ingredient/allergen/nutrition/lab
 
 ### PR 4 Phase 1 atomic negotiated quote checkout (09,10,27)
 Buyer-owner selects up to ten independently negotiated quotes, one per comparison group. Exact total check and idempotent atomic purchase-order creation; supplier sees only own orders. Bilingual checkout selection and history. Supplier-controlled stock reservation, invoices and payment reconciliation remain separate; no automatic funds transfer, consumer cart, tax engine or checkout inventory guarantee. Hosted regression not verified. Latest CI pending.
+
+### PR 4 Phase 3 shipment observations (21,39)
+Manual append-only shipment milestones, exception and temperature observations with evidence references, supplier role enforcement, participant visibility and idempotent retries. No live GPS, carrier booking, automatic cold-chain approval or external freight quotation. Hosted migration applied; regression and latest CI not verified.
