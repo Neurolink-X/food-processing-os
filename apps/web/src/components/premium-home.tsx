@@ -24,7 +24,7 @@ export function PremiumHero({locale,capabilities,featured}:Props&{featured?:Feat
    </div>
    <div className="fz-hero-scene">
     {/* Replace with final licensed transparent WebP artwork of falling ingredients when available. */}
-    <div className="fz-hero-main"><IndustryVisual name="sourcing" locale={locale} hero/></div>
+    <div className="fz-hero-main"><IndustryVisual name="hero" locale={locale} hero/></div>
     <div className="fz-round-badge" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="fz-hero-ring" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0"/></defs><text><textPath href="#fz-hero-ring" textLength="267">SOURCE • PROCESS • INNOVATE • </textPath></text></svg><span><JourneyIcon name="source"/></span></div>
     {featured&&canQuote&&<article className="fz-mini-product"><strong>{featured.name}</strong><p>{featured.offerCount} {t("available offers","उपलब्ध ऑफर")}</p><Link href={root+"/catalog?product="+featured.id}>{t("Compare & quote","तुलना और कोटेशन")} ↗</Link></article>}
    </div>
@@ -32,7 +32,7 @@ export function PremiumHero({locale,capabilities,featured}:Props&{featured?:Feat
  </section>;
 }
 type Solution={code:string;title:string;path:string};
-const solutionPhotos:Record<string,IndustryVisualName>={"01":"shop","02":"sourcing","03":"farm","04":"manufacturing","05":"shop","06":"laboratory","07":"shop","08":"manufacturing"};
+const solutionPhotos:Record<string,IndustryVisualName>={"01":"shop","02":"sourcing","03":"farm","04":"manufacturing","05":"label","06":"laboratory","07":"packaging","08":"knowledge"};
 export function PremiumSolutions({locale,sectors}:{locale:Locale;sectors:readonly Solution[]}){
  const t=(en:string,hi:string)=>locale==="hi"?hi:en;
  return <section className="home-section fz-solutions" aria-labelledby="explore-title"><div className="fz-section-heading"><div><p className="fz-eyebrow">{t("BUILT FOR FOOD BUSINESS","खाद्य व्यवसाय के लिए")}</p><h2 id="explore-title">{t("Explore our solutions","हमारे समाधान देखें")}</h2></div><p>{t("Choose what you need, from sourcing to selling.","सोर्सिंग से बिक्री तक अपनी ज़रूरत चुनें।")}</p></div><div className="fz-solution-grid" tabIndex={0} role="region" aria-label={t("Browse solutions","समाधान देखें")}>{sectors.map(s=><Link key={s.code} href={"/"+locale+s.path} className="fz-solution-card"><IndustryVisual name={solutionPhotos[s.code]??"sourcing"} locale={locale}/><div><h3>{s.title}</h3><span aria-hidden="true">↗</span></div></Link>)}</div></section>;
