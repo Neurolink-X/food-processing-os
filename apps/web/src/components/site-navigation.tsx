@@ -19,9 +19,9 @@ function NavigationShell({locale,entries,brand,account,language,query,ready}:Nav
  const localSearch=["/catalog","/ingredients","/manufacturers","/harvest","/shop","/quote","/services"].some(p=>pathname===root+p||pathname.startsWith(root+p+"/"));
  const canSearch=entries.some(e=>e.href===root+"/catalog")&&!localSearch&&!pathname.startsWith(root+"/account")&&!pathname.startsWith(root+"/auth");
  const groups=[
-  {name:t("Source & shop","सोर्सिंग और खरीद"),paths:["/shop","/ingredients","/catalog","/harvest","/quote"]},
+  {name:t("Source & shop","सोर्सिंग और खरीद"),paths:["/shop","/ingredients","/catalog","/harvest"]},
   {name:t("Make & develop","निर्माण और विकास"),paths:["/manufacturers","/label-studio","/services"]},
-  {name:t("Knowledge & tools","ज्ञान और उपकरण"),paths:["/learn","/processing-cost"]}
+  {name:t("Knowledge & tools","ज्ञान और उपकरण"),paths:["/learn","/processing-cost","/quote"]}
  ].map(g=>({...g,items:entries.filter(e=>g.paths.some(p=>e.href.split("?")[0]===root+p))})).filter(g=>g.items.length);
  const close=()=>setOpenPath(null);
  const quick=[{href:root+"/harvest",label:t("Farm sourcing","कृषि सोर्सिंग")},{href:root+"/shop",label:t("Shop food","खाद्य खरीदें")},{href:root+"/ingredients",label:t("Source products","सामग्री खरीदें")},{href:root+"/manufacturers",label:t("Find manufacturers","निर्माता खोजें")}].filter(q=>entries.some(e=>e.href===q.href));
