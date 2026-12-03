@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState,useSyncExternalStore} from "react";
+import {useEffect,useRef,useState,useSyncExternalStore} from "react";
 interface InstallEvent extends Event {
  prompt():Promise<void>;
  userChoice:Promise<{outcome:"accepted"|"dismissed";platform:string}>;
@@ -13,6 +13,7 @@ const noopSubscribe=()=>()=>{};
 const serverFalse=()=>false;
 export function InstallApp({locale}:{locale:"en"|"hi"}){
  const [event,setEvent]=useState<InstallEvent|null>(null);
+ const ready=useRef<HTMLSpanElement>(null);
  const [confirmed,setConfirmed]=useState(false);
  const installed=useSyncExternalStore(subscribeMode,standalone,serverFalse)||confirmed;
  const apple=useSyncExternalStore(noopSubscribe,appleDevice,serverFalse);
@@ -24,6 +25,7 @@ export function InstallApp({locale}:{locale:"en"|"hi"}){
   const done=()=>{setConfirmed(true);setEvent(null);setShowHelp(false);setBusy(false);};
   window.addEventListener("beforeinstallprompt",before);
   window.addEventListener("appinstalled",done);
+  ready.current?.setAttribute("data-install-ready","true");
   return()=>{window.removeEventListener("beforeinstallprompt",before);window.removeEventListener("appinstalled",done);};
  },[]);
  async function install(){
@@ -37,11 +39,10 @@ export function InstallApp({locale}:{locale:"en"|"hi"}){
   }catch{setShowHelp(true);}
   finally{setEvent(null);setBusy(false);}
  }
- if(installed||(!event&&!apple&&!showHelp))return null;
- return <section aria-label={t("App installation","ऐप इंस्टॉलेशन")} className="grid gap-2 border-t border-[var(--border)] pt-4">
-  <h2 className="font-semibold">{t("Install Food OS","Food OS इंस्टॉल करें")}</h2>
+ return <><span hidden ref={ready} data-install-ready="false"/>{!(installed||(!event&&!apple&&!showHelp))&&<section aria-label={t("App installation","ऐप इंस्टॉलेशन")} className="grid gap-2 border-t border-[var(--border)] pt-4">
+  <h2 className="font-semibold">{t("Install FoodZeno","FoodZeno इंस्टॉल करें")}</h2>
   <p className="text-sm text-[var(--muted)]">{t("Quick access from your home screen. No app store required.","होम स्क्रीन से सीधे खोलें। ऐप स्टोर आवश्यक नहीं।")}</p>
   {event?<button type="button" className="language-link w-fit font-semibold" disabled={busy} onClick={()=>void install()}>{busy?t("Opening…","खोल रहे हैं…"):t("Install app","ऐप इंस्टॉल करें")}</button>:apple?<button type="button" className="language-link w-fit" aria-expanded={showHelp} onClick={()=>setShowHelp(v=>!v)}>{t("Add to Home Screen","होम स्क्रीन पर जोड़ें")}</button>:null}
   {showHelp&&<p className="text-sm">{apple?t("In Safari, tap Share, then Add to Home Screen. Installed app windows hide this section.","Safari में Share, फिर Add to Home Screen चुनें। इंस्टॉल ऐप में यह सेक्शन नहीं दिखेगा।"):t("Open your browser menu and look for Install app, if supported.","ब्राउज़र मेनू में Install app विकल्प देखें, यदि उपलब्ध हो।")}</p>}
- </section>;
+ </section>}</>;
 }

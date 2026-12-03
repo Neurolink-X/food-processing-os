@@ -22,7 +22,7 @@ test("intent menu opens, supports keyboard dismissal and avoids duplicate catalo
  await page.goto("/en/ingredients");
  await expect(page.getByRole("searchbox")).toHaveCount(1);
  const menu=page.getByRole("button",{name:"Menu",exact:true});
- await menu.click();await expect(page.getByRole("navigation",{name:"Primary navigation"})).toBeVisible();
+ await menu.click();await expect(page.getByRole("navigation",{name:"Primary navigation"})).toBeVisible();await expect(menu).toHaveAttribute("aria-expanded","true");
  await page.keyboard.press("Escape");await expect(menu).toHaveAttribute("aria-expanded","false");
  await expect(menu).toBeFocused();
  await page.goto("/en/catalog");await expect(page.getByRole("searchbox")).toHaveCount(1);

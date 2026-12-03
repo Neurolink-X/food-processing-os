@@ -44,6 +44,7 @@ test("footer install prompt hides after confirmed installation and allows a new 
  await page.goto("/en");
  const footer=page.getByRole("contentinfo");
  await expect(footer).toBeVisible();
+ await expect(footer.locator("[data-install-ready]")).toHaveAttribute("data-install-ready","true");
  await page.evaluate(()=>{const event=new Event("beforeinstallprompt",{cancelable:true});Object.defineProperties(event,{prompt:{value:async()=>{}},userChoice:{value:Promise.resolve({outcome:"accepted",platform:"web"})}});window.dispatchEvent(event);});
  await expect(footer.getByRole("button",{name:"Install app",exact:true})).toBeVisible();
  await footer.getByRole("button",{name:"Install app",exact:true}).click();

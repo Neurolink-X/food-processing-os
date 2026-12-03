@@ -22,11 +22,11 @@ test("compact menu can be opened, keyboard-dismissed and used for navigation",as
  await expect(menu).toHaveAttribute("aria-expanded","false");
  await menu.click();
  await expect(page.getByRole("navigation",{name:"Primary navigation"})).toBeVisible();
- await page.getByRole("link",{name:"Knowledge",exact:true}).focus();
+ await page.getByRole("navigation",{name:"Primary navigation"}).getByRole("link",{name:"Knowledge",exact:true}).focus();
  await page.keyboard.press("Escape");
  await expect(menu).toBeFocused();
  await menu.click();
- await page.getByRole("link",{name:"Knowledge",exact:true}).click();
+ await page.getByRole("navigation",{name:"Primary navigation"}).getByRole("link",{name:"Knowledge",exact:true}).click();
  await expect(page).toHaveURL(/\/en\/learn$/);
  await expect(menu).toHaveAttribute("aria-expanded","false");
 });
