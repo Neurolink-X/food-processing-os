@@ -130,3 +130,6 @@ Structural DB gate passed on hosted environment after fee and metrics migrations
 
 ### PR 5 manual payment scope (27,38)
 Gateway intentionally inactive. Domestic INR purchase orders can display an independently reviewed, order-specific UPI ID and payee name; no default/fake destination. Seller owner proposes, independent platform administrator records external verification, buyer sees approved destination only. Existing transfer report, exact-credit reconciliation and dispatch checks remain unchanged. No automatic payment confirmation, international UPI promise, bank API or settlement/deduction. External payee verification and signed-in UI execution remain pending.
+
+### PR 5 agreed order commission accrual (38)
+Admin assigns immutable effective order-date commission terms with external agreement reference; supplier owner explicitly accepts; exact goods-only commission accrues when existing bank transfer becomes confirmed. Hosted rollback regression passed. No automatic debit, deduction, refund correction or tax invoice. Latest CI pending.

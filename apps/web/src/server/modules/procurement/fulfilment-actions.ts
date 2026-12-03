@@ -7,7 +7,7 @@ import { identityClient } from "../identity/client";
 const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
 export async function changeFulfilment(
-  locale: string, request: string, order: string, command: "report" | "review" | "dispatch" | "receive" | "observation" | "upi", body: FormData,
+  locale: string, request: string, order: string, command: "report" | "review" | "dispatch" | "receive" | "observation" | "upi" | "commission-accept", body: FormData,
 ) {
   const root = isLocale(locale) ? `/${locale}` : "/en";
   if (!uuid.test(request) || !uuid.test(order)) redirect(`${root}/account/rfqs`);
@@ -22,6 +22,7 @@ export async function changeFulfilment(
 
   let result;
   switch (command) {
+    case "commission-accept":result=await client.rpc("accept_order_commission",{target:order});break;
     case "upi":
       result=await client.rpc("propose_order_upi",{target:order,upi:field("upi"),name:field("payee")});break;
     case "report":

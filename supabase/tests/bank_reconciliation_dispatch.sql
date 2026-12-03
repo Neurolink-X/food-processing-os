@@ -8,6 +8,9 @@ insert into food_identity.business_reviewers values ('c16f003e-70ea-4cad-ab67-27
 
 insert into food_identity.platform_admins values ('c16f003e-70ea-4cad-ab67-27413a342114');
 set local role authenticated;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342114',true);
+select set_config('commission.fee',gen_random_uuid()::text,true);
+select public.record_platform_fee(current_setting('commission.fee')::uuid,'commission','synthetic_fixture',(now() at time zone 'Asia/Kolkata')::date,5,'Synthetic commission terms');
 do $$
 declare
   supplier_number integer;
@@ -100,6 +103,10 @@ do $$begin
 end$$;
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342114',true);
 select public.review_order_upi(current_setting('stock.order1')::uuid,'approved','Synthetic independent check');
+select public.assign_order_commission(current_setting('stock.order1')::uuid,current_setting('commission.fee')::uuid,'SYNTHETIC-AGREEMENT');
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
+select public.accept_order_commission(current_setting('stock.order1')::uuid);
+select public.accept_order_commission(current_setting('stock.order1')::uuid);
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
 do $$begin
  if not exists(select 1 from public.ingredient_order_upi where order_id=current_setting('stock.order1')::uuid and decision='approved') then raise exception 'Approved payee not visible';end if;
@@ -138,6 +145,9 @@ begin
   end;
 end $$;
 select public.review_ingredient_bank_transfer(current_setting('transfer.report')::uuid,'confirmed',135,'Bank ledger reconciled');
+do $$begin
+ if not exists(select 1 from public.ingredient_order_commissions where order_id=current_setting('stock.order1')::uuid and goods_inr=110 and commission_inr=5.50 and accrued_at is not null and transfer_id=current_setting('transfer.report')::uuid) then raise exception 'Commission accrual mismatch';end if;
+end$$;
 select public.set_ingredient_lot_state(current_setting('stock.first')::uuid,'hold','Do not dispatch this lot');
 do $$
 begin
