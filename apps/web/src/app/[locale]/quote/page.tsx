@@ -3,7 +3,7 @@ import {notFound} from "next/navigation";
 import type {Metadata} from "next";
 import {isLocale} from "../../../locales/messages";
 import {publicBusinessMode} from "../../../server/modules/platform/mode-read";
-import {defaultMode} from "../../../lib/business-modes";
+import {publicDisplayCapabilities} from "../../../lib/business-modes";
 import {discoverPartners,type PartnerResults} from "../../../server/modules/platform/discover-partners";
 import {enabledDiscoveryOptions,directoryHref} from "../../../lib/discovery-options";
 import {cleanSearch} from "../../../lib/discovery-search";
@@ -89,7 +89,7 @@ export default async function QuotePage({params,searchParams}:{params:Promise<{l
   const t=(en:string,hi:string)=>locale==="hi"?hi:en;
   const root="/"+locale;
   const [query,mode]=await Promise.all([searchParams,publicBusinessMode()]);
-  const options=enabledDiscoveryOptions(mode?.capabilities??defaultMode.capabilities);
+  const options=enabledDiscoveryOptions(publicDisplayCapabilities(mode));
   const selected=options.find(option=>option.key===query.kind)??options[0];
   const term=cleanSearch(query.q);
   const result:PartnerResults|null=selected?(mode?await discoverPartners(locale,selected.key,term):{status:"unavailable",items:[]}):null;
