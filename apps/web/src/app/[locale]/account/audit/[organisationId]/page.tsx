@@ -10,6 +10,7 @@ export default async function AuditHistory({params,searchParams}:{params:Promise
  const {locale,organisationId:org}=await params;if(!isLocale(locale)||!uuid.test(org))notFound();const c=auditCopy[locale],root=`/${locale}`;
  const client=await identityClient(),session=await client?.auth.getUser();
  if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
+ const actorId=session.data.user.id;
  const member=await client.from("organisation_memberships").select("role,organisations(name)").eq("organisation_id",org).eq("user_id",session.data.user.id).maybeSingle();
  if(member.error||member.data?.role!=="owner")notFound();
  const organisation=Array.isArray(member.data.organisations)?member.data.organisations[0]:member.data.organisations;
@@ -25,6 +26,6 @@ export default async function AuditHistory({params,searchParams}:{params:Promise
  const rows=result?.data??[],link=(p:number)=>"?"+new URLSearchParams({event,from,to,page:String(p)}),format=new Intl.DateTimeFormat(locale==="hi"?"hi-IN":"en-IN",{dateStyle:"medium",timeStyle:"medium",timeZone:"UTC"});
  return <main className="mx-auto grid max-w-5xl gap-4 px-6 py-12"><Link className="underline" href={root+"/account"}>{c.back}</Link><h1 className="text-3xl font-semibold">{c.title}</h1><p className="font-medium">{organisation?.name??org}</p><p>{c.intro}</p>
  <form method="get" className="grid gap-3 rounded-lg border border-[var(--border)] p-4 sm:grid-cols-3"><label>{c.event}<input className="account-input" name="event" maxLength={100} defaultValue={event}/></label><label>{c.from}<input className="account-input" type="date" name="from" defaultValue={from}/></label><label>{c.to}<input className="account-input" type="date" name="to" defaultValue={to}/></label><button type="submit" className="language-link w-fit">{c.filter}</button></form>
- {!valid?<p role="alert">{c.invalid}</p>:result?.error?<p role="alert">{c.error}</p>:rows.length===0?<p>{c.empty}</p>:<ul className="grid gap-2">{rows.slice(0,50).map(row=><li className="grid gap-1 rounded border border-[var(--border)] p-3" key={row.id}><p className="break-words font-semibold">{row.event_type}</p><p>{c.time}: {format.format(new Date(row.occurred_at))}</p><p className="break-all text-sm">{c.actor}: {row.actor_id===session.data.user.id?c.self:row.actor_id}</p></li>)}</ul>}
+ {!valid?<p role="alert">{c.invalid}</p>:result?.error?<p role="alert">{c.error}</p>:rows.length===0?<p>{c.empty}</p>:<ul className="grid gap-2">{rows.slice(0,50).map(row=><li className="grid gap-1 rounded border border-[var(--border)] p-3" key={row.id}><p className="break-words font-semibold">{row.event_type}</p><p>{c.time}: {format.format(new Date(row.occurred_at))}</p><p className="break-all text-sm">{c.actor}: {row.actor_id===actorId?c.self:row.actor_id}</p></li>)}</ul>}
  {valid&&!result?.error&&<nav className="flex items-center gap-3">{page>1&&<Link className="language-link" href={link(page-1)}>{c.previous}</Link>}<span>{c.page} {page}</span>{rows.length>50&&page<1000&&<Link className="language-link" href={link(page+1)}>{c.next}</Link>}</nav>}</main>;
 }
