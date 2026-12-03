@@ -607,3 +607,20 @@ body:not(:has(.workspace-shell)) .knowledge-card h2{font-size:1.3rem}
 body:not(:has(.workspace-shell)) .knowledge-card p{font-size:1rem;line-height:1.75}
 @media(min-width:48rem){.market-home .editorial-hero{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
 @media(max-width:47.99rem){.market-home .editorial-hero{padding:1.25rem;gap:1rem}.market-home .editorial-hero h1{font-size:clamp(2.3rem,8vw,3.4rem);text-wrap:initial}.hero-artwork{padding-bottom:.2rem}.hero-benefits{gap:.8rem}.market-home .editorial-pathways small{font-size:.78rem}.growth-grid{grid-template-columns:1fr}}
+
+/* Selected minimal hero: one action, open typography, uncluttered responsive photography. */
+.market-home .editorial-hero{background:#f8f8f2;border-color:#dce5d6;padding:clamp(1.25rem,4.2vw,3.6rem);gap:clamp(1.2rem,3vw,2.75rem)}
+.market-home .editorial-hero h1{max-width:17ch;font-size:clamp(2.45rem,4.75vw,4.65rem);line-height:1.04;white-space:normal;text-wrap:balance}
+.market-home .editorial-copy{gap:clamp(.9rem,1.7vw,1.35rem)}
+.market-home .editorial-description{max-width:45ch}
+.market-home .hero-artwork{padding-bottom:0}
+.market-home .editorial-hero .editorial-visual{border-radius:1.1rem;background:#e8eddf}
+.market-home .editorial-hero .hero-photo{height:clamp(18rem,36vw,31rem);object-position:center}
+.market-home .hero-caption-card{width:min(85%,19rem);margin:-2.6rem 0 0 1rem;padding:.8rem 1rem;gap:.25rem}
+.market-home .hero-caption-card strong{font-size:1.1rem}
+.market-home .hero-benefits{max-width:30rem;gap:1.1rem;margin-top:.5rem}
+.market-home .hero-benefits>div+div{border-inline-start:1px solid #d5dfce;padding-inline-start:1rem}
+@media(min-width:64rem){.market-home .editorial-hero{grid-template-columns:minmax(0,1.06fr) minmax(0,1fr)}}
+@media(min-width:48rem) and (max-width:63.99rem){.market-home .editorial-hero h1{font-size:clamp(2.25rem,4.8vw,3rem)}.market-home .editorial-hero .hero-photo{height:18rem}}
+@media(max-width:47.99rem){.market-home .editorial-hero{padding:1.15rem;gap:1.35rem}.market-home .editorial-hero h1{font-size:clamp(2.1rem,8vw,3.3rem);text-wrap:initial}.market-home .editorial-hero .hero-photo{height:clamp(13rem,56vw,20rem)}.market-home .hero-caption-card{width:min(92%,19rem);margin:-1.2rem auto 0}.market-home .hero-benefits{gap:.65rem}.market-home .hero-benefits>div+div{padding-inline-start:.65rem}.market-home .hero-benefits strong{font-size:.95rem}.market-home .hero-benefits small{font-size:.81rem}}
+@media(max-width:359px){.market-home .hero-benefits{grid-template-columns:1fr}.market-home .hero-benefits>div+div{border-inline-start:0;padding-inline-start:0;border-top:1px solid #d5dfce;padding-top:.6rem}}
