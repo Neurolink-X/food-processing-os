@@ -12,14 +12,14 @@ export const premiumFontClasses=heading.variable+" "+body.variable;
 
 export function PremiumHero({locale,capabilities,featured}:Props&{featured?:Featured}){
  const t=(en:string,hi:string)=>locale==="hi"?hi:en,root="/"+locale;
- const canQuote=capabilities.some(k=>["ingredient_rfq","contract","private_label"].includes(k));
+ const canQuote=capabilities.some(k=>["ingredient_rfq","contract","private_label","packaging","laboratory","agriculture","trade"].includes(k));
  return <section className="fz-premium-frame" aria-labelledby="premium-hero-title">
   <div className="fz-premium-hero">
    <div className="fz-hero-copy">
     <p className="fz-eyebrow"><span aria-hidden="true"/> {t("SOURCE · PROCESS · INNOVATE","सोर्सिंग · प्रसंस्करण · नवाचार")}</p>
     <h1 id="premium-hero-title">{t("Good food begins with","बेहतर खाद्य उत्पादों की")} <em>{t("better ingredients.","बेहतर शुरुआत।")}</em></h1>
     <p className="fz-hero-description">{t("Source ingredients, find manufacturers and bring your food brand to market.","सामग्री खरीदें, निर्माता खोजें और अपना खाद्य ब्रांड बाज़ार तक पहुँचाएँ।")}</p>
-    <div className="fz-hero-actions"><a className="fz-lime-button" href="#explore-title">{t("Explore solutions","समाधान देखें")}<span aria-hidden="true">↗</span></a>{canQuote&&<a className="fz-outline-button" href="#bulk-inquiry">{t("Get a quote","कोटेशन पाएँ")}</a>}</div>
+    <div className="fz-hero-actions"><a className="fz-lime-button" href="#explore-title">{t("Explore solutions","समाधान देखें")}<span aria-hidden="true">↗</span></a>{canQuote&&<a className="fz-outline-button" href={root+"/quote"}>{t("Get a quote","कोटेशन पाएँ")}</a>}</div>
     <div className="fz-hero-farm"><IndustryVisual name="farm" locale={locale}/><span>{t("From farm to finished product.","खेत से तैयार उत्पाद तक।")}</span></div>
    </div>
    <div className="fz-hero-scene">
@@ -49,8 +49,8 @@ export function PremiumProcess({locale,capabilities}:Props){
  return <section id="how-it-works" className="home-section fz-process" aria-labelledby="fz-process-title"><div className="fz-section-heading"><div><p className="fz-eyebrow">{t("YOUR BUSINESS JOURNEY","आपकी व्यावसायिक यात्रा")}</p><h2 id="fz-process-title">{t("From source to shelf.","खेत से बाज़ार तक।")}</h2></div></div><ol>{steps.map((s,i)=><li key={s.title}><Link href={root+s.path}><span className="fz-step-icon"><JourneyIcon name={s.icon}/></span><div><span className="fz-step-number">0{i+1}</span><h3>{s.title}</h3><p>{s.description}</p></div></Link></li>)}</ol></section>;
 }
 export function MobileQuoteBar({locale,capabilities,phone,whatsapp}:Props&{phone?:string;whatsapp?:string}){
- const t=(en:string,hi:string)=>locale==="hi"?hi:en;
- const canQuote=capabilities.some(k=>["ingredient_rfq","contract","private_label"].includes(k));
+ const t=(en:string,hi:string)=>locale==="hi"?hi:en,root="/"+locale;
+ const canQuote=capabilities.some(k=>["ingredient_rfq","contract","private_label","packaging","laboratory","agriculture","trade"].includes(k));
  if(!canQuote&&!phone&&!whatsapp)return null;
  return <nav className="fz-mobile-actions" aria-label={t("Contact and quotes","संपर्क और कोटेशन")}>{phone&&<a href={"tel:"+phone}>{t("Call","कॉल")}</a>}{whatsapp&&<a href={"https://wa.me/"+whatsapp} rel="noreferrer">{t("WhatsApp","WhatsApp")}</a>}{canQuote&&<a className="fz-mobile-quote" href="#bulk-inquiry">{t("Get quote","कोटेशन पाएँ")} ↗</a>}</nav>;
 }
