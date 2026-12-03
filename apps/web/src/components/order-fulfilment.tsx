@@ -7,9 +7,9 @@ import { changeFulfilment } from "../server/modules/procurement/fulfilment-actio
 export type Transfer = { id: string; transfer_reference: string; delivery_address: string; status: "pending" | "confirmed" | "rejected"; review_note: string | null };
 export type Shipment = { carrier: string; tracking_reference: string; dispatched_at: string; delivered_at: string | null };
 
-export function OrderFulfilment({ locale, request, order, transfer, shipment, buyerOwner, supplierOwner, supplierEditor, hasReservation }: {
+export function OrderFulfilment({ locale, request, order, transfer, shipment, buyerOwner, supplierOwner, supplierEditor, hasReservation, split = false }: {
   locale: Locale; request: string; order: string; transfer: Transfer | null; shipment: Shipment | null;
-  buyerOwner: boolean; supplierOwner: boolean; supplierEditor: boolean; hasReservation: boolean;
+  buyerOwner: boolean; supplierOwner: boolean; supplierEditor: boolean; hasReservation: boolean; split?: boolean;
 }) {
   const copy = fulfilmentCopy[locale];
   const action = changeFulfilment.bind(null, locale, request, order);
@@ -48,7 +48,7 @@ export function OrderFulfilment({ locale, request, order, transfer, shipment, bu
           <SubmitButton label={copy.check} waiting={copy.waiting} />
         </form>
       )}
-      {shipment ? (
+      {split ? <p>{locale==="hi"?"अलग-अलग शिपमेंट नीचे देखें।":"See the individual shipment records below."}</p> : shipment ? (
         <>
           <p>{copy.sent} · {date.format(new Date(shipment.dispatched_at))} · {shipment.carrier} · <span className="break-all">{shipment.tracking_reference}</span></p>
           {shipment.delivered_at ? <p>{copy.delivered} · {date.format(new Date(shipment.delivered_at))}</p> : buyerOwner && (
