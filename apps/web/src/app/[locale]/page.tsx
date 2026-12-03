@@ -42,15 +42,14 @@ export default async function Home({params}:{params:Promise<{locale:string}>}){
   <section className="editorial-hero">
     <div className="editorial-copy">
       <p className="editorial-kicker"><span aria-hidden="true"/> {t("FROM FARM TO FINISHED PRODUCT","खेत से तैयार उत्पाद तक")}</p>
-      <h1>{t("Good food starts here.\nGreat food businesses grow here.","बेहतर खाद्य उत्पाद। बेहतर खाद्य व्यवसाय।")}</h1>
-      <p className="editorial-description">{t("From farm-fresh ingredients to value-added food products, discover sourcing, manufacturing and brand-building opportunities in one place.","कृषि सामग्री से मूल्यवर्धित खाद्य उत्पाद तक, सोर्सिंग, निर्माण और ब्रांड बनाने के अवसर एक ही जगह खोजें।")}</p>
+      <h1>{t("Build, process & grow your food business.","अपना खाद्य व्यवसाय बनाएँ और बढ़ाएँ।")}</h1>
+      <p className="editorial-description">{t("Source ingredients, manufacture products, create your own brand and reach new markets.","सामग्री खरीदें, उत्पाद बनाएँ, अपना ब्रांड शुरू करें और नए बाज़ार तक पहुँचें।")}</p>
       <div className="editorial-actions">
-       {allows("ingredient_rfq")?<Link href={root+"/ingredients"} className="editorial-primary">{t("Source ingredients","सामग्री खोजें")} <span aria-hidden="true">↗</span></Link>:allows("b2c","d2c")?<Link href={root+"/shop"} className="editorial-primary">{t("Shop food","खाद्य खरीदें")} <span aria-hidden="true">↗</span></Link>:<Link href={root+"/account"} className="editorial-primary">{t("Get started","शुरू करें")} <span aria-hidden="true">↗</span></Link>}
-       {allows("contract","private_label")?<Link href={root+"/manufacturers"} className="editorial-secondary">{t("Find manufacturers","निर्माता खोजें")} →</Link>:<Link href={root+"/learn"} className="editorial-secondary">{t("Explore food guides","खाद्य मार्गदर्शिका देखें")} →</Link>}
+       <a href="#explore-title" className="editorial-primary">{t("Explore opportunities","अवसर देखें")} <span aria-hidden="true">↗</span></a>
       </div>
       <div className="hero-benefits">
-       <div><span aria-hidden="true">✳</span><strong>{t("Source smarter","स्मार्ट सोर्सिंग")}</strong><small>{t("Explore ingredients and commercial requirements.","सामग्री और व्यावसायिक आवश्यकताएँ समझें।")}</small></div>
-       <div><span aria-hidden="true">↗</span><strong>{t("Build for growth","व्यवसाय बढ़ाएँ")}</strong><small>{t("Develop your next food business idea.","अपना अगला खाद्य व्यवसाय विकसित करें।")}</small></div>
+       <div><span aria-hidden="true">✳</span><strong>{t("End-to-end support","संपूर्ण सहयोग")}</strong><small>{t("From sourcing to market.","सोर्सिंग से बाज़ार तक।")}</small></div>
+       <div><span aria-hidden="true">↗</span><strong>{t("Quality & planning","गुणवत्ता और योजना")}</strong><small>{t("Prepare for testing and product development.","परीक्षण और उत्पाद विकास की तैयारी।")}</small></div>
       </div>
     </div>
     <div className="hero-artwork">
