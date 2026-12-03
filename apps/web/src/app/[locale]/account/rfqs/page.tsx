@@ -1,3 +1,5 @@
+import { OrderCases, type OrderCase } from "../../../../components/order-cases";
+import { orderCaseCopy } from "../../../../locales/order-cases";
 import { traceCopy } from "../../../../locales/traceability";
 import { OrderFulfilment, type Shipment, type Transfer } from "../../../../components/order-fulfilment";
 import { fulfilmentCopy } from "../../../../locales/fulfilment";
@@ -27,7 +29,7 @@ type Membership = { organisation_id: string; role: string; organisations: { name
 
 export default async function QuoteRequests({ params, searchParams }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ listing?: string; request?: string; status?: string; stock?: string; fulfilment?: string }>;
+  searchParams: Promise<{ listing?: string; request?: string; status?: string; stock?: string; fulfilment?: string; caseUpdate?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -35,7 +37,7 @@ export default async function QuoteRequests({ params, searchParams }: {
   const client = await identityClient();
   const session = await client?.auth.getUser();
   if (!client || !session?.data.user?.email_confirmed_at) redirect(`${root}/auth/login`);
-  const { listing, request, status, stock, fulfilment } = await searchParams;
+  const { listing, request, status, stock, fulfilment, caseUpdate } = await searchParams;
   const listingId = typeof listing === "string" && uuid.test(listing) ? listing : "";
   const requestId = typeof request === "string" && uuid.test(request) ? request : "";
   const [memberships, requests, selected, quotes, selection, alternatives, order, sampleResult] = await Promise.all([
@@ -71,7 +73,7 @@ export default async function QuoteRequests({ params, searchParams }: {
   }
   const purchaseOrder = order?.data;
   const sample: Sample | null = sampleResult?.data ?? null;
-  const [reservationResult, transferResult, shipmentResult, recallsResult] = purchaseOrder ? await Promise.all([
+  const [reservationResult, transferResult, shipmentResult, recallsResult, casesResult] = purchaseOrder ? await Promise.all([
     client.from("ingredient_stock_reservations")
       .select("id,released_at,ingredient_stock_allocations(lot_id,batch_reference,best_before,quantity_kg)")
       .eq("order_id", purchaseOrder.id).is("released_at", null).maybeSingle(),
@@ -81,7 +83,9 @@ export default async function QuoteRequests({ params, searchParams }: {
       .eq("order_id", purchaseOrder.id).maybeSingle(),
     client.from("ingredient_order_recall_notices").select("recall_id,reason,affected_batches,shipment_recorded")
       .eq("order_id", purchaseOrder.id).order("created_at", { ascending: false }),
-  ]) : [null, null, null, null];
+    client.from("ingredient_order_cases").select("id,category,description,status,decision_note,refund_amount_inr,refund_reference,receipt_note")
+      .eq("order_id", purchaseOrder.id).order("opened_at", { ascending: false }).order("id"),
+  ]) : [null, null, null, null, null];
   const transfer: Transfer | null = transferResult?.data ?? null;
   const shipment: Shipment | null = shipmentResult?.data ?? null;
   const fulfilmentText = fulfilmentCopy[locale];
@@ -104,13 +108,15 @@ export default async function QuoteRequests({ params, searchParams }: {
       <Link className="w-fit underline" href={`${root}/ingredients`}>{copy.catalog}</Link>
       <h1 className="text-3xl font-semibold">{copy.requests}</h1>
       {status === "saved" && <p role="status">{copy.saved}</p>}
+      {caseUpdate === "saved" && <p role="status">{orderCaseCopy[locale].saved}</p>}
+      {caseUpdate === "error" && <p role="alert">{orderCaseCopy[locale].error}</p>}
       {fulfilment === "saved" && <p role="status">{fulfilmentText.saved}</p>}
       {fulfilment === "error" && <p role="alert">{fulfilmentText.error}</p>}
       {stock === "saved" && <p role="status">{stockText.saved}</p>}
       {stock === "error" && <p role="alert">{stockText.stockError}</p>}
       {stock === "sample-error" && <p role="alert">{stockText.sampleError}</p>}
       {status === "failed" && <p role="alert">{copy.failed}</p>}
-      {(memberships.error || requests.error || selected?.error || quotes?.error || selection?.error || alternatives?.error || order?.error || sampleResult?.error || reservationResult?.error || recallsResult?.error || !fulfilmentLoaded || comparisonError) && <p role="alert">{copy.unavailable}</p>}
+      {(memberships.error || requests.error || selected?.error || quotes?.error || selection?.error || alternatives?.error || order?.error || sampleResult?.error || reservationResult?.error || recallsResult?.error || casesResult?.error || !fulfilmentLoaded || comparisonError) && <p role="alert">{copy.unavailable}</p>}
       {listingId && (
         <section className="grid gap-3 rounded-lg border border-[var(--border)] p-4">
           <h2 className="text-xl font-semibold">{copy.request}</h2>
@@ -223,6 +229,11 @@ export default async function QuoteRequests({ params, searchParams }: {
             <OrderFulfilment locale={locale} request={chosen.id} order={purchaseOrder.id} transfer={transfer} shipment={shipment}
               buyerOwner={buyerOwner} supplierOwner={roles.get(chosen.supplier_id) === "owner"}
               supplierEditor={supplierEditor} hasReservation={Boolean(reservation)} />
+          )}
+          {chosen && !casesResult?.error && (
+            <OrderCases locale={locale} request={chosen.id} order={purchaseOrder.id} cases={(casesResult?.data ?? []) as OrderCase[]}
+              buyerOwner={buyerOwner} supplierOwner={roles.get(chosen.supplier_id) === "owner"}
+              hasShipment={Boolean(shipment)} hasRecall={Boolean(recallsResult?.data?.length)} paid={transfer?.status === "confirmed"} />
           )}
         </section>
       )}
