@@ -16,6 +16,6 @@ export function IndustryVisual({name,locale,hero=false}:{name:Name;locale:"en"|"
  const src=isLocal?imagePath(name):"https://images.unsplash.com/"+photo!.id+"?auto=format&fit=crop&w="+(hero?1100:800)+"&q=72";
  return <figure className={hero?"hero-visual editorial-visual":"section-visual"}>
   <Image src={src} width={hero?1120:800} height={hero?630:450} sizes={hero?"(min-width: 768px) 46vw, 100vw":"(min-width: 1024px) 48vw, 100vw"} alt="" className={hero?"hero-photo":"section-photo"} unoptimized loading={hero?"eager":"lazy"} fetchPriority={hero?"high":"auto"} referrerPolicy="no-referrer"/>
-  <figcaption>{isLocal?(locale==="hi"?"AI-निर्मित सांकेतिक दृश्य।":"AI-generated editorial scene."):<><a href={photo!.source} rel="noreferrer">{photo!.credit} / Unsplash</a> · {locale==="hi"?"सांकेतिक दृश्य, वास्तविक विक्रेता नहीं।":"Illustrative photography; not a listed supplier."}</>}</figcaption>
+  <figcaption className="visual-credit">{isLocal?<span title={locale==="hi"?"AI-निर्मित सांकेतिक दृश्य":"AI-generated illustrative scene"}>{locale==="hi"?"सांकेतिक दृश्य":"Illustration"}</span>:<a href={photo!.source} rel="noreferrer" aria-label={photo!.credit+" / Unsplash"} title={photo!.credit+" / Unsplash"}>{locale==="hi"?"सांकेतिक फोटो":"Illustrative photo"} ↗</a>}</figcaption>
  </figure>;
 }
