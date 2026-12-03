@@ -1,3 +1,4 @@
+import {PageEditorial} from "../../../components/page-editorial";
 import {DirectoryMasthead} from "../../../components/directory-masthead";
 import Link from "next/link";
 import type {Metadata} from "next";
@@ -25,6 +26,8 @@ export async function generateMetadata({params}:{params:Promise<{locale:string}>
 }
 export default async function Learn({params}:{params:Promise<{locale:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();const c=copy[locale];
- return <main className="site-shell public-page"><DirectoryMasthead locale={locale} title={c.title} description={c.description} eyebrow={locale==="hi"?"खाद्य उद्योग ज्ञान":"Food industry knowledge"}/><div className="knowledge-grid">{c.sections.map(([title,body])=><section key={title} className="knowledge-card"><h2 className="text-xl font-semibold">{title}</h2><p className="mt-2 leading-relaxed">{body}</p></section>)}</div><div className="mt-8 flex flex-wrap gap-4"><Link className="language-link" href={"/"+locale+"/processing-cost"}>{locale==="hi"?"लागत कैलकुलेटर":"Cost calculators"}</Link><Link className="language-link" href={"/"+locale+"/catalog"}>{locale==="hi"?"कैटलॉग":"Catalogue"}</Link></div></main>;
+ return <main className="site-shell public-page"><DirectoryMasthead locale={locale} title={c.title} description={c.description} eyebrow={locale==="hi"?"खाद्य उद्योग ज्ञान":"Food industry knowledge"}/><div className="knowledge-grid">{c.sections.map(([title,body])=><section key={title} className="knowledge-card"><h2 className="text-xl font-semibold">{title}</h2><p className="mt-2 leading-relaxed">{body}</p></section>)}</div><div className="mt-8 flex flex-wrap gap-4"><Link className="language-link" href={"/"+locale+"/processing-cost"}>{locale==="hi"?"लागत कैलकुलेटर":"Cost calculators"}</Link><Link className="language-link" href={"/"+locale+"/catalog"}>{locale==="hi"?"कैटलॉग":"Catalogue"}</Link></div>
+ <PageEditorial locale={locale} kind="learn"/>
+ </main>;
 }
 
