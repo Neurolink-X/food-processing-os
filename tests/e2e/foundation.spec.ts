@@ -3,17 +3,17 @@ import { expect, test } from "@playwright/test";
 test("public pages switch languages and preserve document language", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/en$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Build your food business. From source to shelf.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Build better food products, faster.");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   const menu=page.getByRole("button",{name:"Menu",exact:true});
   if(await menu.isVisible())await menu.click();
-  await page.getByRole("link", { name: "हिन्दी",exact:true }).click();
+  await page.getByRole("navigation",{name: "Primary navigation"}).getByRole("link", { name: "हिन्दी",exact:true }).click();
   await expect(page).toHaveURL(/\/hi$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("अपना खाद्य व्यवसाय बनाएँ। स्रोत से बाज़ार तक।");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("बेहतर खाद्य उत्पाद बनाएँ, तेज़ी से।");
   const hindiMenu=page.getByRole("button",{name:"मेनू",exact:true});
   if(await hindiMenu.isVisible())await hindiMenu.click();
-  await expect(page.getByRole("link", { name: "हिन्दी",exact:true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("navigation",{name: "मुख्य नेविगेशन"}).getByRole("link", { name: "हिन्दी",exact:true })).toHaveAttribute("aria-current", "page");
 });
 
 test("liveness reports only process status and is never cached", async ({ request }) => {
