@@ -155,8 +155,29 @@ do $$ begin
 end $$;
 select public.save_business_profile(current_setting('po.buyer')::uuid,0,'Collection buyer','manufacturer','Kanpur','Uttar Pradesh');
 select set_config('test.buyer_listing',public.create_ingredient_listing(current_setting('po.buyer')::uuid,'Synthetic pickup crop','Synthetic buyer raw material',1,45)::text,true);
-select public.receive_harvest_at_warehouse(current_setting('test.pick1')::uuid,current_setting('test.warehouse')::uuid,current_setting('test.buyer_listing')::uuid,'BUYER-LOT',current_setting('test.today')::date+10,current_setting('test.today')::date,'RECEIPT-1','Synthetic receipt.');
-select public.receive_harvest_at_warehouse(current_setting('test.pick1')::uuid,current_setting('test.warehouse')::uuid,current_setting('test.buyer_listing')::uuid,'BUYER-LOT',current_setting('test.today')::date+10,current_setting('test.today')::date,'RECEIPT-1','Synthetic receipt.');
+select public.receive_harvest_at_warehouse(current_setting('test.pick1')::uuid,current_setting('test.warehouse')::uuid,null,'BUYER-LOT',current_setting('test.today')::date+10,current_setting('test.today')::date,'RECEIPT-1','Synthetic receipt.');
+select set_config('test.warehouse2',gen_random_uuid()::text,true);
+select public.save_buyer_warehouse(current_setting('po.buyer')::uuid,current_setting('test.warehouse2')::uuid,'Second warehouse','Synthetic destination warehouse Kanpur',false);
+select set_config('test.move',gen_random_uuid()::text,true);
+select public.move_warehouse_receipt(current_setting('test.pick1')::uuid,current_setting('test.move')::uuid,current_setting('test.warehouse')::uuid,current_setting('test.warehouse2')::uuid,'MOVE-1','Whole batch physically moved.',true);
+select public.move_warehouse_receipt(current_setting('test.pick1')::uuid,current_setting('test.move')::uuid,current_setting('test.warehouse')::uuid,current_setting('test.warehouse2')::uuid,'MOVE-1','Whole batch physically moved.',true);
+do $$ begin
+ if (select count(*) from public.harvest_warehouse_movements where pickup_id=current_setting('test.pick1')::uuid)<>1 then raise exception 'Transfer retry duplicated movement'; end if;
+ begin
+ perform public.link_warehouse_receipt(current_setting('test.pick1')::uuid,current_setting('po.offer2')::uuid,true);
+ raise exception 'Foreign listing linked';
+ exception when insufficient_privilege then null; end;
+ begin
+ perform public.save_buyer_warehouse(current_setting('po.buyer')::uuid,current_setting('test.warehouse2')::uuid,null,null,true);
+ raise exception 'Warehouse with transferred receipt closed';
+ exception when object_not_in_prerequisite_state then null; end;
+end $$;
+select public.link_warehouse_receipt(current_setting('test.pick1')::uuid,current_setting('test.buyer_listing')::uuid,true);
+select public.link_warehouse_receipt(current_setting('test.pick1')::uuid,current_setting('test.buyer_listing')::uuid,true);
+select public.receive_harvest_at_warehouse(current_setting('test.pick1')::uuid,current_setting('test.warehouse')::uuid,null,'BUYER-LOT',current_setting('test.today')::date+10,current_setting('test.today')::date,'RECEIPT-1','Synthetic receipt.');
+do $$ begin
+ if not exists(select 1 from public.harvest_warehouse_receipts where pickup_id=current_setting('test.pick1')::uuid and warehouse_id=current_setting('test.warehouse')::uuid and current_warehouse_id=current_setting('test.warehouse2')::uuid and linked_later_at is not null) then raise exception 'Receipt provenance lost'; end if;
+end $$;
 do $$ begin
  if not exists(select 1 from public.harvest_warehouse_receipts r join public.ingredient_stock_lots l on l.id=r.lot_id join public.ingredient_farm_intakes i on i.lot_id=l.id where r.pickup_id=current_setting('test.pick1')::uuid and r.quantity_kg=200 and l.quantity_kg=200 and l.status='hold' and i.source_reference='WEIGH-2026-01') then raise exception 'Receipt not linked to held batch'; end if;
  if (select count(*) from public.harvest_warehouse_receipts where pickup_id=current_setting('test.pick1')::uuid)<>1 then raise exception 'Duplicate receipt'; end if;
@@ -171,7 +192,7 @@ do $$ begin
 end $$;
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
 do $$ begin
- if exists(select 1 from public.harvest_warehouse_receipts where pickup_id=current_setting('test.pick1')::uuid) or exists(select 1 from public.buyer_warehouses where id=current_setting('test.warehouse')::uuid) then raise exception 'Buyer receipt leaked to supplier'; end if;
+ if exists(select 1 from public.harvest_warehouse_movements where pickup_id=current_setting('test.pick1')::uuid) or exists(select 1 from public.harvest_warehouse_receipts where pickup_id=current_setting('test.pick1')::uuid) or exists(select 1 from public.buyer_warehouses where id=current_setting('test.warehouse')::uuid) then raise exception 'Buyer receipt leaked to supplier'; end if;
 end $$;
 reset role;
 select 'FPO collection and warehouse receipt assertions passed' as result;

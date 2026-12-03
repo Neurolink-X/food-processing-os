@@ -24,3 +24,6 @@
 | Enterprise optimization | Phase 6 | Pending | Pending | Pending | Pending | Pending | Pending first test run | Operational usage and recovery testing | Pending |
 
 Use these workflow states during implementation: verified complete, implemented but unverified, partially implemented, pending and blocked. Record concrete evidence before marking an application workflow verified complete.
+
+### Warehouse continuation
+Added late linking of a whole receipt to an owned matching ingredient listing, original receipt replay preservation, whole held-batch completed transfer with private movement history and location guards. No second stock balance. This deliberately does not support split quantities, adjustments, damaged stock disposal, transfer-in-transit or closure of original receipt warehouses. SQL and authenticated browser verification required before release. Individual farm origin still requires actual evidence.
