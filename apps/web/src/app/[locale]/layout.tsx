@@ -17,6 +17,7 @@ import "../globals.css";
 import "../aurevia.css";
 import "../premium.css";
 import "../quote.css";
+import "../discovery.css";
 import {premiumFontClasses} from "../../components/premium-home";
 
 type LocaleParams = { params: Promise<{ locale: string }> };
@@ -61,7 +62,7 @@ export default async function LocaleLayout({
           ...(allows("private_label")?[{href:`/${locale}/label-studio`,label:locale==="hi"?"निजी ब्रांड स्टूडियो":"Private-label studio"}]:[]),
           ...(allows("laboratory")?[{href:`/${locale}/services?kind=laboratory`,label:servicesCopy[locale].lab}]:[]),
           ...(allows("packaging")?[{href:`/${locale}/services?kind=packaging`,label:servicesCopy[locale].packaging}]:[]),
-          ...(allows("ingredient_rfq","contract","private_label","packaging","laboratory","agriculture","trade")?[{href:`/${locale}/quote`,label:locale==="hi"?"कोटेशन पाएँ":"Get a quote"}]:[]),
+          ...(allows("ingredient_rfq","contract","private_label","packaging","laboratory","agriculture","trade")?[{href:`/${locale}/quote`,label:locale==="hi"?"सप्लायर खोजें":"Find suppliers"}]:[]),
           {href:`/${locale}/learn`,label:locale==="hi"?"ज्ञान केंद्र":"Knowledge"},{href:`/${locale}/processing-cost`,label:locale==="hi"?"लागत कैलकुलेटर":"Cost calculators"}
         ]}/>
         <div className="site-content" id="site-content">{children}</div>
