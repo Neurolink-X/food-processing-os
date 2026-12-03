@@ -89,3 +89,6 @@ Independent reviewer allowlist, versioned evidence decisions and withdrawal, ext
 
 ### Export settlement balance and review completeness
 Added localized selected-quote, manually matched, reported and remaining balance display, conservative cent arithmetic, input maximum and fail-closed behavior on capped payment/quote data or unsafe numeric precision. Suppresses independent review decisions when the fetched history is incomplete. The database remains authoritative; no bank integration or FX settlement implied. CI and signed-in verification pending.
+
+### Export settlement lint compatibility
+The previous CI failed in jsx-ast-utils while evaluating BigInt arithmetic inside JSX attributes. Precompute the positive balance and exact decimal input maximum outside JSX, retaining the same integer-cent calculation and database guards. No lint rule disabled. New CI, signed-in settlement and production verification remain pending until independently confirmed.
