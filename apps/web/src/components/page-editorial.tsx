@@ -307,9 +307,10 @@ export function PageEditorial({locale,kind}:{locale:"en"|"hi";kind:keyof typeof 
  const content=editorialContent[kind], offset=locale==="hi"?1:0;
  const [a,b,c,d]=content.slice(4) as unknown as readonly (readonly string[])[];
  const t=(en:string,hi:string)=>locale==="hi"?hi:en;
- return <section className="page-editorial" aria-label={content[offset]}>
-  <div className="page-editorial-intro"><p className="editorial-kicker">{t("THE FOOD BUSINESS PLAYBOOK","खाद्य व्यवसाय मार्गदर्शिका")}</p><h2>{content[offset]}</h2><p>{content[2+offset]}</p></div>
-  <div className="page-editorial-steps">{[a,b,c].map((step,index)=><article key={step[0]}><span aria-hidden="true">0{index+1}</span><h3>{step[offset]}</h3><p>{step[2+offset]}</p></article>)}</div>
-  <div className="page-editorial-bottom"><div><h3>{t("Before you proceed","आगे बढ़ने से पहले")}</h3><details><summary>{d[offset]}</summary><p>{d[2+offset]}</p></details></div><div className="page-editorial-action"><h3>{t("Take the next step","अगला कदम उठाएँ")}</h3><p>{t("Explore the available options above or build your understanding with practical food business guides.","ऊपर उपलब्ध विकल्प देखें या खाद्य व्यवसाय मार्गदर्शिका से अपनी समझ बढ़ाएँ।")}</p><a href="#site-content" className="editorial-primary">{t("Back to top","ऊपर जाएँ")} ↑</a>{kind!=="learn"&&<Link className="editorial-secondary" href={`/${locale}/learn`}>{t("Explore learning guides","मार्गदर्शिका देखें")} →</Link>}</div></div>
+ return <section className="page-editorial purpose-page-help" aria-label={content[offset]}>
+  <div className="page-editorial-intro"><p className="editorial-kicker">{t("PRACTICAL GUIDANCE","व्यावहारिक मार्गदर्शन")}</p><h2>{content[offset]}</h2><p>{content[2+offset]}</p></div>
+  <details className="purpose-help-details" open={kind==="learn"?true:undefined}><summary>{t("How to get the most from this service","इस सेवा का बेहतर उपयोग कैसे करें")}</summary><div className="page-editorial-steps">{[a,b,c].map((step,index)=><article key={step[0]}><span aria-hidden="true">0{index+1}</span><h3>{step[offset]}</h3><p>{step[2+offset]}</p></article>)}</div></details>
+  <details className="purpose-help-details"><summary>{d[offset]}</summary><p>{d[2+offset]}</p></details>
+  {kind!=="learn"&&<Link className="editorial-secondary" href={`/${locale}/learn`}>{t("Explore practical food business guides","व्यावहारिक खाद्य व्यवसाय गाइड देखें")} →</Link>}
  </section>;
 }
