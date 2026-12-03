@@ -1,3 +1,4 @@
+import {ProcurementSchedules,type Schedule,type ScheduleSource,type Occurrence} from "../../../../../components/procurement-schedules";
 import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../../locales/messages";
@@ -24,6 +25,11 @@ export default async function Procurement({params,searchParams}:{params:Promise<
   client.from("procurement_approvals").select("rfq_id,revision,amount_inr,requested_by,decision,decision_note,order_id").eq("buyer_id",org).order("requested_at",{ascending:false}).limit(50),
   client.from("procurement_saved_suppliers").select("supplier_id,supplier_name,source_rfq").eq("buyer_id",org).order("saved_at",{ascending:false}).limit(100),
   client.from("ingredient_rfqs").select("id,ingredient_name,supplier_name,supplier_id,status,needed_by").eq("buyer_id",org).order("created_at",{ascending:false}).limit(30)
+ ]);
+ const [scheduleResult,sourceResult,occurrenceResult]=await Promise.all([
+  client.from("ingredient_procurement_schedules").select("id,quantity_kg,delivery_city,interval_days,lead_days,next_on,enabled,source_order_id").eq("buyer_id",org).order("next_on").limit(50),
+  client.from("ingredient_purchase_orders").select("id,ingredient_name,supplier_name,quantity_kg").eq("buyer_id",org).order("issued_at",{ascending:false}).limit(100),
+  client.from("ingredient_procurement_occurrences").select("schedule_id,scheduled_on,rfq_id,ingredient_procurement_schedules!inner(buyer_id)").eq("ingredient_procurement_schedules.buyer_id",org).order("scheduled_on",{ascending:false}).limit(100)
  ]);
  const data=summary.data as Summary|null;
  const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
@@ -52,6 +58,7 @@ export default async function Procurement({params,searchParams}:{params:Promise<
      <SubmitButton label={t("Save procurement policy","खरीद नीति सहेजें")} waiting={wait}/>
     </form>}
    </section>
+   {scheduleResult.error||sourceResult.error||occurrenceResult.error?<p role="alert">{t("Recurring schedules could not load.","नियमित योजनाएँ उपलब्ध नहीं हैं।")}</p>:<ProcurementSchedules locale={locale} org={org} owner={owner} today={today} schedules={(scheduleResult.data??[]) as Schedule[]} sources={(sourceResult.data??[]) as ScheduleSource[]} occurrences={(occurrenceResult.data??[]) as Occurrence[]}/>}
    <section className="grid gap-3" aria-labelledby="quote-title"><h2 id="quote-title" className="text-xl font-semibold">{t("Current quotations","वर्तमान कोटेशन")}</h2>
     <p className="text-sm">{t("Showing up to 30 recent RFQs. Submit a current quote for independent owner review. Changed quotes require a new approval.","हाल के अधिकतम 30 RFQ। वर्तमान कोटेशन स्वीकृति के लिए भेजें। बदले कोटेशन के लिए नई स्वीकृति चाहिए।")}</p>
     {quoteRows.filter(x=>x.q.data&&x.q.data.valid_through>=today).length===0&&<p>{t("No current quotations in these recent requests.","इन अनुरोधों में वर्तमान कोटेशन नहीं हैं।")}</p>}
