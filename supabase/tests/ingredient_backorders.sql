@@ -84,27 +84,27 @@ end $$;
 select public.release_ingredient_lot(current_setting('stock.first')::uuid,'SYNTHETIC-QA','Synthetic review');
 select public.release_ingredient_lot(current_setting('stock.second')::uuid,'SYNTHETIC-QA','Synthetic review');
 select set_config('stock.key',gen_random_uuid()::text,true);
-do $begin
+do $$begin
  begin perform public.reserve_ingredient_stock(current_setting('stock.order1')::uuid,true,current_setting('stock.key')::uuid);raise exception 'Unapproved partial reservation';exception when object_not_in_prerequisite_state then null;end;
  begin perform public.reserve_backorder_stock(current_setting('stock.order1')::uuid,gen_random_uuid());raise exception 'No agreement';exception when object_not_in_prerequisite_state then null;end;
-end$;
+end$$;
 select public.propose_ingredient_backorder(current_setting('stock.order1')::uuid,current_date+10,'Fixture supply shortage');
-do $begin
+do $$begin
  begin perform public.decide_ingredient_backorder(current_setting('stock.order1')::uuid,'approved','Own decision');raise exception 'Supplier self approval';exception when insufficient_privilege then null;end;
-end$;
+end$$;
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
 select public.decide_ingredient_backorder(current_setting('stock.order1')::uuid,'approved','Buyer accepts estimated delay');
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
 select set_config('back.event',gen_random_uuid()::text,true);
-do $begin
+do $$begin
  if public.reserve_backorder_stock(current_setting('stock.order1')::uuid,current_setting('back.event')::uuid)<>7 then raise exception 'Expected seven kg';end if;
  if public.reserve_backorder_stock(current_setting('stock.order1')::uuid,current_setting('back.event')::uuid)<>7 then raise exception 'Replay changed';end if;
  if public.reserve_backorder_stock(current_setting('stock.order1')::uuid,gen_random_uuid())<>0 then raise exception 'No new stock expected';end if;
-end$;
+end$$;
 select set_config('stock.key',(select id::text from public.ingredient_stock_reservations where order_id=current_setting('stock.order1')::uuid and released_at is null),true);
-do $begin
+do $$begin
  begin perform public.reserve_ingredient_stock(current_setting('stock.order2')::uuid,true,gen_random_uuid());raise exception 'Competing order oversold';exception when object_not_in_prerequisite_state then null;end;
-end$;
+end$$;
 
 do $$
 begin
