@@ -157,14 +157,14 @@ begin
 end $$;
 -- Only the affected buyer may acknowledge; first acknowledgement remains immutable.
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
-do $ begin
+do $$ begin
  begin
   perform public.acknowledge_ingredient_recall(current_setting('trace.recall')::uuid,current_setting('stock.order1')::uuid,'Supplier cannot acknowledge');
   raise exception 'Supplier acknowledged on behalf of buyer';
  exception when insufficient_privilege then null; end;
-end $;
+end $$;
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
-do $ declare first_at timestamptz; begin
+do $$ declare first_at timestamptz; begin
  first_at:=public.acknowledge_ingredient_recall(current_setting('trace.recall')::uuid,current_setting('stock.order1')::uuid,'Notice received; affected batch isolated');
  if first_at is null or first_at is distinct from public.acknowledge_ingredient_recall(current_setting('trace.recall')::uuid,current_setting('stock.order1')::uuid,'Notice received; affected batch isolated') then raise exception 'Ack retry failed'; end if;
  begin
@@ -176,20 +176,20 @@ do $ declare first_at timestamptz; begin
   raise exception 'Unaffected order acknowledged';
  exception when insufficient_privilege then null; end;
  if (select count(*) from public.ingredient_order_recall_notices where order_id=current_setting('stock.order1')::uuid and acknowledged_at=first_at)<>1 then raise exception 'Acknowledgement not recorded'; end if;
-end $;
+end $$;
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
-do $ begin
+do $$ begin
  if not exists(select 1 from public.ingredient_order_recall_notices where order_id=current_setting('stock.order1')::uuid and acknowledged_at is not null) then raise exception 'Supplier cannot see acknowledgement'; end if;
  if not exists(select 1 from public.ingredient_stock_lots where id=current_setting('trace.pack')::uuid and status='hold') then raise exception 'Acknowledgement released stock'; end if;
-end $;
+end $$;
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342115',true);
-do $ begin
+do $$ begin
  begin
   perform public.acknowledge_ingredient_recall(current_setting('trace.recall')::uuid,current_setting('stock.order1')::uuid,'Unaffiliated user');
   raise exception 'Unaffiliated user acknowledged';
  exception when insufficient_privilege then null; end;
  if exists(select 1 from public.ingredient_order_recall_notices where order_id=current_setting('stock.order1')::uuid) then raise exception 'Unaffiliated user saw acknowledgement'; end if;
-end $;
+end $$;
 reset role;
 select 'farm processing traceability assertions passed' as result;
 rollback;
