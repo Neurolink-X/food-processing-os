@@ -10,7 +10,7 @@ export default async function LabelStudioPage({params}:{params:Promise<{locale:s
  const c=labelStudioCopy[locale];
  return <main className="site-shell public-page studio-page">
   <Link className="underline" href={`/${locale}/manufacturers`}>{c.back}</Link>
-  <DirectoryMasthead locale={locale} title={c.title} description={c.intro} eyebrow={locale==="hi"?"उत्पाद विकास":"Product development"}/>
+  <DirectoryMasthead locale={locale} title={c.title} description={c.intro} eyebrow={locale==="hi"?"उत्पाद विकास":"Product development"} visual="label" quoteKind="private-label"/>
   <LabelStudio locale={locale}/>
  
  <PageEditorial locale={locale} kind="studio"/>
