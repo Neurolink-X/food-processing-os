@@ -39,6 +39,7 @@ export default async function SupplierWorkspace({ params, searchParams }: {
     <main className="mx-auto grid max-w-3xl gap-6 px-6 py-12">
       <Link className="underline" href={`/${locale}/account`}>{copy.back}</Link>
       <h1 className="text-3xl font-semibold">{copy.supplier}</h1>
+      <Link className="w-fit underline" href={"/"+locale+"/account/supplier/"+org+"/specifications"}>{locale==="hi"?"उत्पाद विनिर्देश और मूल्य स्तर":"Product specifications and price tiers"}</Link>
       <Link className="w-fit underline" href={`/${locale}/account/supplier/${org}/stock`}>{stockCopy[locale].stock}</Link>
       {status === "saved" && <p role="status">{copy.saved}</p>}
       {status === "failed" && <p role="alert">{copy.failed}</p>}

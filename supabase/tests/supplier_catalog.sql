@@ -59,6 +59,19 @@ end $$;
 select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342111',true);
 select public.link_master_ingredient(current_setting('test.listing')::uuid,current_setting('test.master')::uuid);
 select public.link_master_ingredient(current_setting('test.listing')::uuid,current_setting('test.master')::uuid);
+select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342112',true);
+select set_config('test.attribute',public.create_catalog_attribute(current_setting('test.category')::uuid,'moisture','Moisture','नमी','number','%')::text,true);
+select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342111',true);
+select public.set_offer_attribute(current_setting('test.listing')::uuid,current_setting('test.attribute')::uuid,'4.2'::jsonb);
+select public.set_offer_package(current_setting('test.listing')::uuid,'PACK-500','Food grade pouch',500,'g',true);
+select public.set_offer_price_tier(current_setting('test.listing')::uuid,10,50);
+select public.set_offer_price_tier(current_setting('test.listing')::uuid,100,45);
+do $$begin
+ begin perform public.set_offer_attribute(current_setting('test.listing')::uuid,current_setting('test.attribute')::uuid,'"wrong"'::jsonb);raise exception 'Invalid type accepted';exception when invalid_parameter_value then null;end;
+ begin perform public.set_offer_price_tier(current_setting('test.listing')::uuid,50,51);raise exception 'Increasing tier accepted';exception when invalid_parameter_value then null;end;
+ begin perform public.set_offer_package(current_setting('test.listing')::uuid,'PACK-BAD','Pouch',0.5,'g',true);raise exception 'Subgram precision accepted';exception when invalid_parameter_value then null;end;
+ if public.public_offer_details(current_setting('test.listing')::uuid) is not null then raise exception 'Draft details exposed';end if;
+end$$;
 select public.set_ingredient_published(current_setting('test.listing')::uuid,true);
 reset role;
 set local role anon;
@@ -68,6 +81,7 @@ begin
     where id = current_setting('test.listing')::uuid and minimum_kg = 1.125 and price_inr_per_kg = 54.23)
     then raise exception 'Eligible listing missing'; end if;
   if not exists(select 1 from public.master_catalog('परीक्षण',1) where id=current_setting('test.master')::uuid and offer_count=1) or not exists(select 1 from public.master_catalog_offers(current_setting('test.master')::uuid,1) where id=current_setting('test.listing')::uuid and price_inr_per_kg=54.23) then raise exception 'Canonical offer missing'; end if;
+  if (public.public_offer_details(current_setting('test.listing')::uuid)->'packages'->0->>'weight_kg')::numeric<>0.5 or jsonb_array_length(public.public_offer_details(current_setting('test.listing')::uuid)->'tiers')<>2 then raise exception 'Public details missing';end if;
   begin
     perform 1 from public.supplier_evidence limit 1;
     raise exception 'Private evidence visible to anon';
@@ -82,6 +96,7 @@ do $$
 begin
   if exists (select 1 from public.public_ingredients() where id = current_setting('test.listing')::uuid)
     then raise exception 'Listing survived evidence expiry'; end if;
+  if public.public_offer_details(current_setting('test.listing')::uuid) is not null then raise exception 'Expired details exposed';end if;
   if exists(select 1 from public.master_catalog_offers(current_setting('test.master')::uuid,1)) or exists(select 1 from public.master_catalog('',1) where id=current_setting('test.master')::uuid) then raise exception 'Expired offer exposed through master catalog'; end if;
 end $$;
 reset role;
