@@ -124,3 +124,6 @@ Analytics invoker role guard fixed without granting access to privileged helper;
 
 ### PR 5 Phase 6 fee and subscription record management (38)
 Admin-only immutable effective-dated fee terms and non-overlapping external subscription periods. Owner-scoped read access, bilingual workspace and retry guards. No automatic charging, commission calculation or deduction, invoice, payment collection, renewal or entitlement activation. Hosted rollback regression passed. Latest CI pending.
+
+### PR 5 Phase 7–8 executable readiness checks (34,35,40)
+Structural DB gate passed on hosted environment after fee and metrics migrations. Added opt-in isolated signed-in owner/outsider browser scenarios, bounded local concurrent HTTP smoke and recovery drill procedure. No authenticated staging run, measured restore, production load or monitoring/automatic recovery verification claimed. Current CI pending.

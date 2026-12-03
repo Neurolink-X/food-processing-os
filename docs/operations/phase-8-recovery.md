@@ -1,0 +1,7 @@
+# Phase 8 recovery and scale evidence
+Do not restore over the original project or perform production stress tests. Record approved isolated project, operator, date, source backup identifier, expected schema version, measured duration, record-count checks, checksums where applicable, and rollback plan.
+1. Establish backup availability and plan limits. Export an encrypted restricted-access snapshot using an authorised operator; include schema, data, auth and storage according to the provider's supported backup scope. Keep secrets outside the repo.
+2. Restore into a separate isolated environment; reconcile migration versions and run the structural and business rollback tests. Verify auth, storage references, invoice and stock consistency; document omissions.
+3. Measure recovery point and recovery time; compare with explicitly approved targets. Never claim the target met without the measured drill.
+4. Run the bounded local HTTP smoke in CI. It measures request response latency, not browser Core Web Vitals or database concurrency. Higher-volume staging load requires approved test capacity, synthetic accounts, isolated data, and an abort threshold.
+5. Monitor availability, errors, database quota and latency in the intended environment; validate alerts and escalation. Automatic recovery must not replay money or stock operations without idempotency. Deployment rollback does not reverse schema or financial transactions.

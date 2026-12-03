@@ -1,0 +1,32 @@
+import {test,expect,type Page} from "@playwright/test";
+const enabled=process.env.FOOD_OS_AUTH_E2E==="1";
+const ownerOrg=process.env.FOOD_OS_E2E_OWNER_ORG??"";
+test.describe("isolated authenticated browser checks",()=>{
+ test.skip(!enabled,"Requires expressly configured isolated staging identities");
+ async function login(page:Page,role:"OWNER"|"OUTSIDER"){
+  const email=process.env["FOOD_OS_E2E_"+role+"_EMAIL"],password=process.env["FOOD_OS_E2E_"+role+"_PASSWORD"];
+  if(!email||!password||!/^([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.test(ownerOrg)||process.env.FOOD_OS_E2E_ISOLATED!=="1")throw new Error("Missing approved staging fixture configuration");
+  await page.goto("/en/auth/login");
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="password"]').fill(password);
+  await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  await expect(page).toHaveURL(/\/en\/account(?:\?|$)/);
+ }
+ test("owner can open account analytics and sign out",async({page})=>{
+  await login(page,"OWNER");
+  await page.goto("/en/account/analytics?org="+ownerOrg);
+  await expect(page.getByRole("heading",{name:"Enterprise commerce analytics"})).toBeVisible();
+  await expect(page.locator('select[name="org"]')).toHaveValue(ownerOrg);
+  await expect(page.getByRole("heading",{name:"Purchase orders issued"})).toBeVisible();
+  await page.goto("/en/account");
+  await page.getByRole("button",{name:"Sign out",exact:true}).click();
+  await page.goto("/en/account/analytics");
+  await expect(page).toHaveURL(/\/en\/auth\/login/);
+ });
+ test("outsider cannot select owner organisation",async({page})=>{
+  await login(page,"OUTSIDER");
+  await page.goto("/en/account/analytics?org="+ownerOrg);
+  await expect(page.getByRole("heading",{name:"Enterprise commerce analytics"})).toBeVisible();
+  await expect(page.locator('select[name="org"] option[value="'+ownerOrg+'"]')).toHaveCount(0);
+ });
+});
