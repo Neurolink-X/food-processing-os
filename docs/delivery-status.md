@@ -75,3 +75,11 @@ Hosted rollback fixture passed PO-linked exact amount and tax validation, duplic
 
 ### Phase 5 structured export quote and document references (22, 27, 31)
 Versioned cross-border harvest quotations in INR/USD/EUR/GBP/AED, decimal amount calculation, proposed HS and named Incoterms place, current buyer-owner selection, supplier reference records and tenant isolation. Hosted migration applied; localized workspace integrated. Selection closes the enquiry but does not reserve inventory, issue a contract, certify documents, clear customs or settle payments. Actual export readiness verification, secure document uploads, exchange rates, destination duties, freight and shipment milestones remain pending. Latest CI and lifecycle test result to be checked.
+
+Hosted cross-border quotation regression passed (revision replay, decimal total, stale quote rejection, unrelated supplier isolation, selected quote and document replay).
+
+### Phase 6 owner audit history (30, 34, 43)
+Added owner-only localized audit workspace, UTC date/event filters, bounded pagination, verified-user RLS and composite index. No direct audit writes allowed. Hosted migration applied; CI and actual signed-in owner/member browser tests pending.
+
+### Phase 7 release verification (additional working label, original phases unchanged)
+Added reusable structural DB exposure gate and release evidence checklist. Hosted structural gate passed. This is not a production clearance: authenticated browser journeys, external compliance, restore/load and production release remain pending.

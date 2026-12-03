@@ -1,3 +1,4 @@
+import {auditCopy} from "../../../locales/audit";
 import {servicesCopy} from "../../../locales/industry-services";
 import {modeCopy} from "../../../locales/business-modes";
 import {manufacturingCopy} from "../../../locales/manufacturing";
@@ -108,6 +109,7 @@ export default async function AccountPage({
                   <Link className="mt-2 block w-fit underline" href={`${root}/account/supplier/${organisation_id}`}>{catalogCopy[locale].supplier}</Link>
                   {role === "owner" && (
                     <>
+                      <Link className="mt-2 block w-fit underline" href={`${root}/account/audit/${organisation_id}`}>{auditCopy[locale].title}</Link>
                       <form className="mt-4 grid gap-3" action={inviteMember.bind(null, locale, organisation_id)}>
                         <label className="grid gap-2">
                           {team.email}
