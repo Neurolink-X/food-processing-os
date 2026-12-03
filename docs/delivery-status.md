@@ -33,3 +33,6 @@ Added append-only count observations with measured weight and note. Unresolved d
 
 ### Business planning calculators (requirement 26)
 Added six local, bilingual calculators: drying mass balance, landed cost, contribution/break-even, monthly capacity, simple cash payback and operating working capital. Exact decimal inputs, integer arithmetic, invalid input guards and stale-result clearing. Added calculation and browser regression tests; CI must verify. No external rates, guaranteed profit or database writes. Remaining: full calculator suite, saved comparative scenarios, verified source data, and authenticated production verification.
+
+### Buyer recall acknowledgement (requirements 16, 17, 39)
+Hosted migration applied to Food Processing OS. Buyer owner/manager can acknowledge an affected order notice once; exact retries return the original time, supplier sees the acknowledgement, and recall hold stays in place. Bilingual UI and SQL regression added. Signed-in browser, outbound recall delivery, recall remediation and resolution still pending. Regression and CI results must be checked before release.

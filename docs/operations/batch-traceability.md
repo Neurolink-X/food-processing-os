@@ -8,3 +8,6 @@ In the supplier workspace, open **Batch stock** and then **Batch traceability**.
 - The application records notices in-app. External notifications, acknowledgement, recall closure and assigned follow-up tasks remain pending. Where an affected order is still awaiting shipment, its allocation must be released and re-reserved against eligible replacement stock.
 
 Run `supabase/tests/farm_processing_traceability.sql` in the project database. It uses rolled-back fixtures to verify multi-input processing, stock consumption, output holds, multi-generation recall, no re-release, shipment impact and tenant privacy.
+
+## Buyer acknowledgement
+An affected buyer owner or manager may acknowledge the notice with a short note visible to the supplier. The first timestamp and note are immutable; exact retries return the same timestamp. Acknowledgement never releases stock, confirms safety, resolves the recall or substitutes for required external notifications. Affected-order authorization and audit records are enforced by the database. Record physical isolation and corrective action separately.
