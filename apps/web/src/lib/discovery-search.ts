@@ -44,7 +44,7 @@ function equivalentWords(word: string) {
 export function matchSearch(query: string, fields: readonly string[]) {
   const words = tokens(query);
   if (!words.length) return true;
-  const haystack = fields.map(value => cleanSearch(value).toLocaleLowerCase()).join(" ");
+  const haystack = fields.map(value => typeof value === "string" ? value.normalize("NFKC").toLocaleLowerCase().slice(0,2000) : "").join(" ");
   return words.every(word => equivalentWords(word).some(alias => haystack.includes(alias)));
 }
 
