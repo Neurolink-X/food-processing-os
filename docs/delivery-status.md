@@ -119,3 +119,5 @@ Versioned external carrier booking reference, mode and route, planned dates, evi
 
 ### PR 5 international freight and analytics regression (21,22,28,29)
 Fixed existing rollback test SQL delimiters. Export freight sequence, replay and isolation regression passed. Added role-scoped period analytics aggregating exact order commitments, checkouts, manufacturing and shipment receipts, plus matched cross-border payment records by direction and original currency. No revenue, margin, live bank verification or currency conversion claims. Analytics regression unverified. Current CI pending.
+
+Analytics invoker role guard fixed without granting access to privileged helper; hosted export, freight and analytics rollback regression passed.
