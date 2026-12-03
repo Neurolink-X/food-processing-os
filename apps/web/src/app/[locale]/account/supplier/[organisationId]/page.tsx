@@ -38,13 +38,13 @@ export default async function SupplierWorkspace({ params, searchParams }: {
   return (
     <main className="mx-auto grid max-w-3xl gap-6 px-6 py-12">
       <Link className="underline" href={`/${locale}/account`}>{copy.back}</Link>
-      <h1 className="text-3xl font-semibold">{copy.supplier}</h1>
+      <header className="workspace-heading"><p className="journey-kicker">{locale==="hi"?"आपूर्तिकर्ता संचालन":"Supplier operations"}</p><h1 className="text-3xl font-semibold">{copy.supplier}</h1></header>{!listings.error&&!evidence.error&&<div className="dashboard-metrics">{[[locale==="hi"?"प्रकाशित उत्पाद":"Published products",(listings.data??[]).filter(x=>x.published).length],[locale==="hi"?"अप्रकाशित उत्पाद":"Unpublished products",(listings.data??[]).filter(x=>!x.published).length],[locale==="hi"?"प्रमाण रिकॉर्ड":"Evidence records",(evidence.data??[]).length]].map(([label,value])=><div className="metric-card" key={label}><p className="text-sm">{label}</p><p className="text-2xl font-semibold">{value}</p></div>)}</div>}<nav className="detail-nav" aria-label={locale==="hi"?"आपूर्तिकर्ता नेविगेशन":"Supplier navigation"}><a href="#supplier-evidence">{copy.evidence}</a><a href="#supplier-products">{copy.listings}</a></nav>
       {owner&&<Link className="w-fit underline" href={`/${locale}/account/supplier/${org}/direct`}>{locale==="hi"?"उपभोक्ता ऑफर":"B2C / D2C offers"}</Link>}
       <Link className="w-fit underline" href={"/"+locale+"/account/supplier/"+org+"/specifications"}>{locale==="hi"?"उत्पाद विनिर्देश और मूल्य स्तर":"Product specifications and price tiers"}</Link>
       <Link className="w-fit underline" href={`/${locale}/account/supplier/${org}/stock`}>{stockCopy[locale].stock}</Link>
       {status === "saved" && <p role="status">{copy.saved}</p>}
       {status === "failed" && <p role="alert">{copy.failed}</p>}
-      <section className="grid gap-3">
+      <section id="supplier-evidence" className="grid gap-3">
         <h2 className="text-xl font-semibold">{copy.evidence}</h2>
         {owner && <p>{copy.evidenceHelp}</p>}
         {owner && approval?.data?.status === "approved" && (
@@ -63,7 +63,7 @@ export default async function SupplierWorkspace({ params, searchParams }: {
             </li>
           ))}</ul> : <p>{copy.none}</p>}
       </section>
-      <section className="grid gap-3">
+      <section id="supplier-products" className="grid gap-3">
         <h2 className="text-xl font-semibold">{copy.listings}</h2>
         <p>{copy.publishHelp}</p><p>{master.linkHelp}</p>{masters.error&&<p role="alert">{master.error}</p>}
         {editor && supplierProfile && (

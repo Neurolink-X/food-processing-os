@@ -13,7 +13,7 @@ type Lot = { id: string; listing_id: string; batch_reference: string; quantity_k
 
 export default async function SupplierStock({ params, searchParams }: {
   params: Promise<{ locale: string; organisationId: string }>;
-  searchParams: Promise<{ stock?: string }>;
+  searchParams: Promise<{ stock?: string; view?: string }>;
 }) {
   const { locale, organisationId } = await params;
   if (!isLocale(locale) || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(organisationId)) notFound();
@@ -41,13 +41,15 @@ export default async function SupplierStock({ params, searchParams }: {
   const assigned = new Set((reviewerResult.data ?? []).map((item) => item.user_id));
   const canRelease = assigned.has(session.data.user.id);
   const copy = stockCopy[locale];
-  const { stock } = await searchParams;
+  const { stock, view } = await searchParams;
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
+  const selectedView=view==="hold"||view==="available"||view==="expired"?view:"all";
+  const visible=lots.filter(l=>selectedView==="all"||(selectedView==="expired"?l.best_before<today:l.best_before>=today&&l.status===selectedView));
   return (
     <main className="mx-auto grid max-w-3xl gap-5 px-6 py-12">
       <Link className="underline" href={`/${locale}/account/supplier/${organisationId}`}>{copy.back}</Link>
-      <h1 className="text-3xl font-semibold">{copy.stock}</h1>
+      <header className="workspace-heading"><p className="journey-kicker">{locale==="hi"?"स्टॉक और गुणवत्ता":"Inventory & quality"}</p><h1 className="text-3xl font-semibold">{copy.stock}</h1></header>{!offerings.error&&!results?.error&&<div className="dashboard-metrics">{[[copy.available,lots.filter(l=>l.status==="available"&&l.best_before>=today).length],[copy.hold,lots.filter(l=>l.status==="hold"&&l.best_before>=today).length],[copy.expired,lots.filter(l=>l.best_before<today).length]].map(([label,value])=><div className="metric-card" key={label}><p className="text-sm">{label}</p><p className="text-2xl font-semibold">{value}</p></div>)}</div>}
       <Link className="w-fit underline" href={`/${locale}/account/supplier/${organisationId}/stock/trace`}>{traceCopy[locale].title}</Link>
       {stock === "saved" && <p role="status">{copy.saved}</p>}
       {stock === "error" && <p role="alert">{copy.stockError}</p>}
@@ -78,7 +80,7 @@ export default async function SupplierStock({ params, searchParams }: {
         <label>{copy.expiry}<input className="account-input" name="expiry" type="date" min={today} required /></label>
         <SubmitButton label={copy.record} waiting={copy.waiting} />
       </form>}
-      {lots.length ? <ul className="grid gap-4">{lots.map((lot) => (
+      <div className="directory-toolbar"><h2>{locale==="hi"?"बैच रिकॉर्ड":"Batch records"}</h2><span>{visible.length} / {lots.length}</span></div><nav className="retail-intent" aria-label={locale==="hi"?"बैच स्थिति":"Batch status"}>{(["all","available","hold","expired"] as const).map(v=><Link className="language-link" key={v} href={"?view="+v} aria-current={selectedView===v?"page":undefined}>{v==="all"?(locale==="hi"?"सभी":"All lots"):copy[v]}</Link>)}</nav>{visible.length ? <ul className="grid gap-4">{visible.map((lot) => (
         <li key={lot.id} className="grid gap-2 rounded-lg border border-[var(--border)] p-4">
           <h2 className="font-semibold">{listings.get(lot.listing_id)} · {lot.batch_reference}</h2>
           <p>{copy.quantity} {lot.quantity_kg} · {copy.expiry} {lot.best_before}</p>
