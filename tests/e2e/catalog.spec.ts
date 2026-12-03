@@ -15,3 +15,17 @@ test("supplier and evidence workspaces require an authenticated account", async 
     expect(response.headers().location).toBe("/en/auth/login");
   }
 });
+
+test("ingredient search retains the submitted query", async ({ page }) => {
+  await page.goto("/en/ingredients");
+  await page.getByRole("searchbox").fill("banana powder");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page).toHaveURL(/q=banana\+powder/);
+  await expect(page.getByRole("searchbox")).toHaveValue("banana powder");
+});
+
+test("RFQ workspace redirects signed-out visitors", async ({ request }) => {
+  const response = await request.get("/en/account/rfqs", { maxRedirects: 0 });
+  expect(response.status()).toBe(307);
+  expect(response.headers().location).toBe("/en/auth/login");
+});
