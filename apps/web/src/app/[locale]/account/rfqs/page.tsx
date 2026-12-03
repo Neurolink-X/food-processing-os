@@ -1,3 +1,5 @@
+import { OrderFulfilment, type Shipment, type Transfer } from "../../../../components/order-fulfilment";
+import { fulfilmentCopy } from "../../../../locales/fulfilment";
 import { changeStock } from "../../../../server/modules/procurement/stock-actions";
 import { stockCopy } from "../../../../locales/stock";
 import { randomUUID } from "node:crypto";
@@ -24,7 +26,7 @@ type Membership = { organisation_id: string; role: string; organisations: { name
 
 export default async function QuoteRequests({ params, searchParams }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ listing?: string; request?: string; status?: string; stock?: string }>;
+  searchParams: Promise<{ listing?: string; request?: string; status?: string; stock?: string; fulfilment?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -32,7 +34,7 @@ export default async function QuoteRequests({ params, searchParams }: {
   const client = await identityClient();
   const session = await client?.auth.getUser();
   if (!client || !session?.data.user?.email_confirmed_at) redirect(`${root}/auth/login`);
-  const { listing, request, status, stock } = await searchParams;
+  const { listing, request, status, stock, fulfilment } = await searchParams;
   const listingId = typeof listing === "string" && uuid.test(listing) ? listing : "";
   const requestId = typeof request === "string" && uuid.test(request) ? request : "";
   const [memberships, requests, selected, quotes, selection, alternatives, order, sampleResult] = await Promise.all([
@@ -68,9 +70,19 @@ export default async function QuoteRequests({ params, searchParams }: {
   }
   const purchaseOrder = order?.data;
   const sample: Sample | null = sampleResult?.data ?? null;
-  const reservationResult = purchaseOrder ? await client.from("ingredient_stock_reservations")
-    .select("id,released_at,ingredient_stock_allocations(lot_id,batch_reference,best_before,quantity_kg)")
-    .eq("order_id", purchaseOrder.id).is("released_at", null).maybeSingle() : null;
+  const [reservationResult, transferResult, shipmentResult] = purchaseOrder ? await Promise.all([
+    client.from("ingredient_stock_reservations")
+      .select("id,released_at,ingredient_stock_allocations(lot_id,batch_reference,best_before,quantity_kg)")
+      .eq("order_id", purchaseOrder.id).is("released_at", null).maybeSingle(),
+    client.from("ingredient_bank_transfer_reports").select("id,transfer_reference,delivery_address,status,review_note")
+      .eq("order_id", purchaseOrder.id).order("reported_at", { ascending: false }).order("id").limit(1).maybeSingle(),
+    client.from("ingredient_shipments").select("carrier,tracking_reference,dispatched_at,delivered_at")
+      .eq("order_id", purchaseOrder.id).maybeSingle(),
+  ]) : [null, null, null];
+  const transfer: Transfer | null = transferResult?.data ?? null;
+  const shipment: Shipment | null = shipmentResult?.data ?? null;
+  const fulfilmentText = fulfilmentCopy[locale];
+  const fulfilmentLoaded = !transferResult?.error && !shipmentResult?.error;
   const reservation = reservationResult?.data;
   const allocations: Allocation[] = reservation?.ingredient_stock_allocations ?? [];
   const supplierEditor = Boolean(chosen && ["owner", "manager"].includes(roles.get(chosen.supplier_id) ?? ""));
@@ -89,11 +101,13 @@ export default async function QuoteRequests({ params, searchParams }: {
       <Link className="w-fit underline" href={`${root}/ingredients`}>{copy.catalog}</Link>
       <h1 className="text-3xl font-semibold">{copy.requests}</h1>
       {status === "saved" && <p role="status">{copy.saved}</p>}
+      {fulfilment === "saved" && <p role="status">{fulfilmentText.saved}</p>}
+      {fulfilment === "error" && <p role="alert">{fulfilmentText.error}</p>}
       {stock === "saved" && <p role="status">{stockText.saved}</p>}
       {stock === "error" && <p role="alert">{stockText.stockError}</p>}
       {stock === "sample-error" && <p role="alert">{stockText.sampleError}</p>}
       {status === "failed" && <p role="alert">{copy.failed}</p>}
-      {(memberships.error || requests.error || selected?.error || quotes?.error || selection?.error || alternatives?.error || order?.error || sampleResult?.error || reservationResult?.error || comparisonError) && <p role="alert">{copy.unavailable}</p>}
+      {(memberships.error || requests.error || selected?.error || quotes?.error || selection?.error || alternatives?.error || order?.error || sampleResult?.error || reservationResult?.error || !fulfilmentLoaded || comparisonError) && <p role="alert">{copy.unavailable}</p>}
       {listingId && (
         <section className="grid gap-3 rounded-lg border border-[var(--border)] p-4">
           <h2 className="text-xl font-semibold">{copy.request}</h2>
@@ -179,7 +193,7 @@ export default async function QuoteRequests({ params, searchParams }: {
           </dl>
           <p className="break-words">{purchaseOrder.requirements}</p>
           <p className="break-words">{purchaseOrder.terms}</p>
-          <p>{copy.orderScope}</p>
+          {shipment && <p>{fulfilmentText.spent}</p>}
           <h3 className="font-semibold">{stockText.reservation}</h3>
           {!reservationResult?.error && (reservation ? (
             <ul className="grid gap-2">
@@ -188,12 +202,17 @@ export default async function QuoteRequests({ params, searchParams }: {
               ))}
             </ul>
           ) : <p>{stockText.unreserved}</p>)}
-          {chosen && supplierEditor && !reservationResult?.error && (reservation || purchaseOrder.needed_by >= today) && (
+          {chosen && supplierEditor && fulfilmentLoaded && !shipment && !reservationResult?.error && (reservation || purchaseOrder.needed_by >= today) && (
             <form action={changeStock.bind(null, locale, chosen.id, reservation ? "release" : "reserve")}>
               <input type="hidden" name="order" value={purchaseOrder.id} />
               <input type="hidden" name="key" value={reservation?.id ?? randomUUID()} />
               <SubmitButton label={reservation ? stockText.release : stockText.reserve} waiting={stockText.waiting} />
             </form>
+          )}
+          {chosen && fulfilmentLoaded && (
+            <OrderFulfilment locale={locale} request={chosen.id} order={purchaseOrder.id} transfer={transfer} shipment={shipment}
+              buyerOwner={buyerOwner} supplierOwner={roles.get(chosen.supplier_id) === "owner"}
+              supplierEditor={supplierEditor} hasReservation={Boolean(reservation)} />
           )}
         </section>
       )}
