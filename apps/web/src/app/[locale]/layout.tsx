@@ -1,7 +1,6 @@
 import {SiteFooter} from "../../components/site-footer";
 import {servicesCopy} from "../../locales/industry-services";
 import {publicBusinessMode} from "../../server/modules/platform/mode-read";
-import {modeCopy} from "../../locales/business-modes";
 import {manufacturingCopy} from "../../locales/manufacturing";
 import { masterCopy } from "../../locales/master-catalog";
 import { harvestCopy } from "../../locales/harvest";
@@ -58,9 +57,8 @@ export default async function LocaleLayout({
           ...(allows("packaging")?[{href:`/${locale}/services?kind=packaging`,label:servicesCopy[locale].packaging}]:[]),
           {href:`/${locale}/learn`,label:locale==="hi"?"ज्ञान केंद्र":"Knowledge"}
         ]}/>
-        {mode&&<div className="mx-auto max-w-5xl px-6 text-xs text-[var(--muted)]">{modeCopy[locale].active}: {modeCopy[locale].names[mode.mode]}</div>}
         {children}
-        <SiteFooter locale={locale}/>
+        <SiteFooter locale={locale} capabilities={mode?.capabilities??[]}/>
       </body>
     </html>
   );

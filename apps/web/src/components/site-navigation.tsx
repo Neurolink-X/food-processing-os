@@ -12,7 +12,7 @@ export function SiteNavigation({locale,entries,brand,account,language}:{locale:"
  const accountLink={href:root+"/account",label:account};
  return <header className="site-header">
   <div className="site-shell site-header-row">
-   <Link href={root} className="site-brand" onClick={()=>setOpened(false)}><span aria-hidden="true" className="brand-mark">F</span><span>{brand}</span></Link>
+   <Link href={root} className="site-brand" onClick={()=>setOpened(false)}><span aria-hidden="true" className="brand-mark"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 26V13M16 18C8 18 5 12 5 6c7 0 11 4 11 12M16 14C16 8 21 5 27 5c0 6-4 9-11 9"/><path d="M7 27h18"/></svg></span><span>{brand}</span></Link>
    <div className="site-header-tools">
     <Link href={accountLink.href} className="site-account" onClick={()=>setOpened(false)} aria-current={pathname.startsWith(accountLink.href)?"page":undefined}>{account}</Link>
     <button className="site-menu-button" type="button" aria-expanded={opened} aria-controls="primary-navigation" onClick={()=>setOpened(v=>!v)}>{opened?t("Close","बंद करें"):t("Menu","मेनू")}<span aria-hidden="true">{opened?"×":"☰"}</span></button>
