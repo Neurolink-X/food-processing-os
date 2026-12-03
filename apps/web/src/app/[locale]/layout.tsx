@@ -15,6 +15,7 @@ import { identityCopy } from "../../locales/identity";
 import { isLocale, locales, messages } from "../../locales/messages";
 import "../globals.css";
 import "../aurevia.css";
+import "../premium.css";
 
 type LocaleParams = { params: Promise<{ locale: string }> };
 
