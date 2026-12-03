@@ -86,3 +86,6 @@ Added reusable structural DB exposure gate and release evidence checklist. Hoste
 
 ### Export review and manual reconciliation (22,27,31)
 Independent reviewer allowlist, versioned evidence decisions and withdrawal, external payment reporting in selected quote currency, serialized overpayment protection, supplier-owner matching and tenant isolation. Localized forms and review history. No reviewer was provisioned. Actual bank integration, refunds, FX settlement, secure uploads, official verification and authenticated browser verification remain pending. Audit dashboard TypeScript narrowing fixed; exact fix CI passed.
+
+### Phase 4 private research and innovation (PR 4, requirements 23–25)
+Integrated previously applied research migration, source evidence, observation date/geography/period, methodology/limitations, tenant-private experimental concepts and append-only revisions, bilingual workspace and account navigation. Hosted rollback regression passed. Evidence is manually recorded, not independently validated. Automated source ingestion, AI retrieval, lab/nutrition validation and authenticated E2E remain pending.
