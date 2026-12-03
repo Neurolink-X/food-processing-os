@@ -183,3 +183,6 @@ Buyer registers sample and collection evidence within requested count. Independe
 
 ### Notification centre and lightweight homepage visual system
 Owner-only operational event inbox derived from existing organisation audit records with category filters, per-user read state, opt-out preferences and duplicate suppression by event identity. No email/push, no expanded audit visibility, no new notification for events not present in audit. Home has mode-aware workflow cards and original local SVG illustrations for sourcing, manufacturing and quality. Illustrations are not actual facility or supplier photos. Intrinsic dimensions, lazy loading, no image CDN or raster dependency. Hosted migration, signed-in notification verification, actual external delivery and device performance measurements remain pending.
+
+### Catalog search
+Reviewer synonym add/remove, bilingual canonical and listing relevance, typo tolerance via pg_trgm, category, indicative price range, MOQ, pack mass and category-specific numeric specification filters with SQL sorting/pagination. Public RPCs eligible-only and allowlisted. Extension required in extensions schema. Production load and hosted migration not claimed.

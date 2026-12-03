@@ -60,6 +60,8 @@ select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342111'
 select public.link_master_ingredient(current_setting('test.listing')::uuid,current_setting('test.master')::uuid);
 select public.link_master_ingredient(current_setting('test.listing')::uuid,current_setting('test.master')::uuid);
 select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342112',true);
+select public.set_catalog_alias(current_setting('test.master')::uuid,'fruit flour',true);
+select public.set_catalog_alias(current_setting('test.master')::uuid,'fruit flour',true);
 select set_config('test.attribute',public.create_catalog_attribute(current_setting('test.category')::uuid,'moisture','Moisture','नमी','number','%')::text,true);
 select set_config('request.jwt.claim.sub','c05f003e-70ea-4cad-ab67-27413a342111',true);
 select public.set_offer_attribute(current_setting('test.listing')::uuid,current_setting('test.attribute')::uuid,'4.2'::jsonb);
@@ -81,6 +83,13 @@ begin
     where id = current_setting('test.listing')::uuid and minimum_kg = 1.125 and price_inr_per_kg = 54.23)
     then raise exception 'Eligible listing missing'; end if;
   if not exists(select 1 from public.master_catalog('परीक्षण',1) where id=current_setting('test.master')::uuid and offer_count=1) or not exists(select 1 from public.master_catalog_offers(current_setting('test.master')::uuid,1) where id=current_setting('test.listing')::uuid and price_inr_per_kg=54.23) then raise exception 'Canonical offer missing'; end if;
+  if not exists(select 1 from public.master_catalog('fruit flour',1) where id=current_setting('test.master')::uuid) then raise exception 'Alias match missing';end if;
+  if not exists(select 1 from public.master_catalog('frut powder',1) where id=current_setting('test.master')::uuid) then raise exception 'Typo match missing';end if;
+  if not exists(select 1 from public.filter_ingredient_offers('fruit flour',1,current_setting('test.category')::uuid,50,55,2,0.5,'moisture',4,5,'price_asc',null) where id=current_setting('test.listing')::uuid) then raise exception 'Combined filter failed';end if;
+  if exists(select 1 from public.filter_ingredient_offers('',1,null,null,53,null,null,null,null,null,'relevance',null) where id=current_setting('test.listing')::uuid) then raise exception 'Price filter ignored';end if;
+  if exists(select 1 from public.filter_ingredient_offers('',1,null,null,null,null,1,null,null,null,'relevance',null) where id=current_setting('test.listing')::uuid) then raise exception 'Packaging filter ignored';end if;
+  if exists(select 1 from public.filter_ingredient_offers('',1,current_setting('test.category')::uuid,null,null,null,null,'moisture',5,6,'relevance',null) where id=current_setting('test.listing')::uuid) then raise exception 'Numeric attribute filter ignored';end if;
+  if not exists(select 1 from jsonb_array_elements(public.public_catalog_facets()->'categories') c where c->>'id'=current_setting('test.category')) then raise exception 'Facet missing';end if;
   if (public.public_offer_details(current_setting('test.listing')::uuid)->'packages'->0->>'weight_kg')::numeric<>0.5 or jsonb_array_length(public.public_offer_details(current_setting('test.listing')::uuid)->'tiers')<>2 then raise exception 'Public details missing';end if;
   begin
     perform 1 from public.supplier_evidence limit 1;
@@ -97,6 +106,7 @@ begin
   if exists (select 1 from public.public_ingredients() where id = current_setting('test.listing')::uuid)
     then raise exception 'Listing survived evidence expiry'; end if;
   if public.public_offer_details(current_setting('test.listing')::uuid) is not null then raise exception 'Expired details exposed';end if;
+  if exists(select 1 from public.filter_ingredient_offers('fruit flour',1,null,null,null,null,null,null,null,null,'relevance',null) where id=current_setting('test.listing')::uuid) then raise exception 'Expired offer found through alias';end if;
   if exists(select 1 from public.master_catalog_offers(current_setting('test.master')::uuid,1)) or exists(select 1 from public.master_catalog('',1) where id=current_setting('test.master')::uuid) then raise exception 'Expired offer exposed through master catalog'; end if;
 end $$;
 reset role;
