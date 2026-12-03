@@ -1,3 +1,4 @@
+import { traceCopy } from "../../../../locales/traceability";
 import { OrderFulfilment, type Shipment, type Transfer } from "../../../../components/order-fulfilment";
 import { fulfilmentCopy } from "../../../../locales/fulfilment";
 import { changeStock } from "../../../../server/modules/procurement/stock-actions";
@@ -70,7 +71,7 @@ export default async function QuoteRequests({ params, searchParams }: {
   }
   const purchaseOrder = order?.data;
   const sample: Sample | null = sampleResult?.data ?? null;
-  const [reservationResult, transferResult, shipmentResult] = purchaseOrder ? await Promise.all([
+  const [reservationResult, transferResult, shipmentResult, recallsResult] = purchaseOrder ? await Promise.all([
     client.from("ingredient_stock_reservations")
       .select("id,released_at,ingredient_stock_allocations(lot_id,batch_reference,best_before,quantity_kg)")
       .eq("order_id", purchaseOrder.id).is("released_at", null).maybeSingle(),
@@ -78,7 +79,9 @@ export default async function QuoteRequests({ params, searchParams }: {
       .eq("order_id", purchaseOrder.id).order("reported_at", { ascending: false }).order("id").limit(1).maybeSingle(),
     client.from("ingredient_shipments").select("carrier,tracking_reference,dispatched_at,delivered_at")
       .eq("order_id", purchaseOrder.id).maybeSingle(),
-  ]) : [null, null, null];
+    client.from("ingredient_order_recall_notices").select("recall_id,reason,affected_batches,shipment_recorded")
+      .eq("order_id", purchaseOrder.id).order("created_at", { ascending: false }),
+  ]) : [null, null, null, null];
   const transfer: Transfer | null = transferResult?.data ?? null;
   const shipment: Shipment | null = shipmentResult?.data ?? null;
   const fulfilmentText = fulfilmentCopy[locale];
@@ -107,7 +110,7 @@ export default async function QuoteRequests({ params, searchParams }: {
       {stock === "error" && <p role="alert">{stockText.stockError}</p>}
       {stock === "sample-error" && <p role="alert">{stockText.sampleError}</p>}
       {status === "failed" && <p role="alert">{copy.failed}</p>}
-      {(memberships.error || requests.error || selected?.error || quotes?.error || selection?.error || alternatives?.error || order?.error || sampleResult?.error || reservationResult?.error || !fulfilmentLoaded || comparisonError) && <p role="alert">{copy.unavailable}</p>}
+      {(memberships.error || requests.error || selected?.error || quotes?.error || selection?.error || alternatives?.error || order?.error || sampleResult?.error || reservationResult?.error || recallsResult?.error || !fulfilmentLoaded || comparisonError) && <p role="alert">{copy.unavailable}</p>}
       {listingId && (
         <section className="grid gap-3 rounded-lg border border-[var(--border)] p-4">
           <h2 className="text-xl font-semibold">{copy.request}</h2>
@@ -180,6 +183,13 @@ export default async function QuoteRequests({ params, searchParams }: {
         <section className="grid gap-3 rounded-lg border border-[var(--border)] p-4">
           <h2 className="text-xl font-semibold">{copy.order}</h2>
           <p className="break-all font-mono text-sm">{purchaseOrder.id}</p>
+          {recallsResult?.data?.map((notice: { recall_id: string; reason: string; affected_batches: string[]; shipment_recorded: boolean }) => (
+            <section key={notice.recall_id} role="alert" className="rounded-lg border border-[var(--border)] p-3">
+              <h3 className="font-semibold">{traceCopy[locale].notice}</h3>
+              <p className="break-words">{notice.reason}</p>
+              <p>{notice.affected_batches.join(", ")} · {notice.shipment_recorded ? traceCopy[locale].dispatched : traceCopy[locale].reserved}</p>
+            </section>
+          ))}
           <dl className="grid gap-2 sm:grid-cols-2">
             <div><dt>{copy.buyerSide}</dt><dd>{purchaseOrder.buyer_name}</dd></div>
             <div><dt>{copy.supplierSide}</dt><dd>{purchaseOrder.supplier_name}</dd></div>

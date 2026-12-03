@@ -1,3 +1,4 @@
+import { traceCopy } from "../../../../../../locales/traceability";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SubmitButton } from "../../../../../../components/submit-button";
@@ -47,6 +48,7 @@ export default async function SupplierStock({ params, searchParams }: {
     <main className="mx-auto grid max-w-3xl gap-5 px-6 py-12">
       <Link className="underline" href={`/${locale}/account/supplier/${organisationId}`}>{copy.back}</Link>
       <h1 className="text-3xl font-semibold">{copy.stock}</h1>
+      <Link className="w-fit underline" href={`/${locale}/account/supplier/${organisationId}/stock/trace`}>{traceCopy[locale].title}</Link>
       {stock === "saved" && <p role="status">{copy.saved}</p>}
       {stock === "error" && <p role="alert">{copy.stockError}</p>}
       {(offerings.error || results?.error || reviewerResult.error || roster?.error) && <p role="alert">{copy.loadError}</p>}
