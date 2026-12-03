@@ -113,3 +113,6 @@ Manual append-only shipment milestones, exception and temperature observations w
 
 ### Project-linked front/back packaging review and artwork preview (14,19)
 Improved saved project revision display with separate front and back declarations and local PNG/JPEG artwork preview for the current buyer draft. Size and file signature checked; malformed images rejected by browser; object URLs released. No storage upload or server-side artwork persistence: actual confidential artwork sharing, print layout and independent regulatory approval remain separate pending workflows. Added file validation regression; CI and signed-in UI verification pending.
+
+### PR 5 Phase 5 international freight (21,22)
+Versioned external carrier booking reference, mode and route, planned dates, evidence-backed reported shipment events and chronological/terminal state checks. Bilingual participant workspace. No live carrier API, customs clearance, or physical freight booking. Hosted schema applied; regression and current CI pending.
