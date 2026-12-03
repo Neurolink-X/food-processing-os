@@ -14,12 +14,13 @@ export const dynamic="force-dynamic";
 type Project={id:string;buyer_id:string;manufacturer_id:string;kind:"contract"|"private_label";product:string;quantity_kg:number;packaging:string;requirements:string;needed_by:string;status:"open"|"selected"|"closed";selected_revision:number|null};
 type Quote={revision:number;production_cost:number;setup_cost:number;packaging_cost:number;freight_cost:number;tax_cost:number;total:number;lead_days:number;valid_until:string;terms:string};
 const uuid=/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
-export default async function Manufacturing({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{project?:string;status?:string;maker?:string}>}){
+export default async function Manufacturing({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{project?:string;status?:string;maker?:string;kind?:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();const c=manufacturingCopy[locale],root=`/${locale}`,t=(en:string,hi:string)=>locale==="hi"?hi:en;
  const client=await identityClient();const session=await client?.auth.getUser();
  const search=await searchParams;
+ const requestKind=search.kind==="private_label"?"private_label":search.kind==="contract"?"contract":"";
  const maker=typeof search.maker==="string"&&uuid.test(search.maker)?search.maker:"";
- if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login"+(maker?"?"+new URLSearchParams({next:root+"/account/manufacturing?maker="+maker}):""));
+ if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login"+(maker?"?"+new URLSearchParams({next:root+"/account/manufacturing?maker="+maker+(requestKind?"&kind="+requestKind:"")}):""));
  const selected=typeof search.project==="string"&&uuid.test(search.project)?search.project:"";
  const [members,directory,projects,detail,quotes]=await Promise.all([
  client.from("organisation_memberships").select("organisation_id,role,organisations(name)").eq("user_id",session.data.user.id),
@@ -55,7 +56,7 @@ export default async function Manufacturing({params,searchParams}:{params:Promis
  <input type="hidden" name="project" value={randomUUID()}/>
  <label>{c.buyer}<select className="account-input" name="buyer" required>{editors.map(m=><option key={m.organisation_id} value={m.organisation_id}>{orgName(m.organisation_id)}</option>)}</select></label>
  <label>{c.manufacturer}<select className="account-input" name="maker" defaultValue={makers.some(m=>m.id===search.maker)?search.maker:undefined} required>{makers.map(m=><option key={m.id} value={m.id}>{m.name} · {m.city}, {m.region}</option>)}</select></label>
- <label>{c.kind}<select className="account-input" name="kind"><option value="contract">{c.contract}</option><option value="private_label">{c.private_label}</option></select></label>
+ <label>{c.kind}<select className="account-input" name="kind" defaultValue={requestKind||"contract"}><option value="contract">{c.contract}</option><option value="private_label">{c.private_label}</option></select></label>
  <label>{c.product}<input className="account-input" name="product" minLength={2} maxLength={120} required/></label>
  <label>{c.quantity}<input className="account-input" name="quantity" type="number" min="0.001" max="999999999.999" step="0.001" required/></label>
  <label>{c.needed}<input className="account-input" type="date" name="needed" min={today} required/></label>
