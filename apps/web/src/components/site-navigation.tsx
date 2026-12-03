@@ -7,7 +7,7 @@ export function SiteNavigation({locale,entries,brand,account,language}:{locale:"
  const pathname=usePathname(),[opened,setOpened]=useState(false),menu=useRef<HTMLButtonElement>(null);
  const t=(en:string,hi:string)=>locale==="hi"?hi:en,root="/"+locale;
  const selected=(href:string)=>pathname===href.split("?")[0]&&!href.includes("?");
- const localSearch=["/catalog","/ingredients","/manufacturers","/harvest"].some(p=>pathname===root+p||pathname.startsWith(root+p+"/"));
+ const localSearch=["/catalog","/ingredients","/manufacturers","/harvest","/shop"].some(p=>pathname===root+p||pathname.startsWith(root+p+"/"));
  const canSearch=entries.some(e=>e.href===root+"/catalog")&&!localSearch&&!pathname.startsWith(root+"/account")&&!pathname.startsWith(root+"/auth");
  const groups=[
   {name:t("Source & shop","सोर्सिंग और खरीद"),paths:["/shop","/ingredients","/catalog","/harvest"]},
@@ -15,7 +15,7 @@ export function SiteNavigation({locale,entries,brand,account,language}:{locale:"
   {name:t("Knowledge & tools","ज्ञान और उपकरण"),paths:["/learn","/processing-cost"]}
  ].map(g=>({...g,items:entries.filter(e=>g.paths.some(p=>e.href.split("?")[0]===root+p))})).filter(g=>g.items.length);
  const close=()=>setOpened(false);
- const quick=[{href:root+"/ingredients",label:t("Source products","सामग्री खरीदें")},{href:root+"/manufacturers",label:t("Find manufacturers","निर्माता खोजें")}].filter(q=>entries.some(e=>e.href===q.href));
+ const quick=[{href:root+"/shop",label:t("Shop food","खाद्य खरीदें")},{href:root+"/ingredients",label:t("Source products","सामग्री खरीदें")},{href:root+"/manufacturers",label:t("Find manufacturers","निर्माता खोजें")}].filter(q=>entries.some(e=>e.href===q.href));
  return <header className="site-header intent-header" onKeyDown={event=>{if(event.key==="Escape"&&opened){close();menu.current?.focus();}}}>
   <div className="site-shell intent-header-row">
    <Link href={root} className="site-brand" onClick={close}><span aria-hidden="true" className="brand-mark"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 26V13M16 18C8 18 5 12 5 6c7 0 11 4 11 12M16 14C16 8 21 5 27 5c0 6-4 9-11 9"/><path d="M7 27h18"/></svg></span><span className="site-brand-copy"><span>{brand}</span><small>{t("Food industry ecosystem","खाद्य उद्योग मंच")}</small></span></Link>
