@@ -517,5 +517,259 @@ export const publicBusinesses: readonly PublicBusiness[] = [
       "hi": "आउटलेट, सदस्यता शर्तें, वर्तमान स्टॉक और व्यावसायिक बिल जाँचें।"
     },
     "reviewedOn": "2026-12-03"
+  },
+  {
+    "id": "jain-farm-fresh",
+    "name": "Jain Farm Fresh Foods Ltd",
+    "sector": "ingredients",
+    "location": "Jalgaon, Maharashtra",
+    "summary": {
+      "en": "Fruit purees, concentrates, spices and dehydrated onion and garlic for food processors.",
+      "hi": "खाद्य निर्माताओं के लिए फल प्यूरी, कंसंट्रेट, मसाले और सूखे प्याज व लहसुन।"
+    },
+    "sourceUrl": "https://www.jainfarmfresh.com/products/dehydrated-vegetables",
+    "contactUrl": "https://www.jainfarmfresh.com/contact",
+    "type": "manufacturer",
+    "keywords": [
+      "onion powder",
+      "garlic powder",
+      "dehydrated vegetables",
+      "mango pulp",
+      "fruit puree",
+      "spices",
+      "प्याज",
+      "लहसुन",
+      "आम",
+      "महाराष्ट्र"
+    ],
+    "questions": {
+      "en": "Confirm grade, cut size, moisture, pack size and current bulk availability.",
+      "hi": "ग्रेड, कट आकार, नमी, पैक और वर्तमान थोक उपलब्धता पूछें।"
+    },
+    "address": "Jain Food Park, Shirsoli Road, Jalgaon 425001, Maharashtra",
+    "phone": "+912572260033",
+    "contactSource": "https://www.jainfarmfresh.com/contact",
+    "reviewedOn": "2026-12-03"
+  },
+  {
+    "id": "paharpur",
+    "name": "Paharpur 3P",
+    "sector": "packaging",
+    "location": "Sahibabad, Uttar Pradesh",
+    "summary": {
+      "en": "Flexible packaging, stand-up pouches, retort packs, rollstock and laminated food packaging.",
+      "hi": "फ्लेक्सिबल पैकेजिंग, स्टैंड-अप पाउच, रिटॉर्ट पैक और लैमिनेट।"
+    },
+    "sourceUrl": "https://www.paharpur3p.com/manufacturing/",
+    "contactUrl": "https://paharpur3p.com/contact-us",
+    "type": "manufacturer",
+    "keywords": [
+      "pouch",
+      "retort",
+      "packaging",
+      "film",
+      "laminate",
+      "ghaziabad",
+      "delhi ncr",
+      "पाउच",
+      "पैकिंग",
+      "गाजियाबाद"
+    ],
+    "questions": {
+      "en": "Ask for food-contact suitability, barrier properties, print quantity and samples.",
+      "hi": "खाद्य संपर्क उपयुक्तता, बैरियर गुण, प्रिंट मात्रा और नमूने पूछें।"
+    },
+    "address": "Plot 19, Site IV Industrial Area, Sahibabad 201010, Uttar Pradesh",
+    "phone": "+911204389100",
+    "email": "domesticsales@paharpur3p.com",
+    "contactSource": "https://paharpur3p.com/contact-us",
+    "reviewedOn": "2026-12-03"
+  },
+  {
+    "id": "qoot",
+    "name": "Qoot Food Limited",
+    "sector": "manufacturing",
+    "location": "Alwar, Rajasthan",
+    "summary": {
+      "en": "Contract and private-label manufacturing of bakery cookies and snacks.",
+      "hi": "बेकरी कुकीज़ और स्नैक्स का अनुबंध व प्राइवेट लेबल निर्माण।"
+    },
+    "sourceUrl": "https://www.qoot.food/contract-manufacturing/",
+    "contactUrl": "https://www.qoot.food/contact/",
+    "type": "manufacturer",
+    "keywords": [
+      "cookies",
+      "biscuits",
+      "bakery",
+      "snacks",
+      "private label",
+      "contract manufacturing",
+      "कुकी",
+      "बिस्कुट",
+      "स्नैक्स",
+      "राजस्थान"
+    ],
+    "questions": {
+      "en": "Confirm recipe ownership, pilot run, packaging options and minimum batch size.",
+      "hi": "रेसिपी अधिकार, पायलट बैच, पैक और न्यूनतम मात्रा पूछें।"
+    },
+    "address": "F-124-125, Agro Food Park, Matsya Industrial Area, Alwar 301030, Rajasthan",
+    "email": "smile@qootfood.in",
+    "contactSource": "https://www.qoot.food/contract-manufacturing/",
+    "additionalSectors": [
+      "private-label"
+    ],
+    "reviewedOn": "2026-12-03"
+  },
+  {
+    "id": "crn-foods",
+    "name": "CRN Foods",
+    "sector": "private-label",
+    "location": "India",
+    "summary": {
+      "en": "Private-label and contract manufacturing for snacks, sweets, chips and ready-to-eat products.",
+      "hi": "स्नैक्स, मिठाई, चिप्स और रेडी-टू-ईट उत्पादों का प्राइवेट लेबल निर्माण।"
+    },
+    "sourceUrl": "https://www.crnfoods.com/",
+    "contactUrl": "https://www.crnfoods.com/customer-support",
+    "type": "manufacturer",
+    "keywords": [
+      "snacks",
+      "chips",
+      "sweets",
+      "ready to eat",
+      "private label",
+      "contract",
+      "चिप्स",
+      "मिठाई",
+      "स्नैक्स"
+    ],
+    "questions": {
+      "en": "Ask about production formats, allergen controls, sample approval and order terms.",
+      "hi": "उत्पादन प्रकार, एलर्जी नियंत्रण, नमूना और ऑर्डर शर्तें पूछें।"
+    },
+    "email": "hello@crnfoods.com",
+    "contactSource": "https://www.crnfoods.com/",
+    "additionalSectors": [
+      "manufacturing"
+    ],
+    "reviewedOn": "2026-12-03"
+  },
+  {
+    "id": "arjava",
+    "name": "Arjava Nutrition Private Limited",
+    "sector": "private-label",
+    "location": "Noida, Uttar Pradesh",
+    "summary": {
+      "en": "Private-label food manufacturing including nut butters, muesli and protein snacks.",
+      "hi": "नट बटर, म्यूसली और प्रोटीन स्नैक्स सहित प्राइवेट लेबल खाद्य निर्माण।"
+    },
+    "sourceUrl": "https://9grams.in/pages/about-arjava-nutrition",
+    "secondaryUrl": "https://www.indiamart.com/arjavanutrition/profile.html",
+    "type": "manufacturer",
+    "keywords": [
+      "peanut butter",
+      "protein bar",
+      "millet muesli",
+      "nutrition",
+      "private label",
+      "noida",
+      "नोएडा",
+      "मूंगफली",
+      "प्रोटीन"
+    ],
+    "questions": {
+      "en": "Confirm the actual manufacturing site, ingredient specifications, allergen controls and batch quantities.",
+      "hi": "निर्माण स्थल, सामग्री विनिर्देश, एलर्जी नियंत्रण और बैच मात्रा जाँचें।"
+    },
+    "additionalSectors": [
+      "manufacturing"
+    ],
+    "reviewedOn": "2026-12-03"
+  },
+  {
+    "id": "vimta",
+    "name": "Vimta Labs",
+    "sector": "laboratory",
+    "location": "Hyderabad, Telangana; regional offices in India",
+    "summary": {
+      "en": "Food analytical testing services; confirm individual laboratory location and test scope.",
+      "hi": "खाद्य विश्लेषण परीक्षण; संबंधित प्रयोगशाला और परीक्षण दायरा जाँचें।"
+    },
+    "sourceUrl": "https://vimta.com/industries/food/food-testing/",
+    "contactUrl": "https://vimta.com/contact-us/",
+    "type": "laboratory",
+    "keywords": [
+      "food testing",
+      "laboratory",
+      "water",
+      "beverages",
+      "analytical testing",
+      "noida",
+      "delhi ncr",
+      "परीक्षण",
+      "प्रयोगशाला"
+    ],
+    "questions": {
+      "en": "Confirm current recognition, method, sample requirements and turnaround for the chosen laboratory.",
+      "hi": "चुनी प्रयोगशाला की वर्तमान मान्यता, विधि, नमूना और समय जाँचें।"
+    },
+    "reviewedOn": "2026-12-03"
+  },
+  {
+    "id": "allfresh",
+    "name": "AllFresh",
+    "sector": "farm",
+    "location": "India",
+    "summary": {
+      "en": "Fresh fruit sourcing and supply, including apples and citrus.",
+      "hi": "सेब और खट्टे फलों सहित ताज़े फलों की सोर्सिंग और आपूर्ति।"
+    },
+    "sourceUrl": "https://allfreshsupply.com/",
+    "type": "wholesaler",
+    "keywords": [
+      "apples",
+      "citrus",
+      "fruit",
+      "fresh produce",
+      "farm",
+      "सेब",
+      "फल",
+      "कृषि"
+    ],
+    "questions": {
+      "en": "Confirm fruit variety, grade, season, collection location and current delivery options.",
+      "hi": "फल किस्म, ग्रेड, मौसम, संग्रह स्थान और वर्तमान डिलीवरी विकल्प पूछें।"
+    },
+    "reviewedOn": "2026-12-03"
+  },
+  {
+    "id": "hyperpure",
+    "name": "Hyperpure",
+    "sector": "retail",
+    "location": "India",
+    "summary": {
+      "en": "B2B food supplies for restaurants and other food-service businesses.",
+      "hi": "रेस्तरां और खाद्य सेवा व्यवसायों के लिए थोक खाद्य आपूर्ति।"
+    },
+    "sourceUrl": "https://www.eternal.com/our-businesses/hyperpure/",
+    "contactUrl": "https://www.hyperpure.com/",
+    "type": "platform",
+    "keywords": [
+      "wholesale",
+      "restaurant",
+      "horeca",
+      "vegetables",
+      "food service",
+      "grocery",
+      "थोक",
+      "रेस्तरां",
+      "सब्जी"
+    ],
+    "questions": {
+      "en": "Check delivery coverage, business registration requirements and current products in your city.",
+      "hi": "शहर में डिलीवरी क्षेत्र, व्यवसाय पंजीकरण और वर्तमान उत्पाद जाँचें।"
+    },
+    "reviewedOn": "2026-12-03"
   }
 ];
