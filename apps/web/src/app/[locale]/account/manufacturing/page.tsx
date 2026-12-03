@@ -1,3 +1,4 @@
+import {PrivateLabelStudio,type LabelDraft,type LabelReview} from "../../../../components/private-label-studio";
 import {ManufacturingExecution,type Agreement,type Schedule,type InputLot} from "../../../../components/manufacturing-execution";
 import {ManufacturingBom,type BomVersion} from "../../../../components/manufacturing-bom";
 import {randomUUID} from "node:crypto";
@@ -30,6 +31,7 @@ export default async function Manufacturing({params,searchParams}:{params:Promis
  const buyerOwner=Boolean(p&&roles.get(p.buyer_id)==="owner"&&!roles.has(p.manufacturer_id)),makerEditor=Boolean(p&&["owner","manager"].includes(roles.get(p.manufacturer_id)??"")&&!roles.has(p.buyer_id));
  const [bom,materials]=p&&makerEditor&&p.status==="selected"?await Promise.all([client.from("manufacturing_bom_versions").select("revision,expected_output_kg,input_kg,planned_material_cost,materials,note").eq("project_id",p.id).order("revision",{ascending:false}).limit(20),client.from("ingredient_listings").select("id,name").eq("organisation_id",p.manufacturer_id).order("name").limit(1000)]):[null,null];
  const [agreement,schedule]=p&&p.status==="selected"?await Promise.all([client.from("manufacturing_agreements").select("revision,reference,terms,buyer_confirmed_at,maker_confirmed_at").eq("project_id",p.id).maybeSingle(),makerEditor?client.from("manufacturing_schedules").select("bom_revision,output_listing,planned_date,output_lot_id,actual_output_kg,actual_batch,completed_at").eq("project_id",p.id).maybeSingle():null]):[null,null];
+ const [labels,labelReviews]=p?.kind==="private_label"?await Promise.all([client.from("private_label_drafts").select("revision,brand,product_name,net_weight_g,pack_material,ingredients,allergen_note,nutrition_note,label_note").eq("project_id",p.id).order("revision",{ascending:false}).limit(30),client.from("private_label_draft_reviews").select("revision,decision,note").eq("project_id",p.id).order("revision",{ascending:false}).limit(30)]):[null,null];
  const failed=Boolean(members.error||directory.error||projects.error||detail?.error||quotes?.error);
  const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  const inputLots=schedule?.data&&!schedule.data.output_lot_id&&materials?.data?.length?await client.from("ingredient_stock_lots").select("id,listing_id,batch_reference,quantity_kg,best_before").in("listing_id",materials.data.map(item=>item.id)).eq("status","available").gte("best_before",today).order("best_before").limit(100):null;
@@ -65,5 +67,6 @@ export default async function Manufacturing({params,searchParams}:{params:Promis
  </section>}
  {p&&makerEditor&&p.status==="selected"&&<ManufacturingBom locale={locale} project={p.id} quantity={p.quantity_kg} versions={(bom?.data??[]) as BomVersion[]} materials={materials?.data??[]} failed={Boolean(bom?.error||materials?.error)}/>}
  {p&&p.status==="selected"&&<ManufacturingExecution locale={locale} project={p.id} product={p.product} quantity={p.quantity_kg} today={today} needed={p.needed_by} buyerOwner={buyerOwner} makerOwner={makerEditor&&roles.get(p.manufacturer_id)==="owner"} makerEditor={makerEditor} agreement={(agreement?.data??null) as Agreement|null} schedule={(schedule?.data??null) as Schedule|null} bomRevision={bom?.data?.[0]?.revision} listings={materials?.data??[]} lots={(inputLots?.data??[]) as InputLot[]} failed={Boolean(agreement?.error||schedule?.error||bom?.error||materials?.error||inputLots?.error)}/>}
+ {p?.kind==="private_label"&&<PrivateLabelStudio locale={locale} project={p.id} product={p.product} drafts={(labels?.data??[]) as LabelDraft[]} reviews={(labelReviews?.data??[]) as LabelReview[]} buyerEditor={p.status!=="closed"&&["owner","manager"].includes(roles.get(p.buyer_id)??"")&&!roles.has(p.manufacturer_id)} makerEditor={p.status!=="closed"&&makerEditor} failed={Boolean(labels?.error||labelReviews?.error)}/>}
  </main>;
 }

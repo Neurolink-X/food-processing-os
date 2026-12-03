@@ -106,6 +106,22 @@ select set_config('request.jwt.claim.sub','d9060000-0000-4000-8000-000000000004'
 do $$ begin
  if exists(select 1 from public.ingredient_invoice_records where order_id=current_setting('test.invoice_order')::uuid) then raise exception 'Invoice leaked to unrelated tenant'; end if;
 end $$;
+select set_config('request.jwt.claim.sub','d9060000-0000-4000-8000-000000000001',true);
+select public.save_private_label_draft(current_setting('test.project')::uuid,0,'Fixture Brand','Fixture finished',250,'Synthetic pouch','Synthetic ingredients','Unknown pending review','Unknown pending lab test','Synthetic draft only');
+select public.save_private_label_draft(current_setting('test.project')::uuid,0,'Fixture Brand','Fixture finished',250,'Synthetic pouch','Synthetic ingredients','Unknown pending review','Unknown pending lab test','Synthetic draft only');
+select set_config('request.jwt.claim.sub','d9060000-0000-4000-8000-000000000002',true);
+select public.review_private_label_draft(current_setting('test.project')::uuid,1,'changes_requested','Synthetic feedback');
+select public.review_private_label_draft(current_setting('test.project')::uuid,1,'changes_requested','Synthetic feedback');
+select set_config('request.jwt.claim.sub','d9060000-0000-4000-8000-000000000001',true);
+select public.save_private_label_draft(current_setting('test.project')::uuid,1,'Fixture Brand','Fixture finished',500,'Synthetic pouch','Synthetic ingredients','Unknown pending review','Unknown pending lab test','Synthetic revised draft');
+do $$ begin
+ if (select count(*) from public.private_label_drafts where project_id=current_setting('test.project')::uuid)<>2 or (select count(*) from public.private_label_draft_reviews where project_id=current_setting('test.project')::uuid)<>1 then raise exception 'Draft replay or review history incorrect';end if;
+end $$;
+select set_config('request.jwt.claim.sub','d9060000-0000-4000-8000-000000000004',true);
+do $$ begin
+ if exists(select 1 from public.private_label_drafts where project_id=current_setting('test.project')::uuid) or exists(select 1 from public.private_label_draft_reviews where project_id=current_setting('test.project')::uuid) then raise exception 'Private label leaked';end if;
+end $$;
+
 reset role;
 select 'manufacturing, mode and invoice assertions passed' as result;
 rollback;

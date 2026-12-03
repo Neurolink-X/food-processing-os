@@ -92,3 +92,6 @@ Added localized selected-quote, manually matched, reported and remaining balance
 
 ### Phase 4 private research and innovation (PR 4, requirements 23–25)
 Integrated previously applied research migration, source evidence, observation date/geography/period, methodology/limitations, tenant-private experimental concepts and append-only revisions, bilingual workspace and account navigation. Hosted rollback regression passed. Evidence is manually recorded, not independently validated. Automated source ingestion, AI retrieval, lab/nutrition validation and authenticated E2E remain pending.
+
+### PR 4 Phase 2 private-label packaging drafts (14,19)
+Project-linked bilingual brand/weight/material/ingredient/allergen/nutrition/label content drafts with text preview, immutable revisions, independent manufacturer feedback and participant RLS. This does not certify legal labels, print artwork, trademarks, nutritional claims or production release. Hosted rollback manufacturing and label regression passed. Fixed export settlement JSX lint crash without changing cent arithmetic. Latest CI remains to be checked.
