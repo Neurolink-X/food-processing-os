@@ -5,9 +5,13 @@ select ('c16f003e-70ea-4cad-ab67-27413a34211' || n)::uuid,
   'authenticated','authenticated','po-test-' || n || '@example.invalid', now()
 from generate_series(1,5) as n;
 insert into food_identity.business_reviewers values ('c16f003e-70ea-4cad-ab67-27413a342114');
+insert into food_identity.platform_admins values ('c16f003e-70ea-4cad-ab67-27413a342114');
 
 set local role authenticated;
-do $$
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342114',true);
+select set_config('settlement.fee',gen_random_uuid()::text,true);
+select public.record_platform_fee(current_setting('settlement.fee')::uuid,'commission','case_fixture',current_date,10,'Synthetic commission terms');
+do $
 declare
   supplier_number integer;
   org_id uuid;
@@ -67,6 +71,8 @@ select public.finish_ingredient_request(current_setting('stock.request1')::uuid,
 select public.finish_ingredient_request(current_setting('stock.request2')::uuid,1);
 select set_config('stock.order1',(select id::text from public.ingredient_purchase_orders where rfq_id=current_setting('stock.request1')::uuid),true);
 select set_config('stock.order2',(select id::text from public.ingredient_purchase_orders where rfq_id=current_setting('stock.request2')::uuid),true);
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342114',true);
+select public.assign_order_commission(current_setting('stock.order1')::uuid,current_setting('settlement.fee')::uuid,'Synthetic commission agreement');
 
 select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342112',true);
 do $$
@@ -77,6 +83,7 @@ begin
   exception when object_not_in_prerequisite_state then null;
   end;
 end $$;
+select public.accept_order_commission(current_setting('stock.order1')::uuid);
 select public.release_ingredient_lot(current_setting('stock.first')::uuid,'SYNTHETIC-QA','Synthetic review');
 select public.release_ingredient_lot(current_setting('stock.second')::uuid,'SYNTHETIC-QA','Synthetic review');
 select set_config('stock.key',gen_random_uuid()::text,true);
@@ -232,6 +239,24 @@ begin
 end $$;
 select public.advance_ingredient_order_case(current_setting('cases.first')::uuid,'refund_confirmed',80,null,'Bank ledger confirmed');
 select public.advance_ingredient_order_case(current_setting('cases.second')::uuid,'refund_disputed',null,null,'Bank credit not found');
+do $$begin
+ begin perform public.record_dispute_review(current_setting('cases.second')::uuid,gen_random_uuid(),'investigating','Unauthorized review');raise exception 'Buyer reviewed own dispute';exception when insufficient_privilege then null;end;
+end$$;
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342114',true);
+select set_config('dispute.event',gen_random_uuid()::text,true);
+do $$begin
+ if not exists(select 1 from jsonb_array_elements(public.dispute_review_queue(1)) x where x->>'id'=current_setting('cases.second')) then raise exception 'Dispute queue missing case';end if;
+ begin perform public.record_commission_settlement(current_setting('stock.order1')::uuid,10.99,'COMM-0001','Wrong credit');raise exception 'Commission mismatch accepted';exception when invalid_parameter_value then null;end;
+end$$;
+select public.record_commission_settlement(current_setting('stock.order1')::uuid,11,'COMM-0001','Synthetic exact commission receipt');
+select public.record_commission_settlement(current_setting('stock.order1')::uuid,11,'COMM-0001','Synthetic exact commission receipt');
+select public.record_dispute_review(current_setting('cases.second')::uuid,current_setting('dispute.event')::uuid,'investigating','Synthetic independent review');
+select public.record_dispute_review(current_setting('cases.second')::uuid,current_setting('dispute.event')::uuid,'investigating','Synthetic independent review');
+select set_config('request.jwt.claim.sub','c16f003e-70ea-4cad-ab67-27413a342111',true);
+do $$begin
+ if (select count(*) from public.ingredient_case_review_events where case_id=current_setting('cases.second')::uuid)<>1 then raise exception 'Dispute review missing or duplicate';end if;
+ if (select status from public.ingredient_order_cases where id=current_setting('cases.second')::uuid)<>'refund_disputed' then raise exception 'Review changed financial status';end if;
+end$$;
 do $$
 begin
   if (select sum(refund_amount_inr) from public.ingredient_order_cases where order_id=current_setting('stock.order1')::uuid
@@ -250,6 +275,7 @@ begin
 end $$;
 select public.advance_ingredient_order_case(current_setting('cases.third')::uuid,'resolved',null,null,'Replacement arranged outside refund');
 do $$begin
+ if not exists(select 1 from public.ingredient_commission_settlements where order_id=current_setting('stock.order1')::uuid and amount_inr=11) then raise exception 'Commission receipt missing';end if;
  if (public.organisation_finance_statement(current_setting('po.supplier2')::uuid,1)->'totals'->>'unpaid_sales')::numeric<>135 then raise exception 'Supplier receivables wrong';end if;
  if (public.organisation_finance_statement(current_setting('po.supplier2')::uuid,1)->'totals'->>'refund_payable')::numeric<>55 then raise exception 'Refund payable wrong';end if;
  begin perform public.record_credit_note(current_setting('cases.first')::uuid,'CREDIT-01',current_date,'Synthetic document');raise exception 'Credit note without invoice';exception when object_not_in_prerequisite_state then null;end;
@@ -271,6 +297,7 @@ do $$
 begin
   if exists (select 1 from public.ingredient_order_cases where order_id=current_setting('stock.order1')::uuid) then
     raise exception 'Order case leaked outside its two organisations'; end if;
+  if exists(select 1 from public.ingredient_case_review_events where id=current_setting('dispute.event')::uuid) or exists(select 1 from public.ingredient_commission_settlements where order_id=current_setting('stock.order1')::uuid) then raise exception 'Review or settlement leaked';end if;
   if exists(select 1 from public.ingredient_credit_notes where case_id=current_setting('cases.first')::uuid) then raise exception 'Credit note leaked';end if;
   begin perform public.organisation_finance_statement(current_setting('po.buyer')::uuid,1);raise exception 'Outsider saw finance statement';exception when insufficient_privilege then null;end;
 end $$;

@@ -13,7 +13,7 @@ India-first, bilingual food-industry operating system for commercial ingredient 
 | Quality and services | Laboratory/packaging requests, sample intake, measured results, CAPA and independent verification |
 | Agriculture and trade | Harvest and sourcing enquiries, collection, warehouse receipts, export records and reviewed evidence |
 | Finance | Manual UPI/bank reconciliation, external invoices, commission terms, subscription periods, credit-note evidence and order commitments |
-| Administration | Platform modes, verified account/organisation directory, scoped capabilities, independent reviewers and audit records |
+| Administration | Platform modes, verified account/organisation directory, scoped capabilities, independent reviewers, dispute review and audit records |
 | Experience | English/Hindi, responsive navigation, PWA manifest/install flow, offline fallback, lightweight local illustrations and operational notification inbox |
 
 These are implemented scopes, not claims of complete production acceptance. B2C/D2C/machinery direct commerce, variant-specific stock, automatic commercial price locking, partial funding, full accounting, granular administrative mutation workflows, automated research/RAG, offline catalogue/drafts, QR scanning and external notification delivery need additional work. Track precise gaps in [master priority audit](docs/master-prompt-priority-audit.md) and [delivery status](docs/delivery-status.md).
@@ -81,6 +81,7 @@ Replace `en` with `hi` for Hindi and use actual organisation/project identifiers
 | /en/account/finance/:organisationId | Reconciliation and credit-note evidence |
 | /en/account/billing | Fee, subscription and commission settlement records |
 | /en/account/control | Scoped administration |
+| /en/account/disputes | Independent administrative dispute review |
 | /en/account/notifications | Owner activity inbox |
 | /api/health | Application liveness |
 
