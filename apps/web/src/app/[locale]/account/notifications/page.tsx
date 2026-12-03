@@ -1,0 +1,29 @@
+import Link from "next/link";
+import {notFound,redirect} from "next/navigation";
+import {isLocale} from "../../../../locales/messages";
+import {identityClient} from "../../../../server/modules/identity/client";
+import {updateNotification} from "../../../../server/modules/identity/notification-actions";
+import {SubmitButton} from "../../../../components/submit-button";
+export const dynamic="force-dynamic";
+type Item={id:string;organisation:string;event_type:string;category:string;occurred_at:string;read_at:string|null};
+type Inbox={items:Item[];preferences:Record<string,boolean>};
+export default async function Notifications({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{category?:string;unread?:string;page?:string;status?:string}>}){
+ const {locale}=await params;if(!isLocale(locale))notFound();
+ const root="/"+locale,t=(en:string,hi:string)=>locale==="hi"?hi:en;
+ const client=await identityClient(),session=await client?.auth.getUser();if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
+ const q=await searchParams,labels:Record<string,string>={all:t("All","सभी"),commerce:t("Commerce","व्यापार"),manufacturing:t("Manufacturing","उत्पादन"),quality:t("Quality","गुणवत्ता"),finance:t("Finance","वित्त"),team:t("Team","टीम")};
+ const category=typeof q.category==="string"&&Object.hasOwn(labels,q.category)?q.category:"all",unread=q.unread==="yes",n=Number(q.page??1),page=Number.isInteger(n)&&n>=1&&n<=1000?n:1;
+ const result=await client.rpc("notification_inbox",{selected_category:category,unread_only:unread,page_number:page}),inbox=result.data as Inbox|null;
+ const action=updateNotification.bind(null,locale),wait=t("Saving…","सहेज रहे हैं…"),date=new Intl.DateTimeFormat(locale==="hi"?"hi-IN":"en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"});
+ const href=(c:string,u:boolean,p:number)=>root+"/account/notifications?"+new URLSearchParams({category:c,unread:u?"yes":"no",page:String(p)}).toString();
+ const hidden=<><input type="hidden" name="filter" value={category}/><input type="hidden" name="unread" value={unread?"yes":"no"}/></>;
+ const eventLabels:Record<string,[string,string]>={"organisation.created":["Organisation created","संगठन बनाया गया"],"ingredient.part_dispatched":["Shipment dispatched","शिपमेंट भेजा गया"],"ingredient.part_received":["Shipment received","शिपमेंट प्राप्त"],"ingredient.backorder_proposed":["Backorder proposed","बैकऑर्डर प्रस्ताव"],"laboratory.result_recorded":["Laboratory result recorded","प्रयोगशाला परिणाम दर्ज"],"manufacturing.capacity_assigned":["Machine capacity assigned","मशीन क्षमता आवंटित"],"procurement.automatic_rfq_created":["Recurring RFQ created","नियमित RFQ बनाया गया"]};
+ return <main className="mx-auto grid max-w-4xl gap-5 px-4 py-8 sm:px-6"><Link href={root+"/account"} className="underline">{t("Account","खाता")}</Link><h1 className="text-3xl font-semibold">{t("Notification centre","सूचना केंद्र")}</h1>
+ <p>{t("Organisation owner activity from actual operational records. Read status and category preferences are private to your account. No email or push delivery yet.","संगठन मालिक के वास्तविक गतिविधि रिकॉर्ड। पढ़ने की स्थिति और श्रेणी प्राथमिकताएँ निजी हैं। ईमेल या पुश अभी उपलब्ध नहीं।")}</p>
+ {q.status==="error"||result.error||!inbox?<p role="alert">{t("Notification request failed.","सूचना अनुरोध विफल।")}</p>:null}
+ <nav className="flex flex-wrap gap-2" aria-label={t("Notification categories","सूचना श्रेणियाँ")}>{Object.entries(labels).map(([key,label])=><Link key={key} className="language-link" aria-current={key===category?"page":undefined} href={href(key,unread,1)}>{label}</Link>)}<Link className="language-link" href={href(category,!unread,1)}>{unread?t("Show all","सभी दिखाएँ"):t("Unread only","केवल अपठित")}</Link></nav>
+ {inbox&&!result.error&&<><section className="grid gap-3" aria-label={t("Activity inbox","गतिविधि इनबॉक्स")}>{inbox.items.length===0&&<p>{t("No matching notifications.","कोई मेल खाती सूचना नहीं।")}</p>}{inbox.items.slice(0,25).map(item=><article key={item.id} className="grid gap-2 rounded-xl border border-[var(--border)] p-3"><p className="font-semibold">{eventLabels[item.event_type]?.[locale==="hi"?1:0]??item.event_type.replaceAll("."," · ").replaceAll("_"," ")}</p><p className="text-sm">{item.organisation} · {labels[item.category]} · {date.format(new Date(item.occurred_at))}</p>{item.read_at?<p className="text-sm">{t("Read","पढ़ा गया")}</p>:<form action={action.bind(null,"read")}>{hidden}<input type="hidden" name="id" value={item.id}/><SubmitButton label={t("Mark as read","पढ़ा गया चिह्नित करें")} waiting={wait}/></form>}</article>)}</section>
+ <nav className="flex gap-2" aria-label={t("Notification pages","सूचना पृष्ठ")}>{page>1&&<Link className="language-link" href={href(category,unread,page-1)}>{t("Previous","पिछला")}</Link>}{page<1000&&inbox.items.length>25&&<Link className="language-link" href={href(category,unread,page+1)}>{t("Next","अगला")}</Link>}</nav>
+ <section className="grid gap-3 border-t border-[var(--border)] pt-4"><h2 className="text-xl font-semibold">{t("Category preferences","श्रेणी प्राथमिकताएँ")}</h2><p className="text-sm">{t("These affect only this inbox, not mandatory quality or recall notices in their workspaces.","ये केवल इनबॉक्स को प्रभावित करती हैं, अनिवार्य रिकॉल सूचनाओं को नहीं।")}</p>{Object.entries(inbox.preferences).map(([key,enabled])=><form key={key} className="flex flex-wrap items-center justify-between gap-2" action={action.bind(null,"preference")}>{hidden}<input type="hidden" name="category" value={key}/><input type="hidden" name="enabled" value={enabled?"no":"yes"}/><span>{labels[key]} · {enabled?t("On","चालू"):t("Off","बंद")}</span><SubmitButton label={enabled?t("Mute category","श्रेणी म्यूट करें"):t("Enable category","श्रेणी चालू करें")} waiting={wait}/></form>)}</section></>}
+ </main>;
+}

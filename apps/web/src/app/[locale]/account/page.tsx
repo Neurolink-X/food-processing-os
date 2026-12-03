@@ -72,6 +72,7 @@ export default async function AccountPage({
     <main className="mx-auto max-w-3xl px-6 py-12">
       <h1 className="text-3xl font-semibold">{copy.account}</h1>
       <p className="mt-2 break-all">{data.user.email}</p>
+      <Link className="mt-4 block w-fit language-link" href={`${root}/account/notifications`}>{locale==="hi"?"सूचना केंद्र":"Notification centre"}</Link>
       {exportReviewAccess.data&&<Link className="mt-4 block w-fit underline" href={`${root}/account/export-review`}>{settlementCopy[locale].reviewTitle}</Link>}
       {!controlAccess.error&&controlAccess.data&&Object.values(controlAccess.data).some(v=>v===true)&&<Link className="mt-4 block w-fit underline" href={`${root}/account/control`}>{locale==="hi"?"प्रशासन केंद्र":"Administration centre"}</Link>}
       {modeAccess.data&&<Link className="mt-4 block w-fit underline" href={`${root}/account/platform`}>{modeCopy[locale].title}</Link>}

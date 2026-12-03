@@ -100,3 +100,9 @@ button:not(:disabled),summary {cursor:pointer;}
 }
 @media(max-width:359px) {.site-header-row{gap:.5rem}.site-brand{font-size:.875rem}.site-account,.site-menu-button{padding:.4rem .5rem;font-size:.875rem}.brand-mark{display:none}}
 @media(pointer:coarse) {.account-input{font-size:16px}}
+
+.home-intro{border:1px solid var(--border);border-radius:1.25rem;padding:clamp(1rem,4vw,2.5rem);background:var(--selected)}
+.home-primary{background:#214d32;color:white;border-color:#214d32;font-weight:650}
+.home-sector-card{border:1px solid var(--border);border-radius:1rem;overflow:hidden;display:block;min-width:0;text-decoration:none}
+.home-sector-card:hover,.home-sector-card:focus-visible{background:var(--selected)}
+.home-sector-card img{aspect-ratio:16/9;display:block;object-fit:contain}
