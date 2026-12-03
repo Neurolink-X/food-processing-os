@@ -30,7 +30,7 @@ export default async function Ingredients({params,searchParams}:{params:Promise<
  const facets=facetResult?.data as Facets|null,attributes=(facets?.attributes??[]).filter(a=>a.category_id===category);
  const listings:Listing[]=result?.data??[],hasNext=listings.length>20&&page<1000;
  const number=new Intl.NumberFormat(locale==="hi"?"hi-IN":"en-IN"),currency=new Intl.NumberFormat(locale==="hi"?"hi-IN":"en-IN",{style:"currency",currency:"INR"});
- return <main className="site-shell public-page"><DirectoryMasthead locale={locale} title={copy.ingredients} description={copy.intro} eyebrow={locale==="hi"?"सामग्री सोर्सिंग":"Ingredient sourcing"} visual="sourcing"/>
+ return <main className="site-shell public-page"><DirectoryMasthead locale={locale} title={copy.ingredients} description={copy.intro} eyebrow={locale==="hi"?"सामग्री सोर्सिंग":"Ingredient sourcing"} visual="sourcing" quoteKind="ingredients"/>
  <div className="ingredient-layout"><form method="get" className="ingredient-filters"><h2>{t("Refine your search","खोज को बेहतर बनाएँ")}</h2><div className="ingredient-filter-fields">
  {master&&<input type="hidden" name="master" value={master}/>}
  <label className="grid gap-1">{procurement.search}<input className="account-input" type="search" name="q" maxLength={120} defaultValue={q} placeholder={t("Ingredient, synonym or Hindi name","सामग्री, वैकल्पिक या हिंदी नाम")}/></label>
