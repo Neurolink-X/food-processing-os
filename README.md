@@ -144,3 +144,6 @@ Key runbooks: [procurement](docs/operations/ingredient-procurement.md), [split f
 Use focused branches and reviewable pull requests. Preserve existing workflows; validate input on server and database, test permission denial, idempotency, exact monetary arithmetic, concurrency and responsive states. CI success on the exact commit is necessary but insufficient for release: hosted migration, authenticated end-to-end evidence, external compliance, monitored operation and rollback planning are mandatory. Do not mark an unfinished or unverified module as complete. Report real blockers and avoid artificial supplier data or credentials.
 
 Unpaid direct orders can be cancelled before any active payment report, invoice or shipment; stock is released atomically, further payment/dispatch is blocked, and outstanding finance excludes cancelled orders. No scheduled expiry or automated refund is performed. Historical issued-order analytics remain gross commitments.
+
+## 2026–2035 transformation
+See [reference benchmark and major-route audit](docs/transformation-2026-2035.md). Run `node scripts/route-inventory.mjs` from the repository root to enumerate the checkout and static data-access hints. Full manual route review and production acceptance remain separate release gates.
