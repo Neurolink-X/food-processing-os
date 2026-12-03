@@ -8,7 +8,7 @@ import { catalogCopy } from "../../locales/catalog";
 import type { Metadata, Viewport } from "next";
 import { MobileExperience } from "../../components/mobile-experience";
 import { siteOrigin } from "../../lib/site-origin";
-export const viewport: Viewport = { themeColor: "#174A35" };
+export const viewport: Viewport = { themeColor: "#103d30" };
 import {SiteNavigation} from "../../components/site-navigation";
 import { notFound } from "next/navigation";
 import { identityCopy } from "../../locales/identity";
