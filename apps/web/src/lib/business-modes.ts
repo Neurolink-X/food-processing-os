@@ -8,3 +8,8 @@ export function isModeState(value:unknown):value is ModeState{
  if(!value||typeof value!=="object")return false;
  const row=value as ModeState;return isMode(row.mode)&&Number.isInteger(row.revision)&&row.revision>0&&Array.isArray(row.capabilities)&&row.capabilities.every(v=>typeof v==="string");
 }
+
+/** Public navigation only. Never use this fallback for permissions or live data access. */
+export function publicDisplayCapabilities(mode:ModeState|null):readonly string[]{
+ return mode?.capabilities??defaultMode.capabilities;
+}
