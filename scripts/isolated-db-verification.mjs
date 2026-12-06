@@ -22,6 +22,26 @@ function run(command,args,sql,db=source){
 }
 const psql=(sql,db=source)=>run("psql",["-X","-qAt","-v","ON_ERROR_STOP=1","-v","VERBOSITY=verbose"],sql,db);
 function passed(result,label){if(result.code!==0)throw new Error(label+" failed: "+result.stderr.slice(-1200));return result.stdout.trim();}
+
+ // Verify actual public RPC names against the migrated disposable database across
+ // pages, components and server actions, not just the route entry files.
+ async function sourceFiles(dir){
+  const entries=await readdir(dir,{withFileTypes:true});
+  return (await Promise.all(entries.map(e=>e.isDirectory()?sourceFiles(join(dir,e.name)):[join(dir,e.name)]))).flat().filter(p=>/\.[tj]sx?$/.test(p));
+ }
+ const refs=new Map();
+ for(const file of await sourceFiles("apps/web/src")){
+  const body=await readFile(file,"utf8");
+  for(const m of body.matchAll(/\.rpc\(\s*["']([a-z][a-z0-9_]*)["']/g)){
+   if(!refs.has(m[1]))refs.set(m[1],[]);
+   refs.get(m[1]).push(file);
+  }
+ }
+ const actual=new Set(JSON.parse(passed(await psql("select coalesce(json_agg(distinct p.proname),'[]'::json) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and (has_function_privilege('authenticated',p.oid,'EXECUTE') or has_function_privilege('anon',p.oid,'EXECUTE'));"),"public RPC inventory")));
+ const missing=[...refs.keys()].filter(name=>!actual.has(name));
+ assert.deepEqual(missing.map(name=>({name,files:refs.get(name)})),[],"Literal RPC references missing or not executable");
+ console.log("PASS source RPC existence and execution grants ("+refs.size+" unique literal RPC names; signatures and authorization require separate tests)");
+
 const testDir="supabase/tests";
 const files=(await readdir(testDir)).filter(file=>file.endsWith(".sql")).sort();
 for(const file of files){
