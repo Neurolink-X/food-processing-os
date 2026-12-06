@@ -13,10 +13,10 @@ do $$begin
  begin perform public.set_account_restriction('a4600000-0000-4000-8000-000000000003',true,'Unauthorized restriction');raise exception 'Non root restriction accepted';exception when insufficient_privilege then null;end;
 end$$;
 select set_config('request.jwt.claim.sub','a4600000-0000-4000-8000-000000000001',true);
-do $declare account jsonb;begin
+do $registration$declare account jsonb;begin
  account:=public.platform_directory('outsider-control@example.invalid',1)->'accounts'->0;
  if account->>'account_kind' is distinct from 'customer' or account->>'provider' is distinct from 'google' or account->>'display_name' is distinct from 'Fixture customer' or account->>'registered_at' is null or account->>'last_sign_in_at' is null then raise exception 'Registration metadata missing or forged role accepted';end if;
-end$;
+end$registration$;
 select public.rename_organisation_display(current_setting('control.org')::uuid,'Fixture organisation','Updated fixture','Synthetic correction');
 select public.set_account_restriction('a4600000-0000-4000-8000-000000000002',true,'Synthetic restriction');
 select public.set_account_restriction('a4600000-0000-4000-8000-000000000002',true,'Synthetic restriction');
