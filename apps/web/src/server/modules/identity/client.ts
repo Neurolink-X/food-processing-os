@@ -1,8 +1,9 @@
+import {cache} from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { authConfig } from "./config";
 
-export async function identityClient(writable = false) {
+async function createIdentityClient(writable: boolean) {
   const config = authConfig();
   if (!config) return null;
 
@@ -19,3 +20,10 @@ export async function identityClient(writable = false) {
     },
   });
 }
+
+// Only React server-render memoization; never a shared cache of user credentials or permissions.
+const renderClient=cache(()=>createIdentityClient(false));
+export function identityClient(writable=false){return writable?createIdentityClient(true):renderClient();}
+type Client=NonNullable<Awaited<ReturnType<typeof identityClient>>>;
+export const verifiedSession=cache((client:Client)=>client.auth.getUser());
+export const renderPlatformAccess=cache(async(client:Client)=>await client.rpc("platform_access"));

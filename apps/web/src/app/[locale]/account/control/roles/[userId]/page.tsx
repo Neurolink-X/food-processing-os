@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
-import {identityClient} from "../../../../../../server/modules/identity/client";
+import {identityClient,verifiedSession,renderPlatformAccess} from "../../../../../../server/modules/identity/client";
 import {correctWorkspace} from "../../../../../../server/modules/platform/role-correction-actions";
 import {SubmitButton} from "../../../../../../components/submit-button";
 import {isLocale} from "../../../../../../locales/messages";
@@ -11,15 +11,15 @@ type RecordData={email:string;eligible:boolean;memberships:Member[];history:{id:
 export default async function UserRoles({params,searchParams}:{params:Promise<{locale:string;userId:string}>;searchParams:Promise<{status?:string}>}){
  const {locale,userId}=await params;if(!isLocale(locale)||!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(userId))notFound();
  const root="/"+locale+"/account/control",t=(en:string,hi:string)=>locale==="hi"?hi:en;
- const client=await identityClient(),session=await client?.auth.getUser();
+ const client=await identityClient(),session=client?await verifiedSession(client):null;
  if(!client||!session?.data.user?.email_confirmed_at||session.data.user.is_anonymous)redirect("/"+locale+"/auth/login");
- const access=await client.rpc("platform_access");if(access.error||access.data?.root!==true)notFound();
+ const access=await renderPlatformAccess(client);if(access.error||access.data?.root!==true)notFound();
  const result=await client.rpc("admin_user_workspaces",{target_user:userId}),data=result.data as RecordData|null;
  const {status}=await searchParams;const copy=businessCopy[locale];
  const action=correctWorkspace.bind(null,locale,userId);
  function fields(m?:Member){return <><label>{copy.type}<select name="value" className="account-input" defaultValue={m?.business_type??""} required><option value="" disabled>{t("Select business type","व्यवसाय प्रकार चुनें")}</option>{businessTypes.map(k=><option key={k} value={k}>{copy.types[k]}</option>)}</select></label>{!m?.business_type&&<><label>{copy.legalName}<input name="name" className="account-input" defaultValue={m?.name??""} minLength={2} maxLength={120} required/></label><label>{copy.city}<input name="city" className="account-input" minLength={2} maxLength={80} required/></label><label>{copy.region}<input name="region" className="account-input" minLength={2} maxLength={80} required/></label></>}</>}
  function confirm(){return <><label>{t("Reason for correction","सुधार का कारण")}<textarea name="reason" className="account-input" required minLength={5} maxLength={500}/></label><label className="fz-user-confirm"><input type="checkbox" name="confirm" value="yes" required/>{t("I confirm this correction was requested or authorized by the account owner.","मैं पुष्टि करता हूँ कि खाता मालिक ने इस सुधार की अनुमति दी है।")}</label><SubmitButton label={t("Save role correction","भूमिका सुधार सहेजें")} waiting={copy.waiting}/></>}
- return <main className="grid gap-4"><Link className="underline" href={root+"#directory-title"}>{t("Back to users","उपयोगकर्ताओं पर वापस")}</Link><header className="workspace-heading"><h1>{t("Business & team roles","व्यवसाय और टीम भूमिकाएँ")}</h1><p className="break-words">{data?.email}</p><p>{t("Correct business type or existing staff access. Business changes require a fresh review; orders and previous approval records are preserved.","व्यवसाय प्रकार या कर्मचारी अधिकार सुधारें। व्यवसाय बदलाव के लिए नई समीक्षा आवश्यक है।")}</p></header>
+ return <main className="grid gap-4"><Link className="underline" href={root+"?view=users#directory-title"}>{t("Back to users","उपयोगकर्ताओं पर वापस")}</Link><header className="workspace-heading"><h1>{t("Business & team roles","व्यवसाय और टीम भूमिकाएँ")}</h1><p className="break-words">{data?.email}</p><p>{t("Correct business type or existing staff access. Business changes require a fresh review; orders and previous approval records are preserved.","व्यवसाय प्रकार या कर्मचारी अधिकार सुधारें। व्यवसाय बदलाव के लिए नई समीक्षा आवश्यक है।")}</p></header>
  {status==="saved"&&<p role="status">{t("Role saved. The user's next sign-in uses the updated workspace.","भूमिका सहेजी गई। अगला लॉगिन नया कार्यक्षेत्र खोलेगा।")}</p>}{status&&status!=="saved"&&<p role="alert">{t("Correction failed. Refresh and check account eligibility, current role and permissions.","सुधार विफल। खाता और अधिकार जाँचें।")}</p>}
  {result.error||!data?<p role="alert">{t("User roles unavailable. Try again.","भूमिकाएँ उपलब्ध नहीं।")}</p>:!data.eligible?<p>{t("This account is protected, restricted or unverified; role correction is unavailable.","इस खाते में भूमिका सुधार उपलब्ध नहीं है।")}</p>:<>
  {data.memberships.length===0&&<section className="grid gap-3"><h2>{t("Assign a business workspace","व्यवसाय कार्यक्षेत्र दें")}</h2><p>{t("Create a business profile for this verified customer. This does not approve selling or other restricted commercial activities.","सत्यापित ग्राहक के लिए प्रोफ़ाइल बनाएँ। इससे बिक्री स्वीकृत नहीं होती।")}</p><form className="grid gap-3" action={action}><input type="hidden" name="command" value="business_setup"/><input type="hidden" name="revision" value="0"/>{fields()}{confirm()}</form></section>}
