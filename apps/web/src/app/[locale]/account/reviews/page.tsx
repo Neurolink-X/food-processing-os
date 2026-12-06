@@ -4,7 +4,7 @@ import { SubmitButton } from "../../../../components/submit-button";
 import { businessCopy } from "../../../../locales/business";
 import { isLocale } from "../../../../locales/messages";
 import { changeBusiness } from "../../../../server/modules/identity/business-actions";
-import { identityClient } from "../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../server/modules/identity/client";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export default async function ReviewsPage({ params, searchParams }: {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const client = await identityClient();
-  const { data } = (await client?.auth.getUser()) ?? {};
+  const { data } = (client?await verifiedSession(client):undefined) ?? {};
   if (!client || !data?.user?.email_confirmed_at) redirect(`/${locale}/auth/login`);
   if (!(await client.rpc("can_review_business_profiles")).data) notFound();
 

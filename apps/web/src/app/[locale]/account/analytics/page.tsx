@@ -2,12 +2,12 @@ import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../locales/messages";
 import {analyticsCopy} from "../../../../locales/analytics";
-import {identityClient} from "../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../server/modules/identity/client";
 export const dynamic="force-dynamic";
 type Metrics={purchases:{orders:number;quoted_inr:string};sales:{orders:number;quoted_inr:string};checkouts:number;manufacturing_projects:number;domestic_shipment_receipts:number;export_payments:{currency:string;direction:"inbound"|"outbound";records:number;matched_amount:string}[]};
 export default async function Analytics({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{org?:string;from?:string;to?:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();const c=analyticsCopy[locale],root=`/${locale}`;
- const client=await identityClient(),session=await client?.auth.getUser();if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
+ const client=await identityClient(),session=client?await verifiedSession(client):undefined;if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
  const members=await client.from("organisation_memberships").select("organisation_id,role,organisations(name)").eq("user_id",session.data.user.id).in("role",["owner","manager"]);
  const rows=members.data??[],search=await searchParams,org=rows.find(r=>r.organisation_id===search.org)?.organisation_id??rows[0]?.organisation_id;
  const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());

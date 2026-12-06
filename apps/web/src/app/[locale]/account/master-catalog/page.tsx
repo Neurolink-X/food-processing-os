@@ -4,13 +4,13 @@ import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../locales/messages";
 import {masterCopy} from "../../../../locales/master-catalog";
-import {identityClient} from "../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../server/modules/identity/client";
 import {changeMaster} from "../../../../server/modules/catalog/master-actions";
 import {SubmitButton} from "../../../../components/submit-button";
 export const dynamic="force-dynamic";
 export default async function MasterAdmin({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{status?:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();const c=masterCopy[locale],root=`/${locale}`;
- const client=await identityClient();const session=await client?.auth.getUser();if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
+ const client=await identityClient();const session=client?await verifiedSession(client):undefined;if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
  if(!(await client.rpc("can_review_business_profiles")).data)notFound();
  const [categories,products]=await Promise.all([client.from("ingredient_categories").select("id,name_en,name_hi").order("name_en"),client.from("master_ingredients").select("id,category_id,name_en,name_hi,specification").order("name_en").limit(100)]);
  const {status}=await searchParams;

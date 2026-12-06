@@ -2,13 +2,13 @@ import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../../locales/messages";
 import {auditCopy} from "../../../../../locales/audit";
-import {identityClient} from "../../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../../server/modules/identity/client";
 export const dynamic="force-dynamic";
 const uuid=/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 const isDate=(v:string)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+"T00:00:00Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v};
 export default async function AuditHistory({params,searchParams}:{params:Promise<{locale:string;organisationId:string}>;searchParams:Promise<{event?:string;from?:string;to?:string;page?:string}>}){
  const {locale,organisationId:org}=await params;if(!isLocale(locale)||!uuid.test(org))notFound();const c=auditCopy[locale],root=`/${locale}`;
- const client=await identityClient(),session=await client?.auth.getUser();
+ const client=await identityClient(),session=client?await verifiedSession(client):undefined;
  if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
  const actorId=session.data.user.id;
  const member=await client.from("organisation_memberships").select("role,organisations(name)").eq("organisation_id",org).eq("user_id",session.data.user.id).maybeSingle();

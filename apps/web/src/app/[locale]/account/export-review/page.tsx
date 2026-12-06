@@ -2,14 +2,14 @@ import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../locales/messages";
 import {settlementCopy} from "../../../../locales/export-settlement";
-import {identityClient} from "../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../server/modules/identity/client";
 import {updateExport} from "../../../../server/modules/trade/actions";
 import {SubmitButton} from "../../../../components/submit-button";
 import {ExportReviewStatus,type ExportReview} from "../../../../components/export-settlement";
 export const dynamic="force-dynamic";
 export default async function ExportReviews({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{status?:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();const c=settlementCopy[locale],root=`/${locale}`;
- const client=await identityClient(),session=await client?.auth.getUser();if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
+ const client=await identityClient(),session=client?await verifiedSession(client):undefined;if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
  if(!(await client.rpc("can_review_export_documents")).data)notFound();
  const docs=await client.from("export_document_references").select("id,enquiry_id,document_kind,reference,issuer,issued_on").order("recorded_at",{ascending:false}).limit(100);
  const ids=(docs.data??[]).map(d=>d.id);

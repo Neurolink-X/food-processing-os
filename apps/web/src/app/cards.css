@@ -228,3 +228,8 @@ body:has(.fz-admin-shell) .brand-footer{display:none}
 .site-content .table-scroll :is(th,td){word-break:normal;overflow-wrap:normal;min-width:7rem;vertical-align:top}
 .site-content .table-scroll :is(.break-all,.break-words,.admin-id){word-break:normal;overflow-wrap:anywhere}
 @media(max-width:600px){.fz-user-grid{grid-template-columns:minmax(0,1fr)}.fz-user-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.fz-user-meta>div:last-child{grid-column:1/-1}}
+
+.fz-admin-jumps a[aria-current=page]{background:var(--selected);border-color:var(--accent)}
+.fz-nav-pending{margin-inline-start:auto;flex:none;width:14px;height:14px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:fz-nav-spin .7s linear infinite}
+@keyframes fz-nav-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.fz-nav-pending{animation:none}}

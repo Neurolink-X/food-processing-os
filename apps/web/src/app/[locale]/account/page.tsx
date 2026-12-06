@@ -19,7 +19,7 @@ import { identityCopy } from "../../../locales/identity";
 import { teamCopy } from "../../../locales/team";
 import { isLocale } from "../../../locales/messages";
 import { createOrganisation, endSession } from "../../../server/modules/identity/actions";
-import { identityClient } from "../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../server/modules/identity/client";
 import {safeQuoteReturn} from "../../../lib/quote-return";
 import {accountJourney} from "../../../server/modules/identity/journey";
 import {workspacePaths} from "../../../lib/workspace-roles";
@@ -40,11 +40,11 @@ export default async function AccountPage({
   const root = `/${locale}`;
   const client = await identityClient();
   if (!client) redirect(`${root}/auth/login?status=unavailable`);
-  const { data } = await client.auth.getUser();
+  const { data } = await verifiedSession(client);
   if (!data.user) redirect(`${root}/auth/login`);
   if (!data.user.email_confirmed_at) redirect(`${root}/auth/login?status=unverified`);
 
-  const [membershipResult, invitationResult, reviewAccess, modeAccess, exportReviewAccess, controlAccess] = await Promise.all([
+  const [membershipResult, invitationResult, journey] = await Promise.all([
     client.from("organisation_memberships")
       .select("organisation_id, role, organisations(name)")
       .eq("user_id", data.user.id)
@@ -55,10 +55,7 @@ export default async function AccountPage({
       .is("revoked_at", null)
       .gt("expires_at", new Date().toISOString())
       .order("created_at"),
-    client.rpc("can_review_business_profiles"),
-    client.rpc("can_manage_business_mode"),
-    client.rpc("can_review_export_documents"),
-    client.rpc("platform_access"),
+    accountJourney(client,data.user.id),
   ]);
 
   const { data: memberships, error } = membershipResult;
@@ -70,7 +67,6 @@ export default async function AccountPage({
   const { status,next:requestedNext } = await searchParams;
   const next=safeQuoteReturn(locale,requestedNext);
   const t=(en:string,hi:string)=>locale==="hi"?hi:en;
-  const journey=await accountJourney(client,data.user.id);
   const hasBusiness=journey.business||journey.admin;
   const allowed=new Set(workspacePaths(journey));
   const notices: Record<string, string> = { ...copy.messages, ...team.messages };
@@ -83,12 +79,12 @@ export default async function AccountPage({
       {hasBusiness&&<section className="mt-5"><h2 className="text-xl font-semibold">{locale==="hi"?"व्यवसाय संचालन":"Business operations"}</h2><nav className="workspace-shortcuts" aria-label={locale==="hi"?"व्यवसाय संचालन":"Business operations"}>
       <Link className="workspace-link" href={`${root}/shop`}>{locale==="hi"?"खाद्य दुकान":"Food shop"}</Link>
       {allowed.has("/notifications")&&<Link className="workspace-link" href={`${root}/account/notifications`}>{locale==="hi"?"सूचना केंद्र":"Notification centre"}</Link>}
-      {exportReviewAccess.data&&<Link className="workspace-link" href={`${root}/account/export-review`}>{settlementCopy[locale].reviewTitle}</Link>}
-      {!controlAccess.error&&controlAccess.data&&Object.values(controlAccess.data).some(v=>v===true)&&<Link className="workspace-link" href={`${root}/account/control`}>{locale==="hi"?"प्रशासन केंद्र":"Administration centre"}</Link>}
-      {modeAccess.data&&<Link className="workspace-link" href={`${root}/account/platform`}>{modeCopy[locale].title}</Link>}
-      {reviewAccess.data && <Link className="workspace-link" href={`${root}/account/reviews`}>{businessCopy[locale].review}</Link>}
-      {reviewAccess.data && <Link className="workspace-link" href={`${root}/account/evidence`}>{catalogCopy[locale].reviews}</Link>}
-      {reviewAccess.data && <Link className="workspace-link" href={`${root}/account/master-catalog`}>{masterCopy[locale].admin}</Link>}
+      {journey.access.export_review===true&&<Link className="workspace-link" href={`${root}/account/export-review`}>{settlementCopy[locale].reviewTitle}</Link>}
+      {journey.admin&&<Link className="workspace-link" href={`${root}/account/control`}>{locale==="hi"?"प्रशासन केंद्र":"Administration centre"}</Link>}
+      {journey.access.mode===true&&<Link className="workspace-link" href={`${root}/account/platform`}>{modeCopy[locale].title}</Link>}
+      {journey.access.business_review===true && <Link className="workspace-link" href={`${root}/account/reviews`}>{businessCopy[locale].review}</Link>}
+      {journey.access.business_review===true && <Link className="workspace-link" href={`${root}/account/evidence`}>{catalogCopy[locale].reviews}</Link>}
+      {journey.access.business_review===true && <Link className="workspace-link" href={`${root}/account/master-catalog`}>{masterCopy[locale].admin}</Link>}
       {allowed.has("/rfqs")&&<Link className="workspace-link" href={`${root}/account/rfqs`}>{procurementCopy[locale].requests}</Link>}
       {allowed.has("/sourcing")&&<Link className="workspace-link" href={`${root}/account/sourcing`}>{harvestCopy[locale].workspace}</Link>}
       {allowed.has("/warehouses")&&<Link className="workspace-link" href={`${root}/account/warehouses`}>{warehouseCopy[locale].title}</Link>}

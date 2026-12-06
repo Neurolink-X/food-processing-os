@@ -2,7 +2,7 @@ import {ProcurementSchedules,type Schedule,type ScheduleSource,type Occurrence} 
 import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../../locales/messages";
-import {identityClient} from "../../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../../server/modules/identity/client";
 import {changeProcurement} from "../../../../../server/modules/procurement/control-actions";
 import {SubmitButton} from "../../../../../components/submit-button";
 export const dynamic="force-dynamic";
@@ -12,7 +12,7 @@ export default async function Procurement({params,searchParams}:{params:Promise<
  const {locale,organisationId:org}=await params;
  if(!isLocale(locale))notFound();
  const root="/"+locale+"/account",hi=locale==="hi",t=(en:string,hindi:string)=>hi?hindi:en;
- const client=await identityClient(),session=await client?.auth.getUser();
+ const client=await identityClient(),session=client?await verifiedSession(client):undefined;
  if(!client||!session?.data.user?.email_confirmed_at)redirect("/"+locale+"/auth/login");
  if(!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(org))notFound();
  const membership=await client.from("organisation_memberships").select("role").eq("organisation_id",org).eq("user_id",session.data.user.id).maybeSingle();

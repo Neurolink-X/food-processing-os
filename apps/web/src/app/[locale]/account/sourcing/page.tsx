@@ -11,7 +11,7 @@ import { notFound, redirect } from "next/navigation";
 import { SubmitButton } from "../../../../components/submit-button";
 import { harvestCopy } from "../../../../locales/harvest";
 import { isLocale } from "../../../../locales/messages";
-import { identityClient } from "../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../server/modules/identity/client";
 import { updateHarvest } from "../../../../server/modules/sourcing/actions";
 import { countryCodes } from "../../../../server/modules/sourcing/countries";
 
@@ -30,7 +30,7 @@ export default async function Sourcing({ params, searchParams }: {
   if (!isLocale(locale)) notFound();
   const root = `/${locale}`;
   const client = await identityClient();
-  const session = await client?.auth.getUser();
+  const session = client?await verifiedSession(client):undefined;
   if (!client || !session?.data.user?.email_confirmed_at) {const raw=(await searchParams).offer,offer=typeof raw==="string"&&/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(raw)?raw:"";redirect(root+"/auth/login"+(offer?"?"+new URLSearchParams({next:root+"/account/sourcing?offer="+offer}):""));}
   const { offer, status, collection } = await searchParams;
   const offerId = typeof offer === "string" && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(offer) ? offer : "";
