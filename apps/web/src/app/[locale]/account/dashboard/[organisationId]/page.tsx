@@ -22,7 +22,7 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
   if (!membership.data) notFound();
   const role = membership.data.role;
   const organisation = Array.isArray(membership.data.organisations) ? membership.data.organisations[0] : membership.data.organisations;
-  const profile = await client.from("organisation_business_profiles").select("business_type").eq("organisation_id",org).maybeSingle();
+  const [profile,review]=await Promise.all([client.from("organisation_business_profiles").select("business_type,revision").eq("organisation_id",org).maybeSingle(),client.from("organisation_business_reviews").select("status,revision").eq("organisation_id",org).order("revision",{ascending:false}).limit(1).maybeSingle()]);
   const kind = profile.data?.business_type;
   const privileged = role === "owner" || role === "manager";
   const seller = kind === "supplier" || kind === "manufacturer";
@@ -72,6 +72,7 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
     <Link href={root} className="underline">{t("All organisations","सभी संगठन")}</Link>
     <header className="workspace-heading dashboard-heading mt-3"><p className="journey-kicker">{t("Organisation overview","संगठन अवलोकन")}</p><h1 className="text-3xl font-semibold">{organisation?.name ?? t("Business dashboard","व्यवसाय डैशबोर्ड")}</h1>
     <p className="mt-2">{kind && labels[kind] ? labels[kind] : t("Business type not configured","व्यवसाय प्रकार सेट नहीं है")} · {roles[role] ?? role}</p></header>
+    {!profile.error&&!review.error&&review.data?.revision===profile.data?.revision&&review.data?.status==="approved"?<p className="fz-business-status">{t("Business profile approved internally","व्यवसाय प्रोफ़ाइल आंतरिक रूप से स्वीकृत")}</p>:!profile.error&&!review.error&&<section className="grid gap-2"><h2 className="font-semibold">{review.data?.revision===profile.data?.revision&&review.data?.status==="pending"?t("Verification pending","सत्यापन लंबित"):t("Complete business verification","व्यवसाय सत्यापन पूरा करें")}</h2><p>{t("Some commercial actions require additional verification. Check the current profile and review status.","कुछ व्यापारिक कार्यों के लिए अतिरिक्त सत्यापन आवश्यक है।")}</p><Link className="language-link" href={root+"/business/"+org}>{t("View business profile","व्यवसाय प्रोफ़ाइल देखें")}</Link></section>}{review.error&&<p role="alert">{t("Verification status unavailable","सत्यापन स्थिति उपलब्ध नहीं")}</p>}
     {profile.error && <p role="alert">{t("Business profile could not be loaded.","व्यवसाय प्रोफ़ाइल लोड नहीं हुई।")}</p>}
     {privileged && <section className="mt-8" aria-labelledby="metrics-heading">
       <h2 id="metrics-heading" className="text-xl font-semibold">{t("This month · India time","इस महीने · भारत समय")}</h2>

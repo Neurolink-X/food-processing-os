@@ -1,8 +1,8 @@
 
 import {test,expect} from "@playwright/test";
-const routes=["/en","/hi","/en/learn","/hi/learn","/en/catalog","/hi/ingredients","/en/auth/login","/hi/auth/login","/en/processing-cost","/hi/label-studio"];
+const routes=["/en","/hi","/en/learn","/hi/learn","/en/catalog","/hi/ingredients","/en/auth/login","/hi/auth/login","/en/processing-cost","/hi/label-studio","/en/shop","/en/harvest","/en/manufacturers","/en/services?kind=laboratory","/en/services?kind=packaging","/en/quote","/en/auth/signup","/hi/auth/forgot"];
 test("shared responsive shell fits representative phone, tablet and desktop widths",async({page})=>{
- test.setTimeout(120000);
+ test.setTimeout(180000);
  for(const width of [320,390,768,1024,1440]){
   await page.setViewportSize({width,height:900});
   for(const route of routes){
