@@ -35,7 +35,7 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
   }
   add("/business/"+org,"Business profile","व्यवसाय प्रोफ़ाइल","Organisation details and team settings","संगठन का विवरण और टीम सेटिंग");
   add("/rfqs","Orders, RFQs and quotations","ऑर्डर, RFQ और कोटेशन","Procurement, samples and order records","खरीद, नमूने और ऑर्डर रिकॉर्ड");
-  add("/manufacturing","Manufacturing and private label","उत्पादन और निजी लेबल","Projects, quotations and production planning","परियोजनाएँ, कोटेशन और उत्पादन योजना");
+  if(kind==="manufacturer"||kind==="buyer")add("/manufacturing","Manufacturing and private label","उत्पादन और निजी लेबल","Projects, quotations and production planning","परियोजनाएँ, कोटेशन और उत्पादन योजना");
   if (seller) {
     add("/supplier/"+org,"Product management","उत्पाद प्रबंधन","Supplier listings and quality evidence","आपूर्तिकर्ता लिस्टिंग और गुणवत्ता प्रमाण");
     add("/supplier/"+org+"/stock","Inventory and batches","स्टॉक और बैच","Stock, quality release and batch records","स्टॉक, गुणवत्ता रिलीज और बैच रिकॉर्ड");
@@ -43,10 +43,10 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
   }
   if (privileged) add("/procurement/"+org,"Procurement controls","खरीद नियंत्रण","Purchase approvals, budget and saved suppliers","खरीद स्वीकृति, बजट और सहेजे गए आपूर्तिकर्ता");
   if (kind === "buyer" && role === "owner") add("/checkout?org="+org,"Negotiated checkout","खरीद चेकआउट","Combine eligible accepted quotations","योग्य स्वीकृत कोटेशन जोड़ें");
-  add("/warehouses","Warehouses and receiving","गोदाम और प्राप्ति","Warehouse records and inbound lots","गोदाम रिकॉर्ड और आने वाले लॉट");
-  add("/sourcing","Agriculture and trade","कृषि और व्यापार","Sourcing, export and freight records","सोर्सिंग, निर्यात और माल ढुलाई रिकॉर्ड");
-  add("/services","Laboratory and packaging","प्रयोगशाला और पैकेजिंग","Service procurement and quality references","सेवा खरीद और गुणवत्ता संदर्भ");
-  add("/research","Research and innovation","अनुसंधान और नवाचार","Evidence and product development","प्रमाण और उत्पाद विकास");
+  if(kind==="buyer"||seller||kind==="farmer_fpo")add("/warehouses","Warehouses and receiving","गोदाम और प्राप्ति","Warehouse records and inbound lots","गोदाम रिकॉर्ड और आने वाले लॉट");
+  if(kind==="buyer"||kind==="supplier"||kind==="farmer_fpo")add("/sourcing","Agriculture and trade","कृषि और व्यापार","Sourcing, export and freight records","सोर्सिंग, निर्यात और माल ढुलाई रिकॉर्ड");
+  if(kind==="buyer"||kind==="manufacturer"||kind==="service_provider")add("/services","Laboratory and packaging","प्रयोगशाला और पैकेजिंग","Service procurement and quality references","सेवा खरीद और गुणवत्ता संदर्भ");
+  if(kind==="manufacturer"||kind==="buyer")add("/research","Research and innovation","अनुसंधान और नवाचार","Evidence and product development","प्रमाण और उत्पाद विकास");
   if (privileged) add("/finance/"+org,"Order finance and reconciliation","ऑर्डर वित्त और मिलान","Outstanding orders, confirmed refunds and external credit notes","बकाया ऑर्डर, पुष्ट वापसी और क्रेडिट नोट");
   if (privileged) add("/analytics?org="+org,"Performance reports","प्रदर्शन रिपोर्ट","Date-filtered database analytics","तिथि आधारित डेटाबेस रिपोर्ट");
   if (role === "owner") {
