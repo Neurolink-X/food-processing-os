@@ -10,7 +10,7 @@ test.describe("isolated authenticated browser checks",()=>{
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
   await page.getByRole("button",{name:"Sign in",exact:true}).click();
-  await expect(page).toHaveURL(/\/en\/account(?:\?|$)/);
+  await expect(page).toHaveURL(role==="OWNER"?/\/en(?:\/account(?:\/dashboard\/[\da-f-]+)?)?(?:\?|$)/:/\/en(?:\/account)?(?:\?|$)/);
  }
  test("owner can open account analytics and sign out",async({page})=>{
   await login(page,"OWNER");

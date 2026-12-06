@@ -6,6 +6,7 @@ import { isLocale } from "../../../locales/messages";
 import { identityClient } from "./client";
 import {safeQuoteReturn} from "../../../lib/quote-return";
 import { authConfig } from "./config";
+import {postAuthDestination} from "./journey";
 
 type Flow = "login" | "signup" | "forgot" | "reset";
 
@@ -23,7 +24,7 @@ export async function submitIdentity(locale: string, flow: Flow, body: FormData)
   const root = localePath(locale);
   if (flow !== "login" && flow !== "signup" && flow !== "forgot" && flow !== "reset") redirect(root);
   const back = `${root}/auth/${flow}`;
-  const returnTo=flow==="login"?safeQuoteReturn(root.slice(1),body.get("next")):"";
+  const returnTo=flow==="login"||flow==="signup"?safeQuoteReturn(root.slice(1),body.get("next")):"";
   const notice=(status:string)=>back+"?"+new URLSearchParams(returnTo?{status,next:returnTo}:{status});
   const client = await identityClient(true);
   const config = authConfig();
@@ -41,10 +42,13 @@ export async function submitIdentity(locale: string, flow: Flow, body: FormData)
   if (flow === "login") {
     const result = await client.auth.signInWithPassword({ email, password });
     if (result.error) redirect(notice("failed"));
-    redirect(returnTo||`${root}/account`);
+    if(!result.data.user?.email_confirmed_at||result.data.user.is_anonymous)redirect(notice("unverified"));
+    redirect(await postAuthDestination(client,root==="/hi"?"hi":"en",result.data.user.id,returnTo));
   }
 
   if (flow === "signup") {
+    const jar=await cookies();
+    if(returnTo)jar.set("foodzeno-email-next",returnTo,{httpOnly:true,secure:config.secureCookies,sameSite:"lax",path:"/",maxAge:3600});else jar.delete("foodzeno-email-next");
     const result = await client.auth.signUp({
       email,
       password,
@@ -54,7 +58,7 @@ export async function submitIdentity(locale: string, flow: Flow, body: FormData)
     if (result.data.session) {
       await client.auth.signOut({ scope: "local" });
     }
-    redirect(`${back}?status=email`);
+    redirect(notice("email"));
   }
 
   if (flow === "forgot") {
@@ -86,11 +90,13 @@ export async function createOrganisation(locale: string, body: FormData) {
   if (!data.user?.email_confirmed_at) redirect(`${root}/auth/login?status=unverified`);
 
   const name = String(body.get("name") ?? "").trim();
-  if (name.length < 2 || name.length > 120) redirect(`${root}/account?status=invalid`);
+  const next=safeQuoteReturn(root.slice(1),body.get("next"));
+  const back=(status:string)=>`${root}/account?`+new URLSearchParams(next?{status,next}:{status});
+  if (name.length < 2 || name.length > 120) redirect(back("invalid"));
 
   const { error } = await client.rpc("create_organisation", { organisation_name: name });
-  if (error) redirect(`${root}/account?status=organisation-error`);
-  redirect(`${root}/account?status=organisation`);
+  if (error) redirect(back("organisation-error"));
+  redirect(next||back("organisation"));
 }
 
 export async function startGoogleIdentity(locale: string, body: FormData) {

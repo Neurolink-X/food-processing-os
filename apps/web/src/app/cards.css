@@ -139,3 +139,19 @@
   grid-auto-rows:1fr;
  }
 }
+
+/* Header has a fixed white surface; keep foregrounds independent of dark mode tokens. */
+.site-header.fz-compact-header .site-brand-copy>span{color:#103d30}
+.site-header.fz-compact-header .site-menu-button{background:#fff;color:#103d30;border:1px solid #dbe5de}
+.site-header.fz-compact-header .brand-desktop-nav a,.site-header.fz-compact-header .brand-language-toggle{color:#103d30}
+.fz-auth-divider{display:flex;align-items:center;gap:12px;font-size:.875rem;color:var(--muted);text-align:center}
+.fz-auth-divider:before,.fz-auth-divider:after{content:"";height:1px;background:var(--border);flex:1}
+.fz-personal-shell .workspace-frame{display:block;max-width:60rem;margin-inline:auto}
+.fz-workspace-content{min-width:0}
+.fz-account-heading{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
+.fz-personal-account{display:grid;gap:12px;background:var(--surface);padding:clamp(12px,3vw,24px);border:1px solid var(--border);border-radius:16px}
+.fz-personal-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fz-personal-links .workspace-link{min-height:48px;overflow-wrap:anywhere}
+.fz-account-setup{margin-top:16px;border:1px solid var(--border);padding:12px;border-radius:12px}
+.fz-account-setup summary{cursor:pointer;min-height:44px;display:list-item;align-content:center;font-weight:650}
+@media(max-width:359px){.fz-personal-links{grid-template-columns:1fr}}
