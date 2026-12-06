@@ -2,14 +2,14 @@ import Link from "next/link";
 import {randomUUID} from "node:crypto";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../../../locales/messages";
-import {identityClient} from "../../../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../../../server/modules/identity/client";
 import {changeCapacity} from "../../../../../../server/modules/manufacturing/capacity-actions";
 import {SubmitButton} from "../../../../../../components/submit-button";
 export const dynamic="force-dynamic";
 export default async function MachineCapacity({params,searchParams}:{params:Promise<{locale:string;organisationId:string}>;searchParams:Promise<{status?:string}>}){
  const {locale,organisationId:org}=await params;if(!isLocale(locale)||!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(org))notFound();
  const root="/"+locale+"/account/manufacturing",t=(en:string,hi:string)=>locale==="hi"?hi:en,wait=t("Saving…","सहेज रहे हैं…");
- const client=await identityClient(),session=await client?.auth.getUser();if(!client||!session?.data.user?.email_confirmed_at)redirect("/"+locale+"/auth/login");
+ const client=await identityClient(),session=client?await verifiedSession(client):undefined;if(!client||!session?.data.user?.email_confirmed_at)redirect("/"+locale+"/auth/login");
  const [member,profile,machines]=await Promise.all([
   client.from("organisation_memberships").select("role").eq("organisation_id",org).eq("user_id",session.data.user.id).maybeSingle(),
   client.from("organisation_business_profiles").select("business_type").eq("organisation_id",org).maybeSingle(),

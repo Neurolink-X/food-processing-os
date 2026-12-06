@@ -7,7 +7,7 @@ import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../locales/messages";
 import {billingCopy} from "../../../../locales/billing";
-import {identityClient} from "../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../server/modules/identity/client";
 import {recordBilling} from "../../../../server/modules/platform/billing-actions";
 import {SubmitButton} from "../../../../components/submit-button";
 export const dynamic="force-dynamic";
@@ -15,7 +15,7 @@ type Fee={id:string;kind:"commission"|"subscription";code:string;effective_on:st
 type Period={id:string;organisation_id:string;plan_id:string;starts_on:string;ends_on:string;external_reference:string;note:string};
 export default async function Billing({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{status?:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();const c=billingCopy[locale],root=`/${locale}`;
- const client=await identityClient(),session=await client?.auth.getUser();if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
+ const client=await identityClient(),session=client?await verifiedSession(client):undefined;if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
  const [access,fees,periods]=await Promise.all([client.rpc("can_manage_platform_finance"),client.from("platform_fee_versions").select("id,kind,code,effective_on,amount,note").order("effective_on",{ascending:false}).limit(100),client.from("organisation_subscription_records").select("id,organisation_id,plan_id,starts_on,ends_on,external_reference,note").order("starts_on",{ascending:false}).limit(100)]);
  const admin=access.data===true,rows:Fee[]=fees.data??[],records:Period[]=periods.data??[],plans=rows.filter(r=>r.kind==="subscription"),failed=Boolean(access.error||fees.error||periods.error);
  const commissions=admin?await client.from("ingredient_order_commissions").select("order_id,goods_inr,rate_percent,commission_inr,agreement_reference,accepted_at,accrued_at").order("recorded_at",{ascending:false}).limit(100):null;

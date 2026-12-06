@@ -7,7 +7,7 @@ import { SubmitButton } from "../../../../../components/submit-button";
 import { catalogCopy } from "../../../../../locales/catalog";
 import { isLocale } from "../../../../../locales/messages";
 import { changeCatalog } from "../../../../../server/modules/catalog/actions";
-import { identityClient } from "../../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../../server/modules/identity/client";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +18,7 @@ export default async function SupplierWorkspace({ params, searchParams }: {
   const { locale, organisationId: org } = await params;
   if (!isLocale(locale) || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(org)) notFound();
   const client = await identityClient();
-  const session = await client?.auth.getUser();
+  const session = client?await verifiedSession(client):undefined;
   if (!client || !session?.data.user?.email_confirmed_at) redirect(`/${locale}/auth/login`);
   const [membership, evidence, listings, profile, masters] = await Promise.all([
     client.from("organisation_memberships").select("role").eq("organisation_id", org).eq("user_id", session.data.user.id).maybeSingle(),

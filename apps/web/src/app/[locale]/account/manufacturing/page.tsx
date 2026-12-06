@@ -7,7 +7,7 @@ import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../locales/messages";
 import {manufacturingCopy} from "../../../../locales/manufacturing";
-import {identityClient} from "../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../server/modules/identity/client";
 import {updateManufacturing} from "../../../../server/modules/manufacturing/actions";
 import {SubmitButton} from "../../../../components/submit-button";
 export const dynamic="force-dynamic";
@@ -16,7 +16,7 @@ type Quote={revision:number;production_cost:number;setup_cost:number;packaging_c
 const uuid=/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 export default async function Manufacturing({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{project?:string;status?:string;maker?:string;kind?:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();const c=manufacturingCopy[locale],root=`/${locale}`,t=(en:string,hi:string)=>locale==="hi"?hi:en;
- const client=await identityClient();const session=await client?.auth.getUser();
+ const client=await identityClient();const session=client?await verifiedSession(client):undefined;
  const search=await searchParams;
  const requestKind=search.kind==="private_label"?"private_label":search.kind==="contract"?"contract":"";
  const maker=typeof search.maker==="string"&&uuid.test(search.maker)?search.maker:"";
