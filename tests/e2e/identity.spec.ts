@@ -28,3 +28,8 @@ test("business and platform review routes require a verified session", async ({ 
     expect(response.headers().location).toBe(`/${path.split("/")[1]}/auth/login`);
   }
 });
+
+test("Google callback without a valid browser intent fails safely", async ({request}) => {
+ const response=await request.get("/en/auth/google/callback?next=https://example.invalid",{maxRedirects:0});
+ expect(response.status()).toBe(303);const location=new URL(response.headers().location);expect(location.pathname).toBe("/en/auth/login");expect(location.searchParams.get("status")).toBe("google-error");expect(location.hostname).not.toBe("example.invalid");expect(response.headers()["cache-control"]).toContain("no-store");
+});

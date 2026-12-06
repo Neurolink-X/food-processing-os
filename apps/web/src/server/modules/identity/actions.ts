@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { isLocale } from "../../../locales/messages";
 import { identityClient } from "./client";
 import {safeQuoteReturn} from "../../../lib/quote-return";
@@ -90,4 +91,19 @@ export async function createOrganisation(locale: string, body: FormData) {
   const { error } = await client.rpc("create_organisation", { organisation_name: name });
   if (error) redirect(`${root}/account?status=organisation-error`);
   redirect(`${root}/account?status=organisation`);
+}
+
+export async function startGoogleIdentity(locale: string, body: FormData) {
+  const root = localePath(locale);
+  const next = safeQuoteReturn(root.slice(1), body.get("next"));
+  const back = root + "/auth/login?" + new URLSearchParams(next ? {status:"google-error",next} : {status:"google-error"});
+  const config = authConfig();
+  const client = await identityClient(true);
+  if (!config || !client || (process.env.VERCEL_ENV === "production" && !config.secureCookies)) redirect(back);
+  const callback = new URL("/en/auth/google/callback", config.site);
+  const jar = await cookies();
+  const {data,error} = await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:callback.href,skipBrowserRedirect:true}});
+  if (error || !data.url) { jar.delete("foodzeno-google-intent"); redirect(back); }
+  jar.set("foodzeno-google-intent", JSON.stringify({locale:root.slice(1),next}), {httpOnly:true,secure:config.secureCookies,sameSite:"lax",path:"/",maxAge:600});
+  redirect(data.url);
 }
