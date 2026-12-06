@@ -50,3 +50,5 @@ test("header brand remains readable in dark mode",async({page})=>{
  await expect(page.locator(".site-brand-copy>span")).toHaveCSS("color","rgb(16, 61, 48)");
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(361);
 });
+
+test("admin business role correction requires authentication",async({request})=>{const r=await request.get("/en/account/control/roles/a04f003e-70ea-4cad-ab67-27413a342111",{maxRedirects:0});expect(r.status()).toBe(307);expect(r.headers().location).toBe("/en/auth/login");});

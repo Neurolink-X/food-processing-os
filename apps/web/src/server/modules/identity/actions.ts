@@ -94,8 +94,9 @@ export async function createOrganisation(locale: string, body: FormData) {
   const back=(status:string)=>`${root}/account?`+new URLSearchParams(next?{status,next}:{status});
   if (name.length < 2 || name.length > 120) redirect(back("invalid"));
 
-  const { error } = await client.rpc("create_organisation", { organisation_name: name });
+  const { data: organisationId,error } = await client.rpc("create_organisation", { organisation_name: name });
   if (error) redirect(back("organisation-error"));
+  if(!next&&body.get("purpose")==="business"&&typeof organisationId==="string"&&/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(organisationId))redirect(root+"/account/business/"+organisationId+"?status=created");
   redirect(next||back("organisation"));
 }
 

@@ -54,3 +54,18 @@ test.describe("isolated administration browser checks",()=>{
   }
  });
 });
+
+test.describe("user directory responsive management",()=>{
+ test.skip(!enabled||!process.env.FOOD_OS_E2E_ADMIN_EMAIL||!process.env.FOOD_OS_E2E_ADMIN_PASSWORD,"Requires isolated admin fixture");
+ test("admin user cards and role assignment do not compress account data",async({page})=>{
+  if(process.env.FOOD_OS_E2E_ISOLATED!=="1")throw new Error("Requires isolated test environment");
+  await page.goto("/en/auth/login");await page.locator('input[name="email"]').fill(process.env.FOOD_OS_E2E_ADMIN_EMAIL!);await page.locator('input[name="password"]').fill(process.env.FOOD_OS_E2E_ADMIN_PASSWORD!);await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  await page.goto("/en/account/control");await expect(page.getByRole("heading",{name:"Who manages roles?"})).toBeVisible();
+  await expect(page.locator(".fz-user-card").first()).toBeVisible();
+  for(const width of [320,360,390,768,1024,1440]){
+   await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+   expect((await page.locator(".fz-user-card").first().boundingBox())?.width??0).toBeGreaterThan(220);
+  }
+  const manage=page.getByText("Manage user & permissions",{exact:true}).first();if(await manage.count()){await manage.click();await expect(page.getByRole("button",{name:"Save permission",exact:true}).first()).toBeVisible();}
+ });
+});

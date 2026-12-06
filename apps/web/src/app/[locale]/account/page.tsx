@@ -115,7 +115,7 @@ export default async function AccountPage({
           </ul>
         </section>
       )}
-      <section className="mt-8">
+      <section id="business-setup" className="mt-8">
         <h2 className="text-xl font-semibold">{hasBusiness?copy.organisations:t("Buying or business account (optional)","खरीद या व्यवसाय खाता (वैकल्पिक)")}</h2>
         {error ? <p className="mt-4" role="alert">{copy.loadError}</p> : memberships?.length ? (
           <ul className="mt-4 grid gap-2">
@@ -129,7 +129,7 @@ export default async function AccountPage({
                 <li key={organisation_id} className="rounded-lg border border-[var(--border)] p-3">
                   {organisation.name} <span className="ml-2 text-sm">{businessCopy[locale].roles[role as keyof typeof businessCopy.en.roles]}</span>
                   {journey.members.some(m=>m.organisation_id===organisation_id)&&<Link className="mt-2 block w-fit underline" href={`${root}/account/dashboard/${organisation_id}`}>{locale==="hi"?"व्यवसाय डैशबोर्ड":"Business dashboard"}</Link>}
-                  <Link className="mt-2 block w-fit underline" href={`${root}/account/business/${organisation_id}`}>{businessCopy[locale].profile}</Link>
+                  <Link className="mt-2 block w-fit underline" href={`${root}/account/business/${organisation_id}`}>{journey.members.some(m=>m.organisation_id===organisation_id&&m.kind)?businessCopy[locale].profile:t("Complete business registration","व्यवसाय पंजीकरण पूरा करें")}</Link>
                   {journey.members.some(m=>m.organisation_id===organisation_id&&["supplier","manufacturer"].includes(m.kind??""))&&<Link className="mt-2 block w-fit underline" href={`${root}/account/supplier/${organisation_id}`}>{catalogCopy[locale].supplier}</Link>}
                   {role === "owner" && journey.members.some(m=>m.organisation_id===organisation_id) && (
                     <>
@@ -165,15 +165,16 @@ export default async function AccountPage({
             })}
           </ul>
          ) : <p className="mt-4">{hasBusiness?copy.empty:t("Create a buying or business account when you need to transact or register a business.","लेनदेन या व्यवसाय पंजीकरण के समय खरीद या व्यवसाय खाता बनाएँ।")}</p>}
-        <details className="fz-account-setup" open={Boolean(next||status==="invalid"||status==="organisation-error")}><summary>{t("Set up a buying or business account","खरीद या व्यवसाय खाता बनाएँ")}</summary>
+        <details className="fz-account-setup" open={Boolean(next||status==="invalid"||status==="organisation-error")}><summary>{t("Start buying or register a business","खरीद शुरू करें या व्यवसाय पंजीकृत करें")}</summary>
         <form className="mt-4 grid gap-3" action={createOrganisation.bind(null, locale)}>
           {next&&<input type="hidden" name="next" value={next}/>}
+          {!next&&<fieldset className="fz-setup-choice"><legend>{t("What would you like to do?","आप क्या करना चाहते हैं?")}</legend><label><input type="radio" name="purpose" value="buying" defaultChecked required/><span><strong>{t("Shop or buy","खरीदें")}</strong><small>{t("Set up a buying account for orders.","ऑर्डर के लिए खरीद खाता बनाएँ।")}</small></span></label><label><input type="radio" name="purpose" value="business" required/><span><strong>{t("Register my business","व्यवसाय पंजीकृत करें")}</strong><small>{t("Buyer, supplier, manufacturer, farmer/FPO or service provider. Choose your business type next.","खरीदार, सप्लायर, निर्माता, किसान/FPO या सेवा प्रदाता। अगला चरण व्यवसाय प्रकार चुनना है।")}</small></span></label></fieldset>}
           <p className="text-sm">{t("Use your name for a buying account or your business name for commercial use. Seller and supplier permissions require the existing verification process.","खरीद के लिए अपना नाम या व्यवसाय के लिए व्यवसाय का नाम उपयोग करें। विक्रेता और सप्लायर अनुमति के लिए मौजूदा सत्यापन आवश्यक है।")}</p>
           <label className="grid gap-2">
             {copy.name}
             <input className="account-input" name="name" minLength={2} maxLength={120} required />
           </label>
-          <SubmitButton label={t("Create account workspace","खाता कार्यक्षेत्र बनाएँ")} waiting={copy.waiting} />
+          <SubmitButton label={next?t("Create and continue","बनाएँ और आगे बढ़ें"):t("Continue setup","सेटअप जारी रखें")} waiting={copy.waiting} />
         </form></details>
       </section>
       <form className="mt-10" action={endSession.bind(null, locale)}>

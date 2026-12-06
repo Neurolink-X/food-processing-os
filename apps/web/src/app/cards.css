@@ -195,3 +195,36 @@ body:has(.fz-admin-shell) .brand-footer{display:none}
 @media(min-width:64rem){.workspace-frame:has(>.workspace-side){grid-template-columns:minmax(12rem,15rem) minmax(0,1fr)}}
 @media(max-width:63.99rem){.site-header.fz-compact-header .intent-header-row{grid-template-columns:minmax(0,1fr) auto}.site-header.fz-compact-header .intent-tools{grid-column:2;grid-row:1}.workspace-side nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}}
 @media(max-width:359px){.fz-dispute-parties{grid-template-columns:1fr}.fz-workspace-top{align-items:flex-start}}
+
+/* Responsive admin records: readable cards rather than seven squeezed table columns. */
+.fz-user-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:12px;min-width:0}
+.fz-user-card{display:grid;align-content:start;gap:12px;border:1px solid var(--border);border-radius:14px;background:var(--canvas);padding:clamp(12px,2vw,18px);min-width:0;max-width:100%}
+.fz-user-card-header{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.fz-user-card-header>div{min-width:0;flex:1}
+.fz-user-card-header h4{font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.fz-user-email{color:var(--muted);font-size:.875rem;overflow-wrap:anywhere;word-break:normal}
+.fz-user-avatar{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--selected);color:var(--accent);font-weight:750}
+.fz-user-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fz-user-tags>span{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:.8rem;max-width:100%;overflow-wrap:normal;word-break:normal}
+.fz-user-meta{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));margin:0}
+.fz-user-meta dt{font-size:.78rem;color:var(--muted)}.fz-user-meta dd{font-size:.9rem;margin:0;overflow-wrap:anywhere}
+.fz-user-management{min-width:0;border:1px solid var(--border);border-radius:10px;padding:10px}
+.fz-user-management summary{min-height:44px;cursor:pointer;font-weight:650;display:list-item;align-content:center}
+.fz-user-management form{margin-top:10px;min-width:0}.fz-user-management h5{font-weight:700}
+.fz-user-restrict{border-top:1px solid var(--border);padding-top:12px}
+.fz-user-confirm{display:flex;gap:8px;align-items:flex-start}.fz-user-confirm input{flex:none;margin-top:6px}
+.fz-admin-jumps{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fz-admin-jumps a{border:1px solid var(--border);border-radius:9px;padding:9px 12px;min-height:44px;display:inline-flex;align-items:center;color:var(--accent);font-weight:650}
+.fz-role-guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:10px}.fz-role-guide>div{border:1px solid var(--border);border-radius:10px;padding:12px;min-width:0}.fz-role-guide dt{font-weight:700}.fz-role-guide dd{margin:4px 0 0;color:var(--muted)}
+.fz-setup-choice{display:grid;gap:8px;min-width:0;border:0;padding:0}.fz-setup-choice legend{font-weight:650;margin-bottom:8px}
+.fz-setup-choice label{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--border);border-radius:10px;cursor:pointer}
+.fz-setup-choice input{flex:none;margin-top:5px}.fz-setup-choice span{display:grid;gap:4px;min-width:0}.fz-setup-choice small{color:var(--muted)}
+.fz-onboarding-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:8px;padding:0;margin:12px 0;list-style:none}
+.fz-onboarding-steps li,.fz-business-status{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--selected);font-weight:650}
+.site-content,.workspace-frame,.workspace-frame>main,.workspace-frame>main section,.public-page{min-width:0;max-width:100%}
+.site-content :where(input:not([type=checkbox]):not([type=radio]),select,textarea){min-width:0;max-width:100%}
+.site-content :where(img,video,canvas){max-width:100%}
+.site-content .table-scroll{width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}
+.site-content .table-scroll table{width:100%;min-width:36rem;table-layout:auto}
+.site-content .table-scroll :is(th,td){word-break:normal;overflow-wrap:normal;min-width:7rem;vertical-align:top}
+.site-content .table-scroll :is(.break-all,.break-words,.admin-id){word-break:normal;overflow-wrap:anywhere}
+@media(max-width:600px){.fz-user-grid{grid-template-columns:minmax(0,1fr)}.fz-user-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.fz-user-meta>div:last-child{grid-column:1/-1}}

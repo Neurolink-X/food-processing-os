@@ -42,11 +42,11 @@ export default async function BusinessPage({ params, searchParams }: {
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
       <Link className="underline" href={`/${locale}/account`}>{copy.account}</Link>
-      <h1 className="mt-5 text-3xl font-semibold">{copy.profile}</h1>
+      <header className="workspace-heading mt-3"><h1 className="text-3xl font-semibold">{locale==="hi"?"व्यवसाय पंजीकरण और टीम":"Business registration & team"}</h1><p>{locale==="hi"?"व्यवसाय प्रकार चुनें, जानकारी सहेजें और समीक्षा के लिए भेजें।":"Choose your business type, save your details and submit for verification."}</p></header>{status==="created"&&<p role="status" className="mt-4">{locale==="hi"?"खाता बनाया गया। अब व्यवसाय जानकारी भरें।":"Workspace created. Complete your business details below."}</p>}<ol className="fz-onboarding-steps" aria-label={locale==="hi"?"पंजीकरण चरण":"Registration steps"}><li>{locale==="hi"?"1. व्यवसाय जानकारी":"1. Business details"}</li><li>{locale==="hi"?"2. सत्यापन":"2. Verification"}</li><li>{locale==="hi"?"3. डैशबोर्ड":"3. Dashboard"}</li></ol>
       {notice && <p className="mt-4" role="status">{notice}</p>}
       {ready ? (
         <>
-          <p className="mt-4">{copy.reviewStatus} · {copy.states[state]}</p>
+          <p className="mt-4">{copy.reviewStatus} · <strong>{copy.states[state]}</strong></p>{profile&&<Link className="language-link mt-3" href={`/${locale}/account/dashboard/${organisationId}`}>{locale==="hi"?"डैशबोर्ड खोलें":"Open business dashboard"}</Link>}{state==="draft"&&<p className="text-sm">{locale==="hi"?"प्रोफ़ाइल सहेजने के बाद मालिक समीक्षा के लिए भेज सकता है।":"Saving details does not approve commercial access. The owner must submit the profile for review."}</p>}
           {review?.decision_note && <p className="mt-2">{review.decision_note}</p>}
           {state === "pending" && <p className="mt-2">{copy.pendingEdit}</p>}
           {state === "approved" && <p className="mt-2">{copy.internal}</p>}
@@ -88,7 +88,7 @@ export default async function BusinessPage({ params, searchParams }: {
       ) : <p className="mt-4" role="alert">{copy.profileError}</p>}
       {owner && (
         <section className="mt-10">
-          <h2 className="text-xl font-semibold">{copy.roster}</h2>
+          <h2 className="text-xl font-semibold">{copy.roster}</h2><p>{locale==="hi"?"मालिक सदस्य या प्रोफ़ाइल प्रबंधक अधिकार बदल सकता है।":"Only the organisation owner can assign member or profile manager access."}</p><Link className="language-link mt-2" href={`/${locale}/account#business-setup`}>{locale==="hi"?"सदस्य आमंत्रित करें":"Manage team invitations"}</Link>
           {rosterResult?.error ? <p className="mt-4" role="alert">{copy.rosterError}</p> : (
             <ul className="mt-4 grid gap-4">
               {rosterResult?.data?.map(({ member_id, email, member_role }: {
