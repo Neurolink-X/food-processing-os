@@ -42,3 +42,9 @@ test("commercial login redirects retain only valid selected listing or maker",as
  const invalid=await request.get("/en/account/rfqs?listing=invalid",{maxRedirects:0});
  expect(invalid.headers().location).toBe("/en/auth/login");
 });
+
+test("private label artwork has a local fallback when the image service fails",async({page,request})=>{
+ const local=await request.get("/visuals/private-label-fallback.svg");expect(local.ok()).toBeTruthy();expect(local.headers()["content-type"]).toContain("image/svg+xml");
+ await page.route("**/_next/image?*",async route=>{if(route.request().url().includes("12024976"))await route.abort();else await route.continue();});
+ await page.goto("/en");const card=page.locator('.fz-solution-card[href="/en/label-studio"]');await card.scrollIntoViewIfNeeded();const img=card.locator("img");await expect(img).toHaveAttribute("src","/visuals/private-label-fallback.svg");await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+});

@@ -13,5 +13,5 @@ The original local vector fallback is not a photograph. Remote photographs are s
 ## Premium homepage additions
 - Hero: https://www.pexels.com/photo/close-up-of-hands-making-food-9160996/
 - Packaging: https://www.pexels.com/photo/photograph-of-food-packaged-in-grey-kraft-paper-bags-placed-in-brown-wooden-open-boxes-2601015/
-- Private-label mockup: https://www.pexels.com/photo/brown-paper-bags-with-wooden-clips-8490364/
+- Private-label mockup: mockupbee — https://www.pexels.com/photo/two-stand-up-zipper-pouch-on-white-surface-12024976/ (bright packaging mockup; local illustrated fallback available)
 - Knowledge: https://www.pexels.com/photo/opened-cookbook-on-table-in-kitchen-3847705/
