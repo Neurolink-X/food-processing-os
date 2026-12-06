@@ -21,7 +21,7 @@ export function SiteFooter({locale,capabilities=[]}:{locale:"en"|"hi";capabiliti
    {path:"/quote",label:t("Find suppliers","सप्लायर खोजें"),show:allows("ingredient_rfq","contract","private_label","packaging","laboratory","agriculture","trade")},
    {path:"/learn",label:t("Knowledge centre","ज्ञान केंद्र"),show:true},
    {path:"/processing-cost",label:t("Cost calculators","लागत कैलकुलेटर"),show:true},
-   {path:"/account",label:t("My business account","मेरा व्यवसाय खाता"),show:true},
+   {path:"/account",label:t("My account","मेरा खाता"),show:true},
    {path:"",label:t("About FoodZeno","FoodZeno के बारे में"),show:true}]}
  ].map(s=>({...s,items:s.items.filter(i=>i.show)})).filter(s=>s.items.length);
  return <footer className="site-footer editorial-footer brand-footer"><div className="site-shell brand-footer-shell">
