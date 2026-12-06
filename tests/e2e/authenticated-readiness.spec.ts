@@ -36,3 +36,21 @@ test.describe("isolated authenticated browser checks",()=>{
   await expect(page.locator('select[name="org"] option[value="'+ownerOrg+'"]')).toHaveCount(0);
  });
 });
+
+test.describe("isolated administration browser checks",()=>{
+ test.skip(!enabled||!process.env.FOOD_OS_E2E_ADMIN_EMAIL||!process.env.FOOD_OS_E2E_ADMIN_PASSWORD,"Requires approved isolated admin fixture");
+ test("admin dispute tools fit mobile and explain an empty queue",async({page})=>{
+  if(process.env.FOOD_OS_E2E_ISOLATED!=="1")throw new Error("Requires isolated test environment");
+  await page.goto("/en/auth/login");await page.locator('input[name="email"]').fill(process.env.FOOD_OS_E2E_ADMIN_EMAIL!);await page.locator('input[name="password"]').fill(process.env.FOOD_OS_E2E_ADMIN_PASSWORD!);await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  await expect(page).toHaveURL(/\/en\/account\/control$/);
+  await page.goto("/en/account/disputes");
+  await expect(page.getByRole("heading",{name:"Order disputes",exact:true})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Back to admin dashboard"})).toBeVisible();
+  await expect(page.getByText("How does dispute review work?",{exact:true})).toBeVisible();
+  for(const width of [320,360,768,1440]){
+   await page.setViewportSize({width,height:850});
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+   await expect(page.locator(".workspace-top").getByRole("link",{name:"Home",exact:true})).toBeInViewport();
+  }
+ });
+});
