@@ -20,6 +20,7 @@ This matrix consolidates the existing route audit with the strategic PRD. Status
 | `/services` | Buyer/provider | Laboratory and packaging provider/service discovery | Quality and packaging | Accreditation scope, structured results, packaging specification detail | Partial |
 | `/label-studio` | Founder | Concept label/front-panel editor | Private label studio | Production-ready dielines, versioned approval, export and compliance review | Partial |
 | `/learn` | Entrepreneur | Bilingual guides and knowledge pages | Knowledge centre | Source dates, source-backed research and maintained regulatory references | Partial |
+| `/learn/:guideId` | Entrepreneur | Localized detail page for an individual bilingual practical guide | Knowledge centre | Verify unknown/invalid guide IDs, localized metadata, checklist interaction and mobile/keyboard behavior | Implemented, unverified |
 | `/processing-cost` | Entrepreneur | Local calculators for yield, landed cost, break-even, capacity, ROI and related costs | Business intelligence | Saved scenarios, independently validated assumptions and verified live source data | Partial |
 | `/account` | User/organisation owner | Authenticated account and organisation onboarding | Identity and organisation workspace | Live email delivery, recovery, MFA and signed-in production verification | Evidence pending |
 | `/account/dashboard/:organisationId` | Org member | Organisation metrics/dashboard | Role dashboards | Role-specific task queues and complete role E2E | Partial |
