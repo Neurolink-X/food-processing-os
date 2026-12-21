@@ -197,3 +197,13 @@ Root may delegate/revoke dispute-review capability. An independent reviewer sees
 B2C/D2C mode enables seller-authorised fixed-price food packs with city terms and manufacturer-only D2C. Authenticated buyer owner checks out one offer with exact revision/total, creating existing purchase order and full FEFO reservation atomically; existing manual UPI, reconciliation, dispatch, receipt and refund workflows reused. Consumer needs an owned buying organisation; no guest checkout, mixed cart, automatic tax engine, SKU-specific stock or automated unpaid reservation expiry. Admin root restricts/restores app access and renames display name with audit, without changing legal identity, external Auth bans or deleting records. Actual Auth session revocation and broader organisation operations remain outstanding. CI and isolated staging required.
 
 Unpaid direct orders can be cancelled before any active payment report, invoice or shipment; stock is released atomically, further payment/dispatch is blocked, and outstanding finance excludes cancelled orders. No scheduled expiry or automated refund is performed. Historical issued-order analytics remain gross commitments.
+
+
+### Hosted migration filename reconciliation (PR #40)
+
+| Scope | Repository | Hosted database | Evidence | Readiness |
+| --- | --- | --- | --- | --- |
+| Migration history | 61 SQL migration files | 61 applied migration records | All 22 mismatched-version SQL bodies were compared to their hosted `statements[1]` values; after removing the hosted `begin;` / `commit;` wrapper, each body matched its repository file byte-for-byte. The other 39 version identifiers already matched. | 22 filename-only version-prefix renames are proposed in PR #40. No SQL body changed and no production migration was run. |
+| Verification gate | New file prefixes mirror the hosted version identifiers | Existing history left untouched | Exact tree comparison and clean isolated migration workflow must pass on the PR head | Pending CI; do not merge if the migration workflow reports duplicate versions, order changes or schema drift |
+
+The purpose is to prevent Supabase CLI from treating already-applied SQL as pending solely because the local filename version differs. This is a history-alignment change, not a database deployment.
