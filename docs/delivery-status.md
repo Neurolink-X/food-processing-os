@@ -207,6 +207,10 @@ Unpaid direct orders can be cancelled before any active payment report, invoice 
 
 The guide reuses the existing FSSAI/FoSCoS/laboratory resource list. It does not invent licence categories, test limits, supplier identities, product claims or compliance approvals. No existing guide or route was removed.
 
+### PR #39 — complete route inventory follow-up
+
+The localized `/learn/:guideId` App Router detail route is listed separately from the `/learn` index. The audit heading is explicitly scoped to rendered page routes, and the seven App Router handlers (`/api/health`, `/api/ready`, localized auth callbacks/session, analytics export and PWA icon) are inventoried in a separate API-handler section. This is a documentation correction only; route existence is not proof of signed-in authorization, handler behavior, tenant isolation or production readiness. Those checks remain release gates and require exact-commit evidence.
+
 ### Responsive quality gate — full route and alignment audit (PR #41)
 
 | Scope | Frontend | Backend / database | Tests / evidence | Known gaps and readiness |
