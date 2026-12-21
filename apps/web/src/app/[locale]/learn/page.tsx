@@ -17,7 +17,8 @@ const visuals:Record<string,IndustryVisualName>={
   retail:"shop",
   launch:"knowledge",
   cost:"manufacturing",
-  export:"packaging"
+  export:"packaging",
+  compliance:"laboratory"
 };
 
 export async function generateMetadata({params}:{params:Promise<{locale:string}>}):Promise<Metadata>{
