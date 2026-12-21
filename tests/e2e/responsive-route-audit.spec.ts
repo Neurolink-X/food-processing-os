@@ -58,8 +58,8 @@ test("content grids keep consistent card widths and row alignment across locales
       for(const [route,gridSelector,cardSelector] of [
         ["/"+locale,".fz-solution-grid",".fz-solution-card"],
         ["/"+locale+"/learn",".fz-guide-grid",".fz-guide-card"],
-        ["/en/manufacturers",".fz-business-grid",".fz-business-card"],
-        ["/en/services?kind=packaging",".fz-business-grid",".fz-business-card"]
+        ["/"+locale+"/manufacturers",".fz-business-grid",".fz-business-card"],
+        ["/"+locale+"/services?kind=packaging",".fz-business-grid",".fz-business-card"]
       ] as const){
         await page.goto(route);
         const grids=page.locator(gridSelector);
