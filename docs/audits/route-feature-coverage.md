@@ -20,6 +20,7 @@ This matrix consolidates the existing route audit with the strategic PRD. Status
 | `/services` | Buyer/provider | Laboratory and packaging provider/service discovery | Quality and packaging | Accreditation scope, structured results, packaging specification detail | Partial |
 | `/label-studio` | Founder | Concept label/front-panel editor | Private label studio | Production-ready dielines, versioned approval, export and compliance review | Partial |
 | `/learn` | Entrepreneur | Bilingual guides and knowledge pages | Knowledge centre | Source dates, source-backed research and maintained regulatory references | Partial |
+| `/learn/:guideId` | Entrepreneur | Localized detail page for an individual bilingual practical guide | Knowledge centre | Verify unknown/invalid guide IDs, localized metadata, checklist interaction and mobile/keyboard behavior | Implemented, unverified |
 | `/processing-cost` | Entrepreneur | Local calculators for yield, landed cost, break-even, capacity, ROI and related costs | Business intelligence | Saved scenarios, independently validated assumptions and verified live source data | Partial |
 | `/account` | User/organisation owner | Authenticated account and organisation onboarding | Identity and organisation workspace | Live email delivery, recovery, MFA and signed-in production verification | Evidence pending |
 | `/account/dashboard/:organisationId` | Org member | Organisation metrics/dashboard | Role dashboards | Role-specific task queues and complete role E2E | Partial |
@@ -41,7 +42,43 @@ This matrix consolidates the existing route audit with the strategic PRD. Status
 | `/account/control` | Platform admin | Scoped platform controls, user/org directory and capabilities | Super admin | Full operation-level CRUD, health/error dashboard and privilege E2E | Partial |
 | `/account/disputes` | Independent reviewer | Case review and dispute workflow | Trust/support | Complete support SLA, evidence and authenticated reviewer coverage | Partial |
 | `/account/notifications` | User | In-app notification inbox | Communications | Email/push provider delivery, retries and deduplication | Partial |
-| `/api/health` | Operator | Application liveness | Operations | Separate dependency readiness/health reporting without leaking secrets | Implemented, unverified |
+
+## Additional page-route coverage — complete localized page inventory
+
+The following rows close the previously omitted route inventory. Dynamic identifiers are placeholders, not literal URLs. All private routes remain subject to authenticated tenant and capability checks; their presence does not imply production acceptance.
+
+
+| `/account/analytics` | Org owner/manager | Tenant-scoped purchase, sales, checkout, manufacturing and shipment metrics | Business intelligence | Validate metric definitions, date boundaries and tenant isolation with signed-in data | Partial |
+| `/account/audit/:organisationId` | Org owner / authorised auditor | Filtered organisation audit history | Governance and audit | Confirm retention, pagination and cross-tenant denial in authenticated E2E | Partial |
+| `/account/business/:organisationId` | Org owner/manager | Business profile and organisation type updates | Organisation onboarding | Verify revision conflicts, approval state and role-specific write access | Partial |
+| `/account/control/roles/:userId` | Platform root admin | Audited workspace-role correction and business assignment | Platform access governance | Verify least privilege, target-user identity and immutable change history | Partial |
+| `/account/evidence` | Independent business reviewer | Supplier evidence review and publication eligibility | Supplier trust/compliance | Validate storage access, scope, expiry/revocation and reviewer separation | Partial |
+| `/account/export-review` | Independent export reviewer | Export document review and status updates | International trade | Verify document provenance, destination rules and reviewer audit trail | Partial |
+| `/account/master-catalog` | Catalogue administrator | Canonical identities, aliases and advanced catalogue management | Product data governance | Verify duplicate prevention, review authority and offer/RFQ compatibility | Partial |
+| `/account/platform` | Platform root admin | Business-mode controls and revision-checked mode changes | Platform administration | Verify capability gates, audit history and preservation of existing commitments | Partial |
+| `/account/reviews` | Independent business reviewer | Organisation business-profile review | Supplier/manufacturer trust | Verify reviewer independence, decision history and tenant-safe projections | Partial |
+| `/account/services/laboratory/:requestId` | Lab provider / quality reviewer | Laboratory request, sample and result workflow | Laboratory and quality management | Sample custody, structured results, report permissions and independent release remain incomplete | Partial |
+| `/account/supplier/:organisationId/direct` | Supplier owner/manager | Seller-controlled direct-offer management | B2C/D2C commerce | Validate mode eligibility, offer revisions, stock and exact checkout hand-off | Partial |
+| `/account/supplier/:organisationId/specifications` | Supplier owner/manager | Supplier product specification maintenance | Catalogue and product compliance | Typed attributes, evidence attachment and reviewer/public projection need E2E | Partial |
+| `/auth/:flow` | Visitor/user | Login, signup, forgot-password and reset flows | Identity and access | Verify OAuth/email callbacks, delivery, expiry, recovery and session revocation | Evidence pending |
+| `/businesses/:businessId` | Visitor/buyer | Public business profile, source/contact references and discovery entry | Business discovery | Confirm source freshness, contact provenance and current business-mode gating | Implemented, unverified |
+| `/manufacturers/:manufacturerId` | Visitor/buyer | Eligible manufacturer profile and manufacturing enquiry entry | Manufacturer matching | Capability, process, capacity and facility evidence remain incomplete | Partial |
+| `/quote` | Visitor/buyer | Guided requirements builder and partner discovery | RFQ acquisition | Verify all sectors map to valid workflows and disabled modes stay unavailable | Partial |
+| `/services/:serviceId` | Visitor/buyer | Eligible laboratory or packaging service detail | Service discovery | Confirm provider scope, expiry, public evidence boundaries and request eligibility | Partial |
+
+## API route handlers — separate from page-route inventory
+
+The page inventory above covers rendered App Router pages. API and route handlers are listed separately so a page-route count is not mistaken for API coverage.
+
+| Handler | Purpose | Acceptance gap | Status |
+|---|---|---|---|
+| `/api/health` | Application liveness | Verify status contract and ensure no dependency secrets or internal details are exposed | Implemented, unverified |
+| `/api/ready` | Dependency readiness | Verify bounded dependency probes, timeout behavior and degraded response contract | Implemented, unverified |
+| `/[locale]/auth/callback` | Authentication callback | Verify state/PKCE, invalid code, redirect allowlist and session creation | Evidence pending |
+| `/[locale]/auth/google/callback` | Google OAuth callback | Verify provider configuration, state validation, role assignment and error handling | Evidence pending |
+| `/[locale]/auth/session` | Session endpoint | Verify same-origin/session behavior, expiry and revocation semantics | Evidence pending |
+| `/[locale]/account/analytics/export` | Tenant-scoped analytics export | Verify role capability, tenant isolation, export size bounds and private data handling | Partial |
+| `/pwa-icon/:size` | Dynamic PWA icon response | Verify supported sizes, content type and invalid-size rejection | Implemented, unverified |
 
 ## Capability status independent of routes
 
