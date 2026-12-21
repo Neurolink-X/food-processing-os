@@ -209,4 +209,4 @@ The guide reuses the existing FSSAI/FoSCoS/laboratory resource list. It does not
 
 ### PR #39 — complete route inventory follow-up
 
-The localized `/learn/:guideId` App Router detail route is listed separately from the `/learn` index in `docs/audits/route-feature-coverage.md`. This is a documentation correction only; route existence is not proof of signed-in authorization, checklist behavior, mobile acceptance or production readiness. Those checks remain in the manual route-review checklist and require exact-commit browser evidence.
+The localized `/learn/:guideId` App Router detail route is listed separately from the `/learn` index. The audit heading is explicitly scoped to rendered page routes, and the seven App Router handlers (`/api/health`, `/api/ready`, localized auth callbacks/session, analytics export and PWA icon) are inventoried in a separate API-handler section. This is a documentation correction only; route existence is not proof of signed-in authorization, handler behavior, tenant isolation or production readiness. Those checks remain release gates and require exact-commit evidence.
