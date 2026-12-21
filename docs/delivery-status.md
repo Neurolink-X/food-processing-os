@@ -219,3 +219,11 @@ The localized `/learn/:guideId` App Router detail route is listed separately fro
 | Verification gate | New file prefixes mirror the hosted version identifiers | Existing history left untouched | Exact tree comparison and clean isolated migration workflow must pass on the PR head | Pending CI; do not merge if the migration workflow reports duplicate versions, order changes or schema drift |
 
 The purpose is to prevent Supabase CLI from treating already-applied SQL as pending solely because the local filename version differs. This is a history-alignment change, not a database deployment.
+
+### Responsive quality gate — full route and alignment audit (PR #41)
+
+| Scope | Frontend | Backend / database | Tests / evidence | Known gaps and readiness |
+| --- | --- | --- | --- | --- |
+| Public and authenticated route responsiveness | No UI styling or behavior changed in this test-only increment; existing shared shell and responsive component styles are retained | None | New Playwright audit checks documented public route families, known public business profiles, data-driven manufacturer/service/catalog detail routes and unauthenticated private route guards at 320, 360, 390, 768, 1024, 1440 and 1920 CSS px. Detail IDs are discovered from published directory results rather than hard-coded UUIDs; when the configured test database has no published record for a family, that family is explicitly skipped rather than treating a 404 as layout coverage. Any discovered detail must return HTTP 200, show a visible main region and exactly one page heading. The suite checks document/body horizontal overflow and EN/HI content-grid card width/row-height alignment. Existing responsive-shell, marketplace-layout, enterprise-mobile and consistent-card-layout suites remain in place. | Exact-head CI must pass before claiming the route matrix is clean. Signed-in role-specific layouts, actual Android/iOS devices, screen-reader review and real-user Core Web Vitals remain separate acceptance gates. |
+
+The new suite intentionally does not treat hidden horizontal carousels as document overflow; it validates the page viewport boundary and checks aligned cards within their owning grids. This PR makes no claim that every feature is functionally production-accepted.
