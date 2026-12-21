@@ -197,3 +197,12 @@ Root may delegate/revoke dispute-review capability. An independent reviewer sees
 B2C/D2C mode enables seller-authorised fixed-price food packs with city terms and manufacturer-only D2C. Authenticated buyer owner checks out one offer with exact revision/total, creating existing purchase order and full FEFO reservation atomically; existing manual UPI, reconciliation, dispatch, receipt and refund workflows reused. Consumer needs an owned buying organisation; no guest checkout, mixed cart, automatic tax engine, SKU-specific stock or automated unpaid reservation expiry. Admin root restricts/restores app access and renames display name with audit, without changing legal identity, external Auth bans or deleting records. Actual Auth session revocation and broader organisation operations remain outstanding. CI and isolated staging required.
 
 Unpaid direct orders can be cancelled before any active payment report, invoice or shipment; stock is released atomically, further payment/dispatch is blocked, and outstanding finance excludes cancelled orders. No scheduled expiry or automated refund is performed. Historical issued-order analytics remain gross commitments.
+
+
+### Knowledge Centre — food safety and compliance readiness guide (PR #38)
+
+| Scope | Frontend | Backend | Database | Tests / verified functionality | Known defects and dependencies | Production readiness |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bilingual compliance readiness guide | Added one six-step English/Hindi guide card and detail page content covering business/activity mapping, official licensing-route checks, documented hygiene controls, specification/label revision control, lab scope, lot traceability, complaints/recalls and change review | None; static educational content | None; no migration or data writes | Branch source and route wiring inspected; Playwright now asserts the 11-card Knowledge Centre, the new compliance detail heading and its five-item checklist; rerun CI/browser verification is pending | Content is educational, not legal advice or certification. Users must confirm the exact licence, label and destination requirements with current official sources and qualified specialists | Not released; merge only after exact-commit CI and browser checks pass |
+
+The guide reuses the existing FSSAI/FoSCoS/laboratory resource list. It does not invent licence categories, test limits, supplier identities, product claims or compliance approvals. No existing guide or route was removed.
