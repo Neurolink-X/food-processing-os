@@ -147,3 +147,12 @@ Unpaid direct orders can be cancelled before any active payment report, invoice 
 
 ## 2026–2035 transformation
 See [reference benchmark and major-route audit](docs/transformation-2026-2035.md). Run `node scripts/route-inventory.mjs` from the repository root to enumerate the checkout and static data-access hints. Full manual route review and production acceptance remain separate release gates.
+
+
+## Product requirements and current-state audit
+
+- [Implementation-grade engineering specification](docs/product/engineering-specification.md)
+- [Current-state PRD gap audit](docs/audits/2026-12-21-prd-gap-audit.md)
+- [Route and feature coverage matrix](docs/audits/route-feature-coverage.md)
+
+These documents extend the existing delivery and release runbooks. They do not supersede migration history, operational evidence, or the release-acceptance gates.
