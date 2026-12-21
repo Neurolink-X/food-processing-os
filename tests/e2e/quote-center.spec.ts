@@ -71,7 +71,7 @@ test("invalid business, guide and service paths are rejected",async({request})=>
 
 test("learning hub links to practical guides and checklist actually responds",async({page})=>{
   await page.goto("/en/learn");
-  await expect(page.locator(".fz-guide-card")).toHaveCount(10);
+  await expect(page.locator(".fz-guide-card")).toHaveCount(11);
   await page.locator('.fz-guide-card[href="/en/learn/packaging"]').click();
   await expect(page.getByRole("heading",{level:1})).toHaveText("Select the right food packaging");
   const checklist=page.locator(".fz-guide-checklist");
@@ -80,6 +80,10 @@ test("learning hub links to practical guides and checklist actually responds",as
   await expect(checklist.locator("progress")).toHaveAttribute("value","1");
   await checklist.getByRole("button",{name:"Reset checklist"}).click();
   await expect(checklist.locator("progress")).toHaveAttribute("value","0");
+  await page.goto("/en/learn/compliance");
+  await expect(page.getByRole("heading",{level:1})).toHaveText("Build food safety and compliance readiness");
+  await expect(page.getByRole("heading",{name:"Verify the applicable licence or registration"})).toBeVisible();
+  await expect(page.locator(".fz-guide-checklist").getByRole("checkbox")).toHaveCount(5);
 });
 
 test("public buyer pages remove technical breadcrumb and fit mobile widths",async({page})=>{
