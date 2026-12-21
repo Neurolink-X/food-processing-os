@@ -42,9 +42,8 @@ This matrix consolidates the existing route audit with the strategic PRD. Status
 | `/account/control` | Platform admin | Scoped platform controls, user/org directory and capabilities | Super admin | Full operation-level CRUD, health/error dashboard and privilege E2E | Partial |
 | `/account/disputes` | Independent reviewer | Case review and dispute workflow | Trust/support | Complete support SLA, evidence and authenticated reviewer coverage | Partial |
 | `/account/notifications` | User | In-app notification inbox | Communications | Email/push provider delivery, retries and deduplication | Partial |
-| `/api/health` | Operator | Application liveness | Operations | Separate dependency readiness/health reporting without leaking secrets | Implemented, unverified |
 
-## Additional route coverage — complete app-router inventory
+## Additional page-route coverage — complete localized page inventory
 
 The following rows close the previously omitted route inventory. Dynamic identifiers are placeholders, not literal URLs. All private routes remain subject to authenticated tenant and capability checks; their presence does not imply production acceptance.
 
@@ -66,6 +65,20 @@ The following rows close the previously omitted route inventory. Dynamic identif
 | `/manufacturers/:manufacturerId` | Visitor/buyer | Eligible manufacturer profile and manufacturing enquiry entry | Manufacturer matching | Capability, process, capacity and facility evidence remain incomplete | Partial |
 | `/quote` | Visitor/buyer | Guided requirements builder and partner discovery | RFQ acquisition | Verify all sectors map to valid workflows and disabled modes stay unavailable | Partial |
 | `/services/:serviceId` | Visitor/buyer | Eligible laboratory or packaging service detail | Service discovery | Confirm provider scope, expiry, public evidence boundaries and request eligibility | Partial |
+
+## API route handlers — separate from page-route inventory
+
+The page inventory above covers rendered App Router pages. API and route handlers are listed separately so a page-route count is not mistaken for API coverage.
+
+| Handler | Purpose | Acceptance gap | Status |
+|---|---|---|---|
+| `/api/health` | Application liveness | Verify status contract and ensure no dependency secrets or internal details are exposed | Implemented, unverified |
+| `/api/ready` | Dependency readiness | Verify bounded dependency probes, timeout behavior and degraded response contract | Implemented, unverified |
+| `/[locale]/auth/callback` | Authentication callback | Verify state/PKCE, invalid code, redirect allowlist and session creation | Evidence pending |
+| `/[locale]/auth/google/callback` | Google OAuth callback | Verify provider configuration, state validation, role assignment and error handling | Evidence pending |
+| `/[locale]/auth/session` | Session endpoint | Verify same-origin/session behavior, expiry and revocation semantics | Evidence pending |
+| `/[locale]/account/analytics/export` | Tenant-scoped analytics export | Verify role capability, tenant isolation, export size bounds and private data handling | Partial |
+| `/pwa-icon/:size` | Dynamic PWA icon response | Verify supported sizes, content type and invalid-size rejection | Implemented, unverified |
 
 ## Capability status independent of routes
 
