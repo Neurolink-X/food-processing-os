@@ -2,14 +2,14 @@ import Link from "next/link";
 import {randomUUID} from "node:crypto";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../locales/messages";
-import {identityClient} from "../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../server/modules/identity/client";
 import {DirectCheckout,type DirectOffer} from "../../../../components/direct-checkout";
 export const dynamic="force-dynamic";
 export default async function Direct({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{offer?:string;status?:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();const root="/"+locale,t=(en:string,hi:string)=>locale==="hi"?hi:en;
  const q=await searchParams,id=typeof q.offer==="string"&&/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(q.offer)?q.offer:null;
  const next=id?root+"/account/direct?offer="+id:"";
- const client=await identityClient(),session=await client?.auth.getUser();if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login"+(next?"?"+new URLSearchParams({next}):""));
+ const client=await identityClient(),session=client?await verifiedSession(client):undefined;if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login"+(next?"?"+new URLSearchParams({next}):""));
  const [offer,members]=await Promise.all([id?client.rpc("direct_offer_detail",{target:id}):null,client.from("organisation_memberships").select("organisation_id,organisations(name)").eq("user_id",session.data.user.id).eq("role","owner").limit(100)]);
  const buyers=((members.data??[]) as unknown as {organisation_id:string;organisations:{name:string}|{name:string}[]|null}[]).map(m=>({id:m.organisation_id,name:(Array.isArray(m.organisations)?m.organisations[0]?.name:m.organisations?.name)??m.organisation_id}));
  const item=offer?.data as DirectOffer|null;

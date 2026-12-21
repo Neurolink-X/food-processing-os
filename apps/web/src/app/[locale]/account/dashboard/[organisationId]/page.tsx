@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { isLocale } from "../../../../../locales/messages";
-import { identityClient } from "../../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../../server/modules/identity/client";
 
 export const dynamic = "force-dynamic";
 type Metric = { orders: number; quoted_inr: string };
@@ -14,7 +14,7 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
   const hi = locale === "hi";
   const t = (en: string, hindi: string) => hi ? hindi : en;
   const client = await identityClient();
-  const session = await client?.auth.getUser();
+  const session = client?await verifiedSession(client):null;
   if (!client || !session?.data.user?.email_confirmed_at) redirect("/" + locale + "/auth/login");
   if (!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(org)) notFound();
   const membership = await client.from("organisation_memberships").select("role,organisations(name)").eq("organisation_id", org).eq("user_id",session.data.user.id).maybeSingle();
@@ -22,12 +22,15 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
   if (!membership.data) notFound();
   const role = membership.data.role;
   const organisation = Array.isArray(membership.data.organisations) ? membership.data.organisations[0] : membership.data.organisations;
-  const [profile,review]=await Promise.all([client.from("organisation_business_profiles").select("business_type,revision").eq("organisation_id",org).maybeSingle(),client.from("organisation_business_reviews").select("status,revision").eq("organisation_id",org).order("revision",{ascending:false}).limit(1).maybeSingle()]);
-  const kind = profile.data?.business_type;
   const privileged = role === "owner" || role === "manager";
-  const seller = kind === "supplier" || kind === "manufacturer";
   const today = new Intl.DateTimeFormat("sv-SE",{ timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit" }).format(new Date());
-  const result = privileged ? await client.rpc("organisation_commerce_metrics",{org,start_on:today.slice(0,7)+"-01",end_on:today}) : null;
+  const [profile,review,result]=await Promise.all([
+   client.from("organisation_business_profiles").select("business_type,revision").eq("organisation_id",org).maybeSingle(),
+   client.from("organisation_business_reviews").select("status,revision").eq("organisation_id",org).order("revision",{ascending:false}).limit(1).maybeSingle(),
+   privileged?client.rpc("organisation_commerce_metrics",{org,start_on:today.slice(0,7)+"-01",end_on:today}):null
+  ]);
+  const kind=profile.data?.business_type;
+  const seller=kind==="supplier"||kind==="manufacturer";
   const metrics = (result?.data ?? null) as Metrics | null;
   const links: { path:string; label:string; detail:string }[] = [];
   function add(path:string,en:string,hindi:string,detail:string,detailHi:string) {

@@ -2,13 +2,13 @@
 import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../../../locales/messages";
-import {identityClient} from "../../../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../../../server/modules/identity/client";
 import {changeAdvancedCatalog} from "../../../../../../server/modules/catalog/advanced-actions";
 import {SubmitButton} from "../../../../../../components/submit-button";
 export const dynamic="force-dynamic";
 export default async function Specifications({params,searchParams}:{params:Promise<{locale:string;organisationId:string}>;searchParams:Promise<{listing?:string;status?:string}>}){
  const {locale,organisationId:org}=await params;if(!isLocale(locale)||!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(org))notFound();
- const client=await identityClient(),session=await client?.auth.getUser();
+ const client=await identityClient(),session=client?await verifiedSession(client):undefined;
  if(!client||!session?.data.user?.email_confirmed_at)redirect("/"+locale+"/auth/login");
  const membership=await client.from("organisation_memberships").select("role").eq("organisation_id",org).eq("user_id",session.data.user.id).maybeSingle();
  if(membership.error||!membership.data)notFound();

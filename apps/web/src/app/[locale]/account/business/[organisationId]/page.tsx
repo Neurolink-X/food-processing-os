@@ -4,7 +4,7 @@ import { SubmitButton } from "../../../../../components/submit-button";
 import { businessCopy, businessTypes } from "../../../../../locales/business";
 import { isLocale } from "../../../../../locales/messages";
 import { changeBusiness } from "../../../../../server/modules/identity/business-actions";
-import { identityClient } from "../../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../../server/modules/identity/client";
 
 export default async function BusinessPage({ params, searchParams }: {
   params: Promise<{ locale: string; organisationId: string }>;
@@ -13,7 +13,7 @@ export default async function BusinessPage({ params, searchParams }: {
   const { locale, organisationId } = await params;
   if (!isLocale(locale) || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(organisationId)) notFound();
   const client = await identityClient();
-  const { data } = (await client?.auth.getUser()) ?? {};
+  const { data } = (client?await verifiedSession(client):undefined) ?? {};
   if (!client || !data?.user?.email_confirmed_at) redirect(`/${locale}/auth/login`);
 
   const { data: membership } = await client.from("organisation_memberships")

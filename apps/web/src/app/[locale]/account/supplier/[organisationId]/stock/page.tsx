@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { SubmitButton } from "../../../../../../components/submit-button";
 import { isLocale } from "../../../../../../locales/messages";
 import { stockCopy } from "../../../../../../locales/stock";
-import { identityClient } from "../../../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../../../server/modules/identity/client";
 import { changeStock } from "../../../../../../server/modules/procurement/stock-actions";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export default async function SupplierStock({ params, searchParams }: {
   const { locale, organisationId } = await params;
   if (!isLocale(locale) || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(organisationId)) notFound();
   const client = await identityClient();
-  const session = await client?.auth.getUser();
+  const session = client?await verifiedSession(client):undefined;
   if (!client || !session?.data.user?.email_confirmed_at) redirect(`/${locale}/auth/login`);
   const [membership, offerings, reviewerResult] = await Promise.all([
     client.from("organisation_memberships").select("role").eq("user_id", session.data.user.id).eq("organisation_id", organisationId).maybeSingle(),

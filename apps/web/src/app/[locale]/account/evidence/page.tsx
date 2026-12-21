@@ -4,7 +4,7 @@ import { SubmitButton } from "../../../../components/submit-button";
 import { catalogCopy } from "../../../../locales/catalog";
 import { isLocale } from "../../../../locales/messages";
 import { changeCatalog } from "../../../../server/modules/catalog/actions";
-import { identityClient } from "../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../server/modules/identity/client";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export default async function EvidenceReview({ params, searchParams }: {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const client = await identityClient();
-  const session = await client?.auth.getUser();
+  const session = client?await verifiedSession(client):undefined;
   if (!client || !session?.data.user?.email_confirmed_at) redirect(`/${locale}/auth/login`);
   if (!(await client.rpc("can_review_business_profiles")).data) notFound();
 

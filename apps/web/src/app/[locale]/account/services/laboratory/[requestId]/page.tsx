@@ -2,14 +2,14 @@ import Link from "next/link";
 import {randomUUID} from "node:crypto";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../../../locales/messages";
-import {identityClient} from "../../../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../../../server/modules/identity/client";
 import {updateLaboratory} from "../../../../../../server/modules/quality/laboratory-actions";
 import {SubmitButton} from "../../../../../../components/submit-button";
 export const dynamic="force-dynamic";
 export default async function Laboratory({params,searchParams}:{params:Promise<{locale:string;requestId:string}>;searchParams:Promise<{status?:string}>}){
  const {locale,requestId:id}=await params;if(!isLocale(locale)||!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id))notFound();
  const root="/"+locale,t=(en:string,hi:string)=>locale==="hi"?hi:en,wait=t("Saving…","सहेज रहे हैं…");
- const client=await identityClient(),session=await client?.auth.getUser();if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
+ const client=await identityClient(),session=client?await verifiedSession(client):undefined;if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
  const [request,members,samples]=await Promise.all([
  client.from("industry_service_requests").select("id,buyer_id,provider_id,subject,quantity,status,kind").eq("id",id).maybeSingle(),
  client.from("organisation_memberships").select("organisation_id,role").eq("user_id",session.data.user.id),

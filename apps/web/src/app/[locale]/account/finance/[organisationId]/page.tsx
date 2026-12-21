@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../../locales/messages";
-import {identityClient} from "../../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../../server/modules/identity/client";
 import {reconcileFinance} from "../../../../../server/modules/finance/reconciliation-actions";
 import {SubmitButton} from "../../../../../components/submit-button";
 export const dynamic="force-dynamic";
@@ -10,7 +10,7 @@ type Statement={totals:{unpaid_purchases:string;unpaid_sales:string;refund_recei
 export default async function Finance({params,searchParams}:{params:Promise<{locale:string;organisationId:string}>;searchParams:Promise<{status?:string;page?:string;direction?:string}>}){
  const {locale,organisationId:org}=await params;if(!isLocale(locale)||!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(org))notFound();
  const root="/"+locale+"/account",t=(en:string,hi:string)=>locale==="hi"?hi:en,wait=t("Saving…","सहेज रहे हैं…");
- const client=await identityClient(),session=await client?.auth.getUser();
+ const client=await identityClient(),session=client?await verifiedSession(client):undefined;
  if(!client||!session?.data.user?.email_confirmed_at)redirect("/"+locale+"/auth/login");
  const member=await client.from("organisation_memberships").select("role").eq("organisation_id",org).eq("user_id",session.data.user.id).maybeSingle();
  if(member.error||!["owner","manager"].includes(member.data?.role??""))notFound();

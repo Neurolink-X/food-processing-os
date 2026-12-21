@@ -61,6 +61,9 @@ test.describe("user directory responsive management",()=>{
   if(process.env.FOOD_OS_E2E_ISOLATED!=="1")throw new Error("Requires isolated test environment");
   await page.goto("/en/auth/login");await page.locator('input[name="email"]').fill(process.env.FOOD_OS_E2E_ADMIN_EMAIL!);await page.locator('input[name="password"]').fill(process.env.FOOD_OS_E2E_ADMIN_PASSWORD!);await page.getByRole("button",{name:"Sign in",exact:true}).click();
   await page.goto("/en/account/control");await expect(page.getByRole("heading",{name:"Who manages roles?"})).toBeVisible();
+  await expect(page.locator(".fz-user-card")).toHaveCount(0);
+  await page.getByRole("link",{name:"Users & organisations",exact:true}).click();
+  await expect(page).toHaveURL(/view=users/);
   await expect(page.locator(".fz-user-card").first()).toBeVisible();
   for(const width of [320,360,390,768,1024,1440]){
    await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);

@@ -3,7 +3,7 @@ import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../locales/messages";
 import {warehouseCopy} from "../../../../locales/warehouses";
-import {identityClient} from "../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../server/modules/identity/client";
 import {updateWarehouse} from "../../../../server/modules/sourcing/warehouse-actions";
 import {SubmitButton} from "../../../../components/submit-button";
 export const dynamic="force-dynamic";
@@ -15,7 +15,7 @@ type Movement={id:string;pickup_id:string;from_warehouse_id:string;to_warehouse_
 type Listing={id:string;organisation_id:string;name:string};
 export default async function Warehouses({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{status?:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();const root=`/${locale}`,copy=warehouseCopy[locale];
- const client=await identityClient();const session=await client?.auth.getUser();if(!client||!session?.data.user?.email_confirmed_at)redirect(`${root}/auth/login`);
+ const client=await identityClient();const session=client?await verifiedSession(client):undefined;if(!client||!session?.data.user?.email_confirmed_at)redirect(`${root}/auth/login`);
  const [members,warehouseResult,receiptResult,listingResult,movementResult,countResult]=await Promise.all([
   client.from("organisation_memberships").select("organisation_id,role,organisations(name)").eq("user_id",session.data.user.id),
   client.from("buyer_warehouses").select("id,organisation_id,name,address,closed_at").order("name").limit(100),

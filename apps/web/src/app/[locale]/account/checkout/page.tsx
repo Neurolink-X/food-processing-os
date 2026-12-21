@@ -3,13 +3,13 @@ import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../locales/messages";
 import {checkoutCopy} from "../../../../locales/checkout";
-import {identityClient} from "../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../server/modules/identity/client";
 import {CheckoutForm,type CheckoutQuote} from "../../../../components/checkout-form";
 export const dynamic="force-dynamic";
 type Candidate={id:string;group_id:string|null;ingredient_name:string;supplier_name:string|null;quantity_kg:number;supplier_id:string};
 export default async function Checkout({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{org?:string;status?:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();const c=checkoutCopy[locale],root=`/${locale}`;
- const client=await identityClient(),session=await client?.auth.getUser();if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
+ const client=await identityClient(),session=client?await verifiedSession(client):undefined;if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
  const member=await client.from("organisation_memberships").select("organisation_id,role,organisations(name)").eq("user_id",session.data.user.id);
  const owners=(member.data??[]).filter(m=>m.role==="owner"),orgs=new Set((member.data??[]).map(m=>m.organisation_id)),search=await searchParams,org=owners.find(m=>m.organisation_id===search.org)?.organisation_id??owners[0]?.organisation_id;
  const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());

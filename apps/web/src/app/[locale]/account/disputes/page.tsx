@@ -3,7 +3,7 @@ import {randomUUID} from "node:crypto";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../locales/messages";
 import {orderCaseCopy} from "../../../../locales/order-cases";
-import {identityClient} from "../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../server/modules/identity/client";
 import {recordDispute} from "../../../../server/modules/platform/dispute-actions";
 import {SubmitButton} from "../../../../components/submit-button";
 export const dynamic="force-dynamic";
@@ -12,7 +12,7 @@ type Dispute={id:string;order_id:string;category:string;status:string;descriptio
 export default async function Disputes({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{page?:string;status?:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();
  const root="/"+locale+"/account",t=(en:string,hi:string)=>locale==="hi"?hi:en;
- const client=await identityClient(),session=await client?.auth.getUser();
+ const client=await identityClient(),session=client?await verifiedSession(client):undefined;
  if(!client||!session?.data.user?.email_confirmed_at||session.data.user.is_anonymous)redirect("/"+locale+"/auth/login");
  const access=await client.rpc("can_review_disputes");if(access.error||access.data!==true)notFound();
  const q=await searchParams,n=Number(q.page??1),page=Number.isInteger(n)&&n>=1&&n<=1000?n:1;

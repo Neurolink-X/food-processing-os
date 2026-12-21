@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../locales/messages";
-import {identityClient} from "../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../server/modules/identity/client";
 import {updateNotification} from "../../../../server/modules/identity/notification-actions";
 import {SubmitButton} from "../../../../components/submit-button";
 export const dynamic="force-dynamic";
@@ -10,7 +10,7 @@ type Inbox={items:Item[];preferences:Record<string,boolean>};
 export default async function Notifications({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{category?:string;unread?:string;page?:string;status?:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();
  const root="/"+locale,t=(en:string,hi:string)=>locale==="hi"?hi:en;
- const client=await identityClient(),session=await client?.auth.getUser();if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
+ const client=await identityClient(),session=client?await verifiedSession(client):undefined;if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
  const q=await searchParams,labels:Record<string,string>={all:t("All","सभी"),commerce:t("Commerce","व्यापार"),manufacturing:t("Manufacturing","उत्पादन"),quality:t("Quality","गुणवत्ता"),finance:t("Finance","वित्त"),team:t("Team","टीम")};
  const category=typeof q.category==="string"&&Object.hasOwn(labels,q.category)?q.category:"all",unread=q.unread==="yes",n=Number(q.page??1),page=Number.isInteger(n)&&n>=1&&n<=1000?n:1;
  const result=await client.rpc("notification_inbox",{selected_category:category,unread_only:unread,page_number:page}),inbox=result.data as Inbox|null;

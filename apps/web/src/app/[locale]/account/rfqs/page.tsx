@@ -22,7 +22,7 @@ import { notFound, redirect } from "next/navigation";
 import { SubmitButton } from "../../../../components/submit-button";
 import { isLocale } from "../../../../locales/messages";
 import { procurementCopy } from "../../../../locales/procurement";
-import { identityClient } from "../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../server/modules/identity/client";
 import { changeQuote } from "../../../../server/modules/procurement/actions";
 
 export const dynamic = "force-dynamic";
@@ -46,7 +46,7 @@ export default async function QuoteRequests({ params, searchParams }: {
   if (!isLocale(locale)) notFound();
   const root = `/${locale}`;
   const client = await identityClient();
-  const session = await client?.auth.getUser();
+  const session = client?await verifiedSession(client):undefined;
   const { listing, request, status, stock, fulfilment, caseUpdate, recallUpdate, invoice, backorder } = await searchParams;
   const listingId = typeof listing === "string" && uuid.test(listing) ? listing : "";
   if (!client || !session?.data.user?.email_confirmed_at) redirect(root+"/auth/login"+(listingId?"?"+new URLSearchParams({next:root+"/account/rfqs?listing="+listingId}):""));

@@ -3,13 +3,13 @@ import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../locales/messages";
 import {modeCopy} from "../../../../locales/business-modes";
 import {businessModes,operationalModes,isModeState} from "../../../../lib/business-modes";
-import {identityClient} from "../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../server/modules/identity/client";
 import {saveBusinessMode} from "../../../../server/modules/platform/mode-actions";
 import {SubmitButton} from "../../../../components/submit-button";
 export const dynamic="force-dynamic";
 export default async function PlatformMode({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{status?:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();const c=modeCopy[locale],root=`/${locale}`;
- const client=await identityClient(),session=await client?.auth.getUser();
+ const client=await identityClient(),session=client?await verifiedSession(client):undefined;
  if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
  if(!(await client.rpc("can_manage_business_mode")).data)notFound();
  const result=await client.rpc("current_business_mode"),row=Array.isArray(result.data)?result.data[0]:null,mode=!result.error&&isModeState(row)?row:null;

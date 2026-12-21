@@ -3,7 +3,7 @@ import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {isLocale} from "../../../../locales/messages";
 import {researchCopy} from "../../../../locales/research";
-import {identityClient} from "../../../../server/modules/identity/client";
+import {identityClient,verifiedSession} from "../../../../server/modules/identity/client";
 import {updateResearch} from "../../../../server/modules/research/actions";
 import {SubmitButton} from "../../../../components/submit-button";
 export const dynamic="force-dynamic";
@@ -12,7 +12,7 @@ type Project={id:string;name:string};
 type Version={revision:number;concept:string;experiment_plan:string;observations:string;evidence_id:string|null};
 export default async function Research({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{org?:string;project?:string;status?:string;q?:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();const c=researchCopy[locale],root=`/${locale}`;
- const client=await identityClient(),session=await client?.auth.getUser();
+ const client=await identityClient(),session=client?await verifiedSession(client):undefined;
  if(!client||!session?.data.user?.email_confirmed_at)redirect(root+"/auth/login");
  const member=await client.from("organisation_memberships").select("organisation_id,role,organisations(name)").eq("user_id",session.data.user.id).in("role",["owner","manager"]);
  const memberships=member.data??[],search=await searchParams;
