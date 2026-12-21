@@ -5,7 +5,7 @@ const publicRoutes=[
   "/en","/hi","/en/shop","/en/catalog","/en/ingredients","/en/manufacturers",
   "/en/harvest","/en/services?kind=laboratory","/en/services?kind=packaging",
   "/en/label-studio","/en/learn","/hi/learn","/en/learn/compliance",
-  "/en/processing-cost","/en/quote","/en/businesses/uflex","/hi/businesses/uflex","/en/auth/login","/en/auth/signup","/en/auth/forgot"
+  "/en/processing-cost","/en/quote","/en/businesses/uflex","/hi/businesses/uflex","/en/auth/login","/en/auth/signup","/en/auth/forgot","/en/auth/reset","/hi/auth/reset"
 ];
 const dynamicPublicRoutes=[
   `/en/manufacturers/${id}`,`/hi/manufacturers/${id}`,
@@ -14,6 +14,7 @@ const dynamicPublicRoutes=[
   `/hi/catalog/offer?product=${id}&listing=${id}`
 ];
 const privateRoutes=[
+  "/en/account","/hi/account",
   `/en/account/dashboard/${id}`,"/en/account/direct","/en/account/rfqs",
   "/en/account/checkout",`/en/account/procurement/${id}`,
   `/en/account/supplier/${id}`,`/en/account/supplier/${id}/stock`,
