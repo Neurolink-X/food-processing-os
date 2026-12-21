@@ -59,7 +59,8 @@ test("complete route matrix stays inside mobile, tablet and desktop viewports",a
     }
     for(const route of privateRoutes){
       await page.goto(route);
-      await expect(page).toHaveURL(/\/en\/auth\/login(?:\?|$)/,route+" must remain protected at "+width+"px");
+      const locale=route.startsWith("/hi/")?"hi":"en";
+      await expect(page).toHaveURL(new RegExp("/"+locale+"/auth/login(?:\\?|$)"),route+" must remain protected at "+width+"px");
       const layout=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
       expect(layout.document,route+" auth-shell overflow at "+width+"px").toBeLessThanOrEqual(layout.viewport+1);
     }
