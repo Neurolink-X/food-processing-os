@@ -211,6 +211,15 @@ The guide reuses the existing FSSAI/FoSCoS/laboratory resource list. It does not
 
 The localized `/learn/:guideId` App Router detail route is listed separately from the `/learn` index. The audit heading is explicitly scoped to rendered page routes, and the seven App Router handlers (`/api/health`, `/api/ready`, localized auth callbacks/session, analytics export and PWA icon) are inventoried in a separate API-handler section. This is a documentation correction only; route existence is not proof of signed-in authorization, handler behavior, tenant isolation or production readiness. Those checks remain release gates and require exact-commit evidence.
 
+### Hosted migration filename reconciliation (PR #40)
+
+| Scope | Repository | Hosted database | Evidence | Readiness |
+| --- | --- | --- | --- | --- |
+| Migration history | 61 SQL migration files | 61 applied migration records | All 22 mismatched-version SQL bodies were compared to their hosted `statements[1]` values; after removing the hosted `begin;` / `commit;` wrapper, each body matched its repository file byte-for-byte. The other 39 version identifiers already matched. | 22 filename-only version-prefix renames are proposed in PR #40. No SQL body changed and no production migration was run. |
+| Verification gate | New file prefixes mirror the hosted version identifiers | Existing history left untouched | Exact tree comparison and clean isolated migration workflow must pass on the PR head | Pending CI; do not merge if the migration workflow reports duplicate versions, order changes or schema drift |
+
+The purpose is to prevent Supabase CLI from treating already-applied SQL as pending solely because the local filename version differs. This is a history-alignment change, not a database deployment.
+
 ### Responsive quality gate — full route and alignment audit (PR #41)
 
 | Scope | Frontend | Backend / database | Tests / evidence | Known gaps and readiness |
