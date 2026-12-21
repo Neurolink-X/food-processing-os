@@ -50,7 +50,9 @@ test("complete route matrix stays inside mobile, tablet and desktop viewports",a
     }
     for(const route of dynamicPublicRoutes){
       const response=await page.goto(route);
-      expect([200,404],route+" dynamic detail response at "+width+"px").toContain(response?.status());
+      expect(response?.status(),route+" dynamic detail must render a page at "+width+"px").toBe(200);
+      await expect(page.getByRole("main"),route+" detail main at "+width+"px").toBeVisible();
+      await expect(page.getByRole("heading",{level:1}),route+" detail heading at "+width+"px").toHaveCount(1);
       const layout=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
       expect(layout.document,route+" dynamic detail overflow at "+width+"px").toBeLessThanOrEqual(layout.viewport+1);
       expect(layout.body,route+" dynamic detail body overflow at "+width+"px").toBeLessThanOrEqual(layout.viewport+1);
