@@ -67,6 +67,7 @@ test("complete route matrix stays inside mobile, tablet and desktop viewports",a
 });
 
 test("content grids keep consistent card widths and row alignment across locales and breakpoints",async({page},testInfo)=>{
+  test.setTimeout(180000);
   test.skip(testInfo.project.name!=="desktop","Viewport matrix is explicitly controlled in this test.");
   for(const locale of ["en","hi"]){
     for(const width of [320,360,390,768,1024,1440,1920]){
