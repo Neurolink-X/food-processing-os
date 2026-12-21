@@ -5,7 +5,13 @@ const publicRoutes=[
   "/en","/hi","/en/shop","/en/catalog","/en/ingredients","/en/manufacturers",
   "/en/harvest","/en/services?kind=laboratory","/en/services?kind=packaging",
   "/en/label-studio","/en/learn","/hi/learn","/en/learn/compliance",
-  "/en/processing-cost","/en/quote","/en/auth/login","/en/auth/signup","/en/auth/forgot"
+  "/en/processing-cost","/en/quote","/en/businesses/uflex","/hi/businesses/uflex","/en/auth/login","/en/auth/signup","/en/auth/forgot"
+];
+const dynamicPublicRoutes=[
+  `/en/manufacturers/${id}`,`/hi/manufacturers/${id}`,
+  `/en/services/${id}?kind=packaging`,`/hi/services/${id}?kind=laboratory`,
+  `/en/catalog/offer?product=${id}&listing=${id}`,
+  `/hi/catalog/offer?product=${id}&listing=${id}`
 ];
 const privateRoutes=[
   `/en/account/dashboard/${id}`,"/en/account/direct","/en/account/rfqs",
@@ -40,6 +46,13 @@ test("complete route matrix stays inside mobile, tablet and desktop viewports",a
       }));
       expect(layout.document,route+" document overflow at "+width+"px").toBeLessThanOrEqual(layout.viewport+1);
       expect(layout.body,route+" body overflow at "+width+"px").toBeLessThanOrEqual(layout.viewport+1);
+    }
+    for(const route of dynamicPublicRoutes){
+      const response=await page.goto(route);
+      expect([200,404],route+" dynamic detail response at "+width+"px").toContain(response?.status());
+      const layout=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
+      expect(layout.document,route+" dynamic detail overflow at "+width+"px").toBeLessThanOrEqual(layout.viewport+1);
+      expect(layout.body,route+" dynamic detail body overflow at "+width+"px").toBeLessThanOrEqual(layout.viewport+1);
     }
     for(const route of privateRoutes){
       await page.goto(route);
