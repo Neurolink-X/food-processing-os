@@ -1,0 +1,73 @@
+# Route and feature coverage matrix — Food Processing OS
+
+**Baseline:** `main` at `8daac1fb0040a9df6dbc920699e479633a40c4b9` (21 December 2026 audit)
+
+This matrix consolidates the existing route audit with the strategic PRD. Status terms:
+- **Partial:** route/domain capability exists, but at least one important lifecycle or production verification gate remains.
+- **Implemented, unverified:** code/test evidence exists, but current production role flow is not confirmed.
+- **Pending:** no complete operational workflow evidenced; do not expose as active commerce.
+- **Evidence pending:** repository describes the feature, but this audit did not independently verify its current live behavior.
+
+| Route / feature | Primary users | Existing capability | PRD mapping | Gap / acceptance needed | Status |
+|---|---|---|---|---|---|
+| `/[locale]` | Visitor | Mode-aware homepage, grouped navigation, sourcing/manufacturing/quality journeys | Homepage, ecosystem discovery | Production screenshot review, real asset provenance, conversion tracking | Implemented, unverified |
+| `/shop` | Consumer | Eligible fixed-price offers, single-offer direct checkout | B2C marketplace | Multi-product cart, genuine supplier media, expanded return flow; gateway remains inactive | Partial |
+| `/catalog` | Buyer | Canonical bilingual ingredient catalogue, eligible offers, filters/search | B2B marketplace | Full typed attributes, regulatory classification, provenance and performance benchmark | Partial |
+| `/catalog/offer` | Buyer | Eligible offer detail and public-safe fields | Product discovery | COA/nutrition/technical evidence access and positive hosted-data E2E | Partial |
+| `/ingredients` | Buyer | Ingredient search, facets and technical filters | Ingredient sourcing | Application-level semantic discovery, measured large-catalog relevance | Partial |
+| `/manufacturers` | Buyer | Manufacturer directory and bounded name/location search | Manufacturing discovery | Detailed capability, process, capacity and evidence profile | Partial |
+| `/harvest` | Buyer/FPO | Harvest discovery and sourcing entry points | Agricultural sourcing | Farmer field onboarding, verified origin, forecast and buyer intake | Partial |
+| `/services` | Buyer/provider | Laboratory and packaging provider/service discovery | Quality and packaging | Accreditation scope, structured results, packaging specification detail | Partial |
+| `/label-studio` | Founder | Concept label/front-panel editor | Private label studio | Production-ready dielines, versioned approval, export and compliance review | Partial |
+| `/learn` | Entrepreneur | Bilingual guides and knowledge pages | Knowledge centre | Source dates, source-backed research and maintained regulatory references | Partial |
+| `/processing-cost` | Entrepreneur | Local calculators for yield, landed cost, break-even, capacity, ROI and related costs | Business intelligence | Saved scenarios, independently validated assumptions and verified live source data | Partial |
+| `/account` | User/organisation owner | Authenticated account and organisation onboarding | Identity and organisation workspace | Live email delivery, recovery, MFA and signed-in production verification | Evidence pending |
+| `/account/dashboard/:organisationId` | Org member | Organisation metrics/dashboard | Role dashboards | Role-specific task queues and complete role E2E | Partial |
+| `/account/direct` | Buyer/consumer | Single-offer direct order workflow | Commerce | Multi-product cart; gateway stays inactive | Partial |
+| `/account/rfqs` | Buyer/supplier | RFQ, quote, samples, orders, reservations, dispatch, cases | Procurement/commerce | Split workflow clarity, full exception paths and authenticated end-to-end | Partial |
+| `/account/checkout` | Buyer owner | Negotiated quote/order checkout | Procurement | Multi-cart, partial funding and expanded finance integration | Partial |
+| `/account/procurement/:org` | Buyer owner/manager | Budgets, approvals, recurring procurement controls | Procurement OS | Scheduler activation/monitoring, exception handling and staging E2E | Partial |
+| `/account/supplier/:org` | Supplier | Listing and offer management | Supplier portal | Genuine media, richer technical docs, evidence expiry and complete onboarding | Partial |
+| `/account/supplier/:org/stock` | Supplier/reviewer | Lots, stock, quality gates | Inventory/quality | Warehouse exception coverage, signed-in and concurrency verification | Partial |
+| `/account/supplier/:org/stock/trace` | Supplier | Lot genealogy and recall context | Traceability | GS1 interoperability/public passport | Partial |
+| `/account/manufacturing` | Buyer/manufacturer | Contract/private-label projects, quotes, BOM, agreements, schedules and actual runs | Manufacturing ERP | Connected lifecycle timeline, reschedule/cancel/multi-run/capacity exception coverage | Partial |
+| `/account/manufacturing/capacity/:org` | Manufacturer | Equipment/capacity planning | Production planning | Multi-machine/multi-batch planning and authenticated workflow | Partial |
+| `/account/services` | Buyer/provider/reviewer | Lab and packaging requests, review and report references | Laboratory/quality | Sample custody, structured results, report security and independent result review | Partial |
+| `/account/sourcing` | Farmer/FPO/buyer/exporter | Harvest, collection, weighment, export quotes and document references | Farm-to-market/trade | Multi-warehouse/cold chain, freight, official document verification and multi-country rules | Partial |
+| `/account/warehouses` | Warehouse operator | Receipts, movements and count observations | Logistics/warehouse | Split transfer, transfer-in-transit, inventory adjustment and damaged stock workflows | Partial |
+| `/account/finance/:org` | Org owner/manager | Bank reconciliation, invoices, refunds, credit-note evidence and finance statements | Finance OS | Full accounting/receivables/payables; statutory issuance remains external | Partial |
+| `/account/billing` | Owner/admin | Fee versions, commissions and subscription records | Monetisation | Wider entitlement enforcement; payment gateway intentionally inactive | Partial |
+| `/account/research` | Org owner/manager | Source evidence and versioned innovation workspaces | Product innovation/intelligence | Automated verified ingestion, formulation studio and AI role assistant | Partial |
+| `/account/control` | Platform admin | Scoped platform controls, user/org directory and capabilities | Super admin | Full operation-level CRUD, health/error dashboard and privilege E2E | Partial |
+| `/account/disputes` | Independent reviewer | Case review and dispute workflow | Trust/support | Complete support SLA, evidence and authenticated reviewer coverage | Partial |
+| `/account/notifications` | User | In-app notification inbox | Communications | Email/push provider delivery, retries and deduplication | Partial |
+| `/api/health` | Operator | Application liveness | Operations | Separate dependency readiness/health reporting without leaking secrets | Implemented, unverified |
+
+## Capability status independent of routes
+
+| Capability | Current position | Do not claim |
+|---|---|---|
+| Payment gateway | Intentionally inactive | Automatic collection, settlement or refund |
+| Manual UPI/bank reconciliation | Implemented in repository | Bank API integration or payment proof from screenshot |
+| Machinery marketplace | Not evidenced as complete | Active machinery checkout |
+| Packaging business mode | Provider request/quote workflows exist | Complete packaging editor and fulfilment |
+| B2C/D2C cart | Single-offer path exists | Multi-product cart |
+| Lab accreditation | Evidence/review mechanisms exist | Automatic accreditation or certified testing |
+| Supplier verification | Evidence and reviewer workflows exist | Blanket platform certification |
+| AI research ingestion | Source-backed workspace foundations exist | Live autonomous verified market intelligence |
+| Offline PWA | Manifest/install and fallback exist | Offline payment/order confirmation or safe sync |
+| Performance targets | Defined targets and request efficiency work | Measured p75/p95 production performance |
+
+## Manual route-review checklist
+
+For each route, capture:
+- [ ] English and Hindi route render and canonical URL.
+- [ ] Correct public/private role and permission boundary.
+- [ ] API/RPC/table ownership and no client-side privileged access.
+- [ ] Loading, empty, error, denied, stale and offline states.
+- [ ] Positive and negative data cases with exact database readback.
+- [ ] Tenant isolation using an unrelated organisation.
+- [ ] Mobile widths 320/360/390 and desktop 768/1024/1440/1920.
+- [ ] Keyboard focus, labels, contrast and screen-reader semantics.
+- [ ] No console errors or unnecessary duplicate network calls.
+- [ ] Real production/staging screenshot and test evidence linked to exact commit.
