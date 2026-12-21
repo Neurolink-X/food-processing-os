@@ -840,6 +840,89 @@ export const guides: readonly Guide[] = [
       }
     ]
   }
+  ,
+  {
+    id: "compliance",
+    title: {
+      en: "Build food safety and compliance readiness",
+      hi: "खाद्य सुरक्षा और अनुपालन की तैयारी करें"
+    },
+    summary: {
+      en: "Map your real products, activities and facility before investing. Build documented controls and verify current requirements with official authorities and qualified specialists.",
+      hi: "निवेश से पहले वास्तविक उत्पाद, गतिविधियाँ और सुविधा स्पष्ट करें। लिखित नियंत्रण बनाएँ और वर्तमान आवश्यकताएँ आधिकारिक प्राधिकरण व योग्य विशेषज्ञ से जाँचें।"
+    },
+    path: "/learn",
+    sector: null,
+    steps: [
+      {
+        title: {
+          en: "Map the business you will actually operate",
+          hi: "वास्तविक व्यवसाय गतिविधियाँ स्पष्ट करें"
+        },
+        body: {
+          en: "List every product, process, site, storage activity, sales channel and destination market. Licensing and technical obligations can differ by activity, product and facility; do not assume one registration or certificate covers every operation.",
+          hi: "हर उत्पाद, प्रक्रिया, स्थल, भंडारण गतिविधि, बिक्री चैनल और लक्षित बाजार लिखें। लाइसेंस और तकनीकी दायित्व गतिविधि, उत्पाद व सुविधा के अनुसार बदल सकते हैं; एक पंजीकरण को हर काम के लिए पर्याप्त न मानें।"
+        }
+      },
+      {
+        title: {
+          en: "Verify the applicable licence or registration",
+          hi: "लागू लाइसेंस या पंजीकरण की पुष्टि करें"
+        },
+        body: {
+          en: "Use the current FSSAI and FoSCoS official resources to identify the correct application route for your business. Confirm the activity, premises, capacity and supporting documents with the authority or a qualified compliance professional before applying.",
+          hi: "अपने व्यवसाय के लिए सही आवेदन प्रक्रिया पहचानने हेतु FSSAI और FoSCoS के वर्तमान आधिकारिक स्रोत देखें। आवेदन से पहले गतिविधि, परिसर, क्षमता और दस्तावेज संबंधित प्राधिकरण या योग्य अनुपालन विशेषज्ञ से जाँचें।"
+        }
+      },
+      {
+        title: {
+          en: "Create a practical food safety control plan",
+          hi: "व्यावहारिक खाद्य सुरक्षा नियंत्रण योजना बनाएँ"
+        },
+        body: {
+          en: "Document supplier approval, incoming checks, potable water, cleaning and sanitation, pest control, personnel hygiene, allergen segregation, temperature controls, equipment maintenance and corrective action. Assign an owner and record frequency for each control that applies to your process.",
+          hi: "सप्लायर स्वीकृति, कच्चे माल जाँच, सुरक्षित पानी, सफाई, कीट नियंत्रण, कर्मचारी स्वच्छता, एलर्जी पृथक्करण, तापमान नियंत्रण, उपकरण रखरखाव और सुधारात्मक कार्रवाई दर्ज करें। लागू नियंत्रणों के लिए जिम्मेदार व्यक्ति और रिकॉर्ड की आवृत्ति तय करें।"
+        }
+      },
+      {
+        title: {
+          en: "Control product specifications and labels",
+          hi: "उत्पाद विनिर्देश और लेबल नियंत्रित करें"
+        },
+        body: {
+          en: "Maintain an approved formula, ingredient specification, allergen assessment, pack specification and label revision for each product. Have mandatory declarations, claims, shelf-life statements and destination-specific wording reviewed against current rules by a qualified specialist before printing or sale.",
+          hi: "हर उत्पाद के लिए स्वीकृत फॉर्मूला, सामग्री विनिर्देश, एलर्जी मूल्यांकन, पैक विनिर्देश और लेबल संस्करण रखें। छपाई या बिक्री से पहले अनिवार्य घोषणाएँ, दावे, शेल्फ लाइफ और गंतव्य-विशिष्ट भाषा वर्तमान नियमों के अनुसार योग्य विशेषज्ञ से जाँचें।"
+        }
+      },
+      {
+        title: {
+          en: "Link testing, batches and corrective action",
+          hi: "परीक्षण, बैच और सुधारात्मक कार्रवाई जोड़ें"
+        },
+        body: {
+          en: "Select tests for the product matrix and risk, then verify the laboratory's current scope for the exact method. Link incoming materials, production records, test reports and dispatches to traceable lot identifiers. Define how complaints, non-conforming stock, withdrawal and recall decisions are escalated and recorded.",
+          hi: "उत्पाद और जोखिम के अनुसार परीक्षण चुनें तथा सटीक विधि के लिए प्रयोगशाला का वर्तमान दायरा जाँचें। कच्चे माल, उत्पादन रिकॉर्ड, परीक्षण रिपोर्ट और प्रेषण को ट्रेस करने योग्य बैच पहचान से जोड़ें। शिकायत, असंगत स्टॉक, वापसी और रिकॉल निर्णय दर्ज करने की प्रक्रिया तय करें।"
+        }
+      },
+      {
+        title: {
+          en: "Review the system when anything changes",
+          hi: "बदलाव होने पर प्रणाली की समीक्षा करें"
+        },
+        body: {
+          en: "Reassess controls when you add a product, change a supplier, alter a recipe, move premises, change packaging or enter a new market. Keep dated approvals, training records, monitoring results and corrective actions so the system can be audited and improved.",
+          hi: "नया उत्पाद जोड़ने, सप्लायर या रेसिपी बदलने, परिसर बदलने, पैकेजिंग बदलने या नए बाजार में जाने पर नियंत्रणों की दोबारा समीक्षा करें। दिनांकित स्वीकृति, प्रशिक्षण, निगरानी परिणाम और सुधार रिकॉर्ड रखें ताकि प्रणाली की जाँच और सुधार हो सके।"
+        }
+      }
+    ],
+    checklist: [
+      { en: "List products, processes, sites and target markets", hi: "उत्पाद, प्रक्रिया, स्थल और बाजार सूचीबद्ध करें" },
+      { en: "Confirm the correct official licensing route", hi: "सही आधिकारिक लाइसेंस प्रक्रिया की पुष्टि करें" },
+      { en: "Assign owners to hygiene and process controls", hi: "स्वच्छता और प्रक्रिया नियंत्रण के जिम्मेदार तय करें" },
+      { en: "Approve product specifications and label revisions", hi: "उत्पाद विनिर्देश और लेबल संस्करण स्वीकार करें" },
+      { en: "Link test evidence, batch records and recall actions", hi: "परीक्षण प्रमाण, बैच रिकॉर्ड और रिकॉल कार्रवाई जोड़ें" }
+    ]
+  }
 ];
 
 export const guideSources = [
