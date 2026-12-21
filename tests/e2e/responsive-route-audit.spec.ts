@@ -7,12 +7,6 @@ const publicRoutes=[
   "/en/label-studio","/en/learn","/hi/learn","/en/learn/compliance",
   "/en/processing-cost","/en/quote","/en/businesses/uflex","/hi/businesses/uflex","/en/auth/login","/en/auth/signup","/en/auth/forgot","/en/auth/reset","/hi/auth/reset"
 ];
-const dynamicPublicRoutes=[
-  `/en/manufacturers/${id}`,`/hi/manufacturers/${id}`,
-  `/en/services/${id}?kind=packaging`,`/hi/services/${id}?kind=laboratory`,
-  `/en/catalog/offer?product=${id}&listing=${id}`,
-  `/hi/catalog/offer?product=${id}&listing=${id}`
-];
 const privateRoutes=[
   "/en/account","/hi/account",
   `/en/account/dashboard/${id}`,"/en/account/direct","/en/account/rfqs",
@@ -48,21 +42,90 @@ test("complete route matrix stays inside mobile, tablet and desktop viewports",a
       expect(layout.document,route+" document overflow at "+width+"px").toBeLessThanOrEqual(layout.viewport+1);
       expect(layout.body,route+" body overflow at "+width+"px").toBeLessThanOrEqual(layout.viewport+1);
     }
-    for(const route of dynamicPublicRoutes){
-      const response=await page.goto(route);
-      expect(response?.status(),route+" dynamic detail must render a page at "+width+"px").toBe(200);
-      await expect(page.getByRole("main"),route+" detail main at "+width+"px").toBeVisible();
-      await expect(page.getByRole("heading",{level:1}),route+" detail heading at "+width+"px").toHaveCount(1);
-      const layout=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
-      expect(layout.document,route+" dynamic detail overflow at "+width+"px").toBeLessThanOrEqual(layout.viewport+1);
-      expect(layout.body,route+" dynamic detail body overflow at "+width+"px").toBeLessThanOrEqual(layout.viewport+1);
-    }
     for(const route of privateRoutes){
       await page.goto(route);
       const locale=route.startsWith("/hi/")?"hi":"en";
       await expect(page).toHaveURL(new RegExp("/"+locale+"/auth/login(?:\\?|$)"),route+" must remain protected at "+width+"px");
       const layout=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
       expect(layout.document,route+" auth-shell overflow at "+width+"px").toBeLessThanOrEqual(layout.viewport+1);
+    }
+  }
+});
+
+test("published manufacturer profiles stay responsive in English and Hindi",async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=="desktop","Viewport matrix is explicitly controlled in this test.");
+  test.setTimeout(180000);
+  await page.setViewportSize({width:390,height:900});
+  await page.goto("/en/manufacturers");
+  const profile=page.locator('a[href^="/en/manufacturers/"]').first();
+  if(await profile.count()===0)test.skip(true,"No published manufacturer profile exists in the configured test database.");
+  const href=await profile.getAttribute("href");
+  if(!href)throw new Error("Published manufacturer link has no destination");
+  for(const locale of ["en","hi"]){
+    const localized=href.replace(/^\/en\//,"/"+locale+"/");
+    for(const width of [320,360,390,768,1024,1440,1920]){
+      await page.setViewportSize({width,height:900});
+      const response=await page.goto(localized);
+      expect(response?.status(),localized+" at "+width+"px").toBe(200);
+      await expect(page.getByRole("main")).toBeVisible();
+      await expect(page.getByRole("heading",{level:1})).toHaveCount(1);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+    }
+  }
+});
+
+test("published laboratory and packaging service details stay responsive",async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=="desktop","Viewport matrix is explicitly controlled in this test.");
+  test.setTimeout(180000);
+  const hrefs:string[]=[];
+  for(const kind of ["packaging","laboratory"]){
+    await page.setViewportSize({width:390,height:900});
+    await page.goto("/en/services?kind="+kind);
+    const link=page.locator('a[href^="/en/services/"]').first();
+    if(await link.count()) {
+      const href=await link.getAttribute("href");
+      if(href)hrefs.push(href);
+    }
+  }
+  if(hrefs.length===0)test.skip(true,"No published service detail exists in the configured test database.");
+  for(const href of hrefs){
+    for(const locale of ["en","hi"]){
+      const localized=href.replace(/^\/en\//,"/"+locale+"/");
+      for(const width of [320,360,390,768,1024,1440,1920]){
+        await page.setViewportSize({width,height:900});
+        const response=await page.goto(localized);
+        expect(response?.status(),localized+" at "+width+"px").toBe(200);
+        await expect(page.getByRole("main")).toBeVisible();
+        await expect(page.getByRole("heading",{level:1})).toHaveCount(1);
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+      }
+    }
+  }
+});
+
+test("published catalogue offers stay responsive in English and Hindi",async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=="desktop","Viewport matrix is explicitly controlled in this test.");
+  test.setTimeout(180000);
+  await page.setViewportSize({width:390,height:900});
+  await page.goto("/en/catalog");
+  const product=page.locator(".catalog-card a[href*='product=']").first();
+  if(await product.count()===0)test.skip(true,"No published master-catalog product exists in the configured test database.");
+  const productHref=await product.getAttribute("href");
+  if(!productHref)throw new Error("Published catalogue product link has no destination");
+  await page.goto(new URL(productHref,page.url()).toString());
+  const offer=page.locator('a[href^="/en/catalog/offer?"]').first();
+  if(await offer.count()===0)test.skip(true,"No published supplier offer exists for the available catalogue product.");
+  const offerHref=await offer.getAttribute("href");
+  if(!offerHref)throw new Error("Published catalogue offer link has no destination");
+  for(const locale of ["en","hi"]){
+    const localized=offerHref.replace(/^\/en\//,"/"+locale+"/");
+    for(const width of [320,360,390,768,1024,1440,1920]){
+      await page.setViewportSize({width,height:900});
+      const response=await page.goto(localized);
+      expect(response?.status(),localized+" at "+width+"px").toBe(200);
+      await expect(page.getByRole("main")).toBeVisible();
+      await expect(page.getByRole("heading",{level:1})).toHaveCount(1);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
     }
   }
 });
